@@ -1,0 +1,105 @@
+/*
+ * Design tokens following the Apple Human Interface Guidelines: system colors, grouped backgrounds, labels, separators, fills.
+ * Every token is written once as light-dark(light, dark). Components use semantic tokens only.
+ * The theme follows the system; <html data-theme="light|dark"> forces one (see composables/useTheme.js).
+ */
+:root { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+:root {
+  /* Typography: SF Pro on Apple devices, the platform system font elsewhere */
+  --font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* HIG text styles */
+  --text-large-title: 700 34px/41px var(--font-display);
+  --text-title1: 700 28px/34px var(--font-display);
+  --text-title2: 700 22px/28px var(--font-display);
+  --text-title3: 600 20px/25px var(--font-display);
+  --text-headline: 600 17px/22px var(--font-text);
+  --text-body: 400 15px/21px var(--font-text);
+  --text-callout: 400 15px/20px var(--font-text);
+  --text-subheadline: 400 14px/19px var(--font-text);
+  --text-footnote: 400 13px/18px var(--font-text);
+  --text-caption1: 400 12px/16px var(--font-text);
+  --text-caption2: 500 11px/13px var(--font-text);
+
+  /* Shape, elevation, motion */
+  --radius-card: 14px;
+  --radius-control: 9px;
+  --radius-small: 6px;
+  --radius-capsule: 999px;
+  --shadow-card: 0 1px 2px light-dark(rgb(0 0 0 / .04), transparent), 0 4px 14px light-dark(rgb(0 0 0 / .05), transparent);
+  --shadow-popover: 0 10px 40px rgb(0 0 0 / .25);
+  --material-blur: saturate(180%) blur(20px);
+  --duration: .2s;
+  --easing: cubic-bezier(.25, .1, .25, 1);
+
+  /* System colors */
+  --red: light-dark(#ff3b30, #ff453a);
+  --orange: light-dark(#ff9500, #ff9f0a);
+  --yellow: light-dark(#ffcc00, #ffd60a);
+  --green: light-dark(#34c759, #30d158);
+  --mint: light-dark(#00c7be, #63e6e2);
+  --teal: light-dark(#30b0c7, #40c8e0);
+  --cyan: light-dark(#32ade6, #64d2ff);
+  --blue: light-dark(#007aff, #0a84ff);
+  --indigo: light-dark(#5856d6, #5e5ce6);
+  --purple: light-dark(#af52de, #bf5af2);
+  --brown: light-dark(#a2845e, #ac8e68);
+  --gray: #8e8e93;
+
+  /* Backgrounds, labels, separators, fills */
+  --bg-grouped: light-dark(#f2f2f7, #000000);
+  --bg-elevated: light-dark(#ffffff, #1c1c1e);
+  --bg-tertiary: light-dark(#f2f2f7, #2c2c2e);
+  --label: light-dark(#000000, #ffffff);
+  --label-secondary: light-dark(rgb(60 60 67 / .6), rgb(235 235 245 / .6));
+  --label-tertiary: light-dark(rgb(60 60 67 / .3), rgb(235 235 245 / .3));
+  --separator: light-dark(rgb(60 60 67 / .18), rgb(84 84 88 / .6));
+  --fill: light-dark(rgb(120 120 128 / .2), rgb(120 120 128 / .36));
+  --fill-secondary: light-dark(rgb(120 120 128 / .16), rgb(120 120 128 / .32));
+  --fill-tertiary: light-dark(rgb(118 118 128 / .12), rgb(118 118 128 / .24));
+  --fill-quaternary: light-dark(rgb(116 116 128 / .08), rgb(118 118 128 / .18));
+  --segment-selected: light-dark(#ffffff, #636366);
+  --material: light-dark(rgb(249 249 249 / .78), rgb(29 29 31 / .72));
+  --scrim: light-dark(rgb(0 0 0 / .25), rgb(0 0 0 / .5));
+  --on-tint: #ffffff;
+  --on-yellow: #000000;
+
+  /* Semantic roles used by the app */
+  --tint: var(--blue);
+  --status-ok: var(--green);
+  --status-warning: var(--orange);
+  --status-critical: var(--red);
+  --status-check: var(--indigo);
+  /* SOP severity matrix: WATCH below WARNING, EMERGENCY above CRITICAL (high-contrast variants keep text legible). */
+  --status-watch: light-dark(#a37b00, #ffd60a);
+  --status-emergency: light-dark(#d70015, #ff6961);
+  --mark-ai: var(--purple);
+  --mark-rule: var(--indigo);
+  --mark-dummy: var(--yellow);
+  --mark-bms: var(--teal);
+
+  /* Isometric floor plan */
+  --room-datahall: light-dark(#5ac8da, #2a8fa1);
+  --room-ups: light-dark(#7ea6e0, #3d6fb0);
+  --room-genset: light-dark(#d4b48a, #8c6d45);
+  --room-noc: light-dark(#64c4f0, #2d8fc4);
+  --room-meeting: light-dark(#a9a8e6, #5c5ca8);
+  --room-workroom: light-dark(#c7d0dd, #3a3f4b);
+  --room-office: light-dark(#dde2e8, #2c2f36);
+  --room-utility: light-dark(#b4bdc9, #4a505c);
+  --room-chiller: light-dark(#9ccce4, #3b7c9c);
+  --room-prayer: light-dark(#a8d8b9, #3f6e52);
+  --room-vacant: light-dark(#ececf0, #1f1f22);
+  --iso-slab: light-dark(#d1d1d6, #3a3a3c);
+  --iso-slab-dark: light-dark(#aeaeb2, #2c2c2e);
+  --iso-item: light-dark(#8e9bb0, #5c6678);
+  --iso-item-side: light-dark(#6f7c92, #454e5e);
+  --iso-item-dark: light-dark(#5a667a, #343b47);
+  --iso-rack: light-dark(#636e82, #48505e);
+  --iso-edge: light-dark(rgb(0 0 0 / .18), rgb(0 0 0 / .6));
+}

@@ -1,0 +1,751 @@
+{
+  "id": "ewsPipelineMain1",
+  "name": "EWS NeutraDC - Detection and notification pipeline",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a0000000-0000-4000-8000-000000000001",
+      "name": "Manual start (demo scenario)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ews/simulate",
+        "responseMode": "onReceived",
+        "responseData": "noData",
+        "options": {}
+      },
+      "id": "a0000000-0000-4000-8000-000000000002",
+      "name": "Webhook: simulate",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        180
+      ],
+      "webhookId": "a0000000-0000-4000-9000-000000000002"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Passes the request body through together with the rack inventory the simulation generates data for.\nSELECT $1::jsonb AS body,\n       COALESCE((SELECT jsonb_agg(to_jsonb(racks) ORDER BY hall, row_label, position) FROM racks), '[]'::jsonb) AS racks;",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json.body ?? null) }}"
+        }
+      },
+      "id": "a0000000-0000-4000-8000-000000000003",
+      "name": "Load rack inventory",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        240,
+        80
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ewsPostgresCred1",
+          "name": "EWS Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "@code:generate-simulation-data.js"
+      },
+      "id": "a0000000-0000-4000-8000-000000000004",
+      "name": "Generate simulation data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ews/ingest",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "a0000000-0000-4000-8000-000000000005",
+      "name": "Webhook: ingest",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        380
+      ],
+      "webhookId": "a0000000-0000-4000-9000-000000000005"
+    },
+    {
+      "parameters": {
+        "jsCode": "@code:normalize-input.js"
+      },
+      "id": "a0000000-0000-4000-8000-000000000006",
+      "name": "Normalize input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Stores the run and upserts the rack time series in one statement; returns the payload for the rule engine.\nWITH payload AS (\n  SELECT $1::jsonb AS document\n), new_run AS (\n  INSERT INTO runs (id, source, scenario, battery_reports, genset_tests)\n  SELECT document->>'run_id', document->>'source', document->'scenario',\n         COALESCE(document->'battery_reports', '[]'::jsonb), COALESCE(document->'genset_tests', '[]'::jsonb)\n  FROM payload\n  RETURNING id\n), incoming_readings AS (\n  -- one object per reading (BMS upload)\n  SELECT reading.sensor_id, reading.recorded_at::timestamp AS wall_clock_time, reading.site, reading.hall, reading.\"row\",\n         reading.rack_id, reading.temperature_c, reading.humidity_pct\n  FROM payload, jsonb_to_recordset(COALESCE(payload.document->'rack_readings', '[]'::jsonb))\n       AS reading(sensor_id text, recorded_at text, site text, hall text, \"row\" text, rack_id text, temperature_c numeric, humidity_pct numeric)\n  WHERE reading.sensor_id IS NOT NULL AND reading.recorded_at IS NOT NULL\n  UNION ALL\n  -- compact series (simulation): value i was recorded at start + i x interval\n  SELECT series.sensor_id, series.start::timestamp + (sample.number - 1) * make_interval(mins => series.interval_minutes),\n         series.site, series.hall, series.\"row\", series.rack_id,\n         (series.temperature_c ->> (sample.number - 1)::int)::numeric, (series.humidity_pct ->> (sample.number - 1)::int)::numeric\n  FROM payload, jsonb_to_recordset(COALESCE(payload.document->'rack_series', '[]'::jsonb))\n       AS series(sensor_id text, rack_id text, site text, hall text, \"row\" text, start text, interval_minutes int, temperature_c jsonb, humidity_pct jsonb),\n       generate_series(1, jsonb_array_length(series.temperature_c)) AS sample(number)\n), saved_readings AS (\n  INSERT INTO rack_readings (sensor_id, recorded_at, run_id, site, hall, row_label, rack_id, temperature_c, humidity_pct)\n  SELECT DISTINCT ON (reading.sensor_id, reading.wall_clock_time)\n         reading.sensor_id, reading.wall_clock_time AT TIME ZONE 'Asia/Jakarta', (SELECT id FROM new_run),\n         reading.site, reading.hall, reading.\"row\", reading.rack_id, reading.temperature_c, reading.humidity_pct\n  FROM incoming_readings reading\n  ORDER BY reading.sensor_id, reading.wall_clock_time\n  ON CONFLICT (sensor_id, recorded_at) DO UPDATE SET\n    run_id = EXCLUDED.run_id, site = EXCLUDED.site, hall = EXCLUDED.hall, row_label = EXCLUDED.row_label,\n    rack_id = EXCLUDED.rack_id, temperature_c = EXCLUDED.temperature_c, humidity_pct = EXCLUDED.humidity_pct\n  RETURNING 1\n), pruned_readings AS (\n  DELETE FROM rack_readings WHERE recorded_at < now() - interval '30 days' RETURNING 1\n)\nSELECT (SELECT id FROM new_run) AS run_id,\n       (SELECT count(*) FROM saved_readings) AS saved_reading_count,\n       (SELECT document FROM payload) AS payload;",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify({ ...$json, run_id: $execution.id }) }}"
+        }
+      },
+      "id": "a0000000-0000-4000-8000-000000000007",
+      "name": "Save run",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        720,
+        220
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ewsPostgresCred1",
+          "name": "EWS Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "@code:detect-anomalies.js"
+      },
+      "id": "a0000000-0000-4000-8000-000000000008",
+      "name": "Detect anomalies",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE runs SET finding_count = counts.finding_count\nFROM jsonb_to_record($1::jsonb) AS counts(run_id text, finding_count int)\nWHERE runs.id = counts.run_id;",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify({ run_id: $execution.id, finding_count: $json.has_finding ? $input.all().length : 0 }) }}"
+        }
+      },
+      "id": "a0000000-0000-4000-8000-000000000009",
+      "name": "Record finding count",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1200,
+        420
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ewsPostgresCred1",
+          "name": "EWS Postgres"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.has_finding }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a0000000-0000-4000-8000-000000000010",
+      "name": "Has findings?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        220
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a0000000-0000-4000-8000-000000000011",
+      "name": "No findings",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "@code:build-claude-request.js"
+      },
+      "id": "a0000000-0000-4000-8000-000000000012",
+      "name": "Build Claude request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2026-10-21"
+            },
+            {
+              "name": "anthropic-beta",
+              "value": "server-side-fallback-2026-07-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.request_body) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "a0000000-0000-4000-8000-000000000013",
+      "name": "Claude: analyze finding",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        120
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ewsAnthropicKey1",
+          "name": "Anthropic API key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "@code:merge-ai-result.js"
+      },
+      "id": "a0000000-0000-4000-8000-000000000014",
+      "name": "Merge AI result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO findings (created_at, run_id, rule_finding_id, module, risk, asset, location, data_time, severity, risk_score,\n                      rules, facts, analysis, data_source, analysis_source, ai_note, token_usage)\nSELECT COALESCE(finding.detected_at, now()), finding.run_id, finding.rule_finding_id, finding.module, finding.risk, finding.asset, finding.location, finding.data_time,\n       finding.analysis->>'severity', finding.risk_score, finding.rules, finding.facts, finding.analysis,\n       finding.run_summary->>'source', finding.analysis_source, finding.ai_note, finding.token_usage\nFROM jsonb_to_record($1::jsonb) AS finding(detected_at timestamptz, run_id text, rule_finding_id text, module text, risk text, asset text, location text,\n     data_time text, risk_score numeric, rules jsonb, facts jsonb, analysis jsonb, run_summary jsonb, analysis_source text,\n     ai_note text, token_usage jsonb)\nRETURNING *;",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify({ ...$json, run_id: $execution.id }) }}"
+        }
+      },
+      "id": "a0000000-0000-4000-8000-000000000015",
+      "name": "Save finding",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2160,
+        120
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ewsPostgresCred1",
+          "name": "EWS Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "@code:compose-messages.js"
+      },
+      "id": "a0000000-0000-4000-8000-000000000016",
+      "name": "Compose messages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.whatsapp_chat_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c5",
+              "leftValue": "={{ $json.severity }}",
+              "rightValue": "WATCH",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a0000000-0000-4000-8000-000000000017",
+      "name": "WhatsApp enabled?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "@code:split-whatsapp-targets.js"
+      },
+      "id": "a0000000-0000-4000-8000-000000000018",
+      "name": "Split WhatsApp targets",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.WAHA_URL || 'http://waha:3000') + '/api/sendText' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ session: $env.WA_SESSION || 'default', chatId: $json.whatsapp_chat_id, text: $json.whatsapp_text }) }}",
+        "options": {
+          "timeout": 30000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 2000
+            }
+          }
+        }
+      },
+      "id": "a0000000-0000-4000-8000-000000000019",
+      "name": "Send WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3120,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ewsWahaApiKey01",
+          "name": "WAHA API key"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c3",
+              "leftValue": "={{ $json.severity }}",
+              "rightValue": "^(CRITICAL|EMERGENCY)$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            },
+            {
+              "id": "c4",
+              "leftValue": "={{ $json.email_to }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a0000000-0000-4000-8000-000000000020",
+      "name": "Is critical?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $json.email_from }}",
+        "toEmail": "={{ $json.email_to }}",
+        "subject": "={{ $json.email_subject }}",
+        "emailFormat": "html",
+        "html": "={{ $json.email_html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "a0000000-0000-4000-8000-000000000021",
+      "name": "Email supervisor",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2880,
+        220
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "ewsSmtpCred00001",
+          "name": "EWS SMTP"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "## 1. Triggers and data\n**Manual:** *Execute workflow* runs the demo scenario (dummy data for every rack in the `racks` table).\n**POST /webhook/ews/simulate:** simulation panel in the dashboard (dummy data).\n**POST /webhook/ews/ingest:** BMS / service report data (JSON or CSV).\n`Save run` stores every payload before detection.",
+        "height": 640,
+        "width": 1000,
+        "color": 7
+      },
+      "id": "a0000000-0000-4000-8000-000000000022",
+      "name": "Note: triggers",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Detection (no AI)\nRule library of SOP UMRO v2 (ASHRAE TC9.9, ESC 150-12); generators: EN 50160 / ISO 8528.\nThresholds: `THRESHOLDS` in n8n/code/detect-anomalies.js.\n`Record finding count` marks detection as done.",
+        "height": 640,
+        "width": 420,
+        "color": 4
+      },
+      "id": "a0000000-0000-4000-8000-000000000023",
+      "name": "Note: detection",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        960,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Claude analysis and storage\nProblem, causes, SOP steps, owner and cost, each citing a document id.\nIf the API fails, the SOP template is used. Results go to the `findings` table.",
+        "height": 640,
+        "width": 920,
+        "color": 6
+      },
+      "id": "a0000000-0000-4000-8000-000000000024",
+      "name": "Note: analysis",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1400,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Notifications\nSeverity matrix of SOP UMRO v2. WhatsApp (WAHA): WARNING and above, and sensor checks (WATCH stays on the dashboard). Email: CRITICAL and EMERGENCY.\nRecipients are configured in `.env`. **The AI never sends commands to equipment.**",
+        "height": 640,
+        "width": 680,
+        "color": 5
+      },
+      "id": "a0000000-0000-4000-8000-000000000025",
+      "name": "Note: notifications",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2360,
+        -200
+      ]
+    }
+  ],
+  "connections": {
+    "Manual start (demo scenario)": {
+      "main": [
+        [
+          {
+            "node": "Load rack inventory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook: simulate": {
+      "main": [
+        [
+          {
+            "node": "Load rack inventory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load rack inventory": {
+      "main": [
+        [
+          {
+            "node": "Generate simulation data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate simulation data": {
+      "main": [
+        [
+          {
+            "node": "Save run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook: ingest": {
+      "main": [
+        [
+          {
+            "node": "Normalize input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize input": {
+      "main": [
+        [
+          {
+            "node": "Save run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save run": {
+      "main": [
+        [
+          {
+            "node": "Detect anomalies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detect anomalies": {
+      "main": [
+        [
+          {
+            "node": "Has findings?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Record finding count",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has findings?": {
+      "main": [
+        [
+          {
+            "node": "Build Claude request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No findings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Claude request": {
+      "main": [
+        [
+          {
+            "node": "Claude: analyze finding",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude: analyze finding": {
+      "main": [
+        [
+          {
+            "node": "Merge AI result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge AI result": {
+      "main": [
+        [
+          {
+            "node": "Save finding",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save finding": {
+      "main": [
+        [
+          {
+            "node": "Compose messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose messages": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp enabled?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Is critical?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp enabled?": {
+      "main": [
+        [
+          {
+            "node": "Split WhatsApp targets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split WhatsApp targets": {
+      "main": [
+        [
+          {
+            "node": "Send WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is critical?": {
+      "main": [
+        [
+          {
+            "node": "Email supervisor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jakarta"
+  },
+  "pinData": {},
+  "tags": []
+}

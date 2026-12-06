@@ -1,0 +1,970 @@
+[
+  {
+    "id": "SOP-SEV-01",
+    "type": "SOP",
+    "title": "Matriks severity, waktu respons, dan eskalasi",
+    "modules": [
+      "temperature",
+      "battery",
+      "genset"
+    ],
+    "status": "summary",
+    "sections": [
+      {
+        "title": "NORMAL",
+        "text": "Semua parameter dalam rentang rekomendasi. Dokumen: SOP ronde."
+      },
+      {
+        "title": "WATCH (Pantau)",
+        "text": "Tren menyimpang, belum melewati ambang tindakan. Respons < 24 jam (review tren). Dokumen: SOP + trend review. Eskalasi: teknisi shift."
+      },
+      {
+        "title": "WARNING (Waspada)",
+        "text": "Di luar rentang rekomendasi, redundansi masih utuh. Respons < 4 jam (verifikasi lapangan). Dokumen: ARP + WO terencana. Eskalasi: Shift Leader."
+      },
+      {
+        "title": "CRITICAL (Kritis)",
+        "text": "Mendekati/melewati batas allowable atau redundansi hilang. Respons < 15 menit. Dokumen: ARP + MOP. Eskalasi: Shift Leader, lalu UMRO Lead."
+      },
+      {
+        "title": "EMERGENCY (Darurat)",
+        "text": "Ancaman langsung pada beban IT atau keselamatan. Respons < 5 menit. Dokumen: EOP (first safe state). Eskalasi: UMRO Lead, vendor, pelanggan."
+      },
+      {
+        "title": "Prinsip",
+        "text": "Sistem read-only, tidak menulis balik ke BMS/UPS. Satu event bisa memicu beberapa temuan, diurutkan dari severity tertinggi. Setiap rule menyebut sumber ambang. Rekomendasi berhenti di ARP/EOP/MOP yang sudah disetujui. Sumber: SOP UMRO v2 (Simulasi_Predictive_Prescriptive_DC_UMRO_v2.pdf) §3."
+      }
+    ]
+  },
+  {
+    "id": "SOP-RULE-01",
+    "type": "SOP",
+    "title": "Rule library ambang batas",
+    "modules": [
+      "temperature",
+      "battery"
+    ],
+    "status": "summary",
+    "sections": [
+      {
+        "title": "Suhu inlet rak",
+        "text": "WARNING > 27 °C, CRITICAL > 32 °C. [D] ASHRAE TC9.9: rekomendasi 18-27 °C, A1 15-32 °C."
+      },
+      {
+        "title": "Laju kenaikan suhu",
+        "text": "EMERGENCY > 5 °C per 15 menit, disepakati minimal 3 sensor. [D] TC9.9 catatan f: maks 5 °C/15 menit, 20 °C/jam."
+      },
+      {
+        "title": "Dew point dan RH tinggi",
+        "text": "WARNING dew point > 15 °C atau RH > 60 %; CRITICAL dew point > 17 °C atau RH > 80 %. [D] TC9.9: rekomendasi DP ≤ 15 °C dan 60 % RH; A1 maks DP 17 °C / 80 % RH. Edisi 5 (2021) menaikkan rekomendasi ke 70 % RH bila polutan rendah."
+      },
+      {
+        "title": "Dew point rendah",
+        "text": "WATCH dew point < -9 °C; CRITICAL dew point < -12 °C atau RH < 8 %. [D] TC9.9."
+      },
+      {
+        "title": "IR blok baterai vs baseline",
+        "text": "WATCH +15 %, WARNING +25 %, CRITICAL +50 % (kandidat ganti). [D] IR awal ≤ 4,0 mΩ (ESC 150-12); [R] praktik ohmic trending. IR selalu dibandingkan dengan baseline string yang sama."
+      },
+      {
+        "title": "Tegangan float blok",
+        "text": "Target = 13,6 V - 0,020 V × (T - 25 °C). WARNING |V - target| > 0,20 V atau |V - rata-rata string| > 0,15 V; CRITICAL V < 13,0 V. [D] 13,4-13,8 V, -20 mV/°C; [L] deviasi."
+      },
+      {
+        "title": "Suhu baterai",
+        "text": "WARNING > 28 °C; CRITICAL > 35 °C; EMERGENCY arus float > 2× baseline pada > 30 °C. [D] 25 ± 3 °C; [L] runaway."
+      },
+      {
+        "title": "Runtime, beban UPS, arus charge",
+        "text": "Runtime on-battery < 15 menit tanpa genset: EMERGENCY. Beban per fase > 80 % / imbalance > 10 %: WARNING; > 90 % / > 20 %: CRITICAL. Arus charge string > 45 A: WARNING."
+      },
+      {
+        "title": "Label sumber",
+        "text": "[D] dokumen referensi, [R] laporan Lanskap SOP DC, [L] logika engineering/asumsi simulasi yang wajib divalidasi OEM/site. Sumber: SOP UMRO v2 (Simulasi_Predictive_Prescriptive_DC_UMRO_v2.pdf) §5."
+      }
+    ]
+  },
+  {
+    "id": "SOP-DATA-01",
+    "type": "SOP",
+    "title": "Kualitas data dan verifikasi sensor",
+    "modules": [
+      "temperature",
+      "battery"
+    ],
+    "status": "summary",
+    "content": "Nilai di luar rentang fisik sensor atau datar (flatline) lebih dari 30 menit diperlakukan sebagai sensor fault, bukan masalah proses, dan menghasilkan WO kalibrasi. Rule laju (C3) memerlukan minimal 3 sensor sepakat agar satu sensor rusak tidak memicu EOP. IR selalu dibandingkan dengan baseline string yang sama dan pada suhu yang dicatat. Timestamp seluruh sistem disinkronkan (NTP). Teknisi membandingkan sensor dengan alat ukur yang sudah dibandingkan dengan master laboratorium (kunjungan 23 Nov). Sensor beku atau menyimpang dilaporkan ke ITAS atau vendor BMS dan datanya tidak dipakai untuk keputusan. Sumber: SOP UMRO v2 (Simulasi_Predictive_Prescriptive_DC_UMRO_v2.pdf) §4."
+  },
+  {
+    "id": "SOP-AI-01",
+    "type": "SOP",
+    "title": "AI-assisted maintenance: level otonomi dan guardrail",
+    "modules": [
+      "temperature",
+      "battery",
+      "genset"
+    ],
+    "status": "summary",
+    "sections": [
+      {
+        "title": "Level otonomi",
+        "text": "L0 informasi. L1 rekomendasi: manusia memutuskan dan mengeksekusi (EOP/ARP: C3, H3, U3 runaway, U4). L2 rekomendasi plus draf WO/jadwal/MOP yang disetujui Shift Leader (target pilot). L3 eksekusi terbatas dan L4 otonom tidak dipakai di pilot."
+      },
+      {
+        "title": "Guardrail (lensa TPS)",
+        "text": "Jidoka: sistem berhenti dan memanggil manusia saat abnormal. Poka-yoke: tidak pernah merekomendasikan isolasi bila redundansi zona sudah hilang. Standardized work: setiap rekomendasi berakhir di ARP/EOP/MOP yang sudah disetujui; sistem tidak membuat prosedur baru."
+      },
+      {
+        "title": "Larangan dan hak teknisi",
+        "text": "Tidak ada write-back ke BMS/UPS. Teknisi berhak override. Hasil verifikasi teknisi (benar/false alarm, failure code) menjadi label untuk kalibrasi ambang."
+      },
+      {
+        "title": "Rujukan",
+        "text": "Sumber: SOP UMRO v2 (Simulasi_Predictive_Prescriptive_DC_UMRO_v2.pdf) §2, §12."
+      }
+    ]
+  },
+  {
+    "id": "PB-C1",
+    "type": "SOP",
+    "title": "Playbook C1: Hotspot, inlet rak di atas rentang rekomendasi",
+    "modules": [
+      "temperature"
+    ],
+    "status": "summary",
+    "sections": [
+      {
+        "title": "Severity",
+        "text": "WARNING, naik ke CRITICAL"
+      },
+      {
+        "title": "Masalah",
+        "text": "Satu atau beberapa rak menunjukkan suhu inlet > 27 °C, sementara suhu ruang rata-rata normal. Ini gejala masalah distribusi udara lokal, bukan kekurangan kapasitas."
+      },
+      {
+        "title": "Data & pemicu",
+        "text": "Sensor inlet rak (DCIM). Inlet > 27 °C = WARNING; > 32 °C = CRITICAL (batas allowable A1). Korelasi: status CRAC zona, beban kW rak, posisi tile perforasi."
+      },
+      {
+        "title": "Kemungkinan penyebab",
+        "text": "Blanking panel hilang; tile perforasi salah posisi; kebocoran containment; beban rak naik tanpa capacity check; CRAC terdekat dalam mode standby."
+      },
+      {
+        "title": "Aksi segera",
+        "text": "Pastikan CRAC zona tersebut running; pindahkan/tambah tile perforasi di depan rak; jangan turunkan setpoint seluruh ruang tanpa change request."
+      },
+      {
+        "title": "Keputusan preskriptif",
+        "text": "Kaskade biaya terendah: (a) blanking/tile dulu, ukur 30 menit; naik ke (b) naikkan airflow CRAC atau (c) relokasi beban hanya bila inlet tetap > 27 °C. Bila kW rak > 90 % kapasitas cooling rak: capacity hold dan ajukan (d) in-row cooling."
+      },
+      {
+        "title": "Langkah",
+        "steps": [
+          "Verifikasi suhu dengan termometer genggam terkalibrasi di 3 titik ketinggian rak (bawah/tengah/atas).",
+          "Cek visual: blanking panel, brush grommet, pintu containment, kabel yang menghalangi aliran udara.",
+          "Pasang blanking panel/tutup celah; atur ulang tile perforasi (dokumentasikan posisi sebelum/sesudah).",
+          "Bandingkan beban rak (kW) dengan kapasitas cooling per rak di capacity register.",
+          "Pantau 30 menit; bila inlet kembali ≤ 27 °C tutup WO. Bila tidak, eskalasi ke CRITICAL dan buka change request penyesuaian cooling.",
+          "Catat penyebab di CMMS dengan failure code airflow untuk bahan RCA dan label data AI."
+        ]
+      },
+      {
+        "title": "Output",
+        "text": "WO korektif airflow; update capacity register; tren hotspot per rak (KPI jumlah hotspot/minggu)."
+      },
+      {
+        "title": "Otonomi & persetujuan",
+        "text": "L2: draf WO otomatis; perubahan airflow/setpoint lewat CAB. Catatan kunjungan 23 Nov: 27-28 °C ditangani mitra FMA (damper/setting AC oleh personel berotoritas); kenaikan sampai 32 °C dieskalasi ke tim organik lewat grup resmi."
+      },
+      {
+        "title": "Rujukan",
+        "text": "[D] ASHRAE TC9.9 Tabel 2 (18-27 °C, A1 15-32 °C), rek. 14-15. [R] SOP 3.4 Containment & airflow. Sumber: SOP UMRO v2 (Simulasi_Predictive_Prescriptive_DC_UMRO_v2.pdf) §7-8."
+      }
+    ]
+  },
+  {
+    "id": "PB-C2",
+    "type": "MOP",
+    "title": "Playbook C2: Kompresor CRAC overcurrent / high-pressure trip",
+    "modules": [
+      "temperature"
+    ],
+    "status": "summary",
+    "sections": [
+      {
+        "title": "Severity",
+        "text": "CRITICAL"
+      },
+      {
+        "title": "Masalah",
+        "text": "Unit CRAC DX trip karena tekanan discharge tinggi atau arus kompresor melebihi RLA. Redundansi N+1 zona hilang sampai unit pulih."
+      },
+      {
+        "title": "Data & pemicu",
+        "text": "Arus kompresor per fase vs RLA nameplate; status HP/LP; tekanan suction/discharge. Arus > 110 % RLA atau HP trip = CRITICAL. Data ini belum masuk EWS."
+      },
+      {
+        "title": "Kemungkinan penyebab",
+        "text": "Kondensor kotor atau fan kondensor mati; overcharge refrigeran; non-condensable; tegangan suplai rendah/fase tidak seimbang; bearing kompresor aus."
+      },
+      {
+        "title": "Aksi segera",
+        "text": "Konfirmasi unit redundan sudah mengambil beban dan suhu zona stabil. Jangan reset HP berulang kali."
+      },
+      {
+        "title": "Keputusan preskriptif",
+        "text": "Jadwalkan pada jendela terdekat yang tetap menjaga N+1 zona. Ganti bila trip > 2× per 30 hari atau biaya perbaikan > 50 % unit baru [L]."
+      },
+      {
+        "title": "Langkah",
+        "steps": [
+          "Cek suhu inlet zona; bila naik, jalankan playbook C1 paralel.",
+          "Siapkan MOP isolasi unit; terapkan LOTO dan two-person verification sebelum membuka panel.",
+          "Ukur tegangan tiap fase dan keseimbangan arus; periksa kontaktor dan proteksi fasa.",
+          "Inspeksi kondensor: kebersihan coil, fan kondensor, aliran udara outdoor; bersihkan bila kotor.",
+          "Ukur tekanan, superheat, dan subcooling; bandingkan dengan data OEM.",
+          "Reset sesuai prosedur OEM, jalankan uji kinerja 30 menit, rekam arus vs RLA.",
+          "Kembalikan unit ke konfigurasi normal; tutup WO dengan failure code dan foto bukti."
+        ]
+      },
+      {
+        "title": "Output",
+        "text": "WO korektif dan baseline arus baru; RCA bila trip berulang (> 1 kali/30 hari)."
+      },
+      {
+        "title": "Otonomi & persetujuan",
+        "text": "L1-L2. Poka-yoke: dilarang isolasi bila unit lain di zona tidak sehat."
+      },
+      {
+        "title": "Rujukan",
+        "text": "[D] Katalog Copeland (RLA/LRA); ASHRAE HVAC 2020 bab kompresor. [R] SOP 3.4 CRAC PM; 3.17 Poka-Yoke. Sumber: SOP UMRO v2 (Simulasi_Predictive_Prescriptive_DC_UMRO_v2.pdf) §7-8."
+      }
+    ]
+  },
+  {
+    "id": "PB-C3",
+    "type": "EOP",
+    "title": "Playbook C3: Loss of cooling, suhu ruang naik cepat",
+    "modules": [
+      "temperature"
+    ],
+    "status": "summary",
+    "sections": [
+      {
+        "title": "Severity",
+        "text": "EMERGENCY"
+      },
+      {
+        "title": "Masalah",
+        "text": "Suhu inlet naik > 5 °C dalam 15 menit di banyak sensor sekaligus. Waktu ride-through sangat pendek."
+      },
+      {
+        "title": "Data & pemicu",
+        "text": "Laju perubahan suhu (rolling 15 menit) dari minimal 3 sensor; status chiller/CRAC/pompa; daya panel mekanikal. > 5 °C/15 menit = EMERGENCY."
+      },
+      {
+        "title": "Kemungkinan penyebab",
+        "text": "Trip massal CRAC/chiller; kehilangan daya ke panel mekanikal; pompa CHW gagal; kesalahan BMS/sequence."
+      },
+      {
+        "title": "Aksi segera",
+        "text": "Jalankan EOP Loss of Cooling. Tujuannya mencapai first safe state, bukan mencari akar masalah."
+      },
+      {
+        "title": "Keputusan preskriptif",
+        "text": "Hitung menit menuju 32 °C. Bila kurang dari waktu restart cooling, shed beban sekarang, urut dari SLA terendah."
+      },
+      {
+        "title": "Langkah",
+        "steps": [
+          "Shift Leader mengumumkan EOP, menunjuk pembaca prosedur dan pelaksana (two-person).",
+          "Cek sumber daya mekanikal; bila hilang, pulihkan via genset/ATS sesuai EOP daya.",
+          "Start manual unit standby/redundan; reset unit yang trip sesuai OEM (maksimal 1 kali per unit).",
+          "Bila suhu terus naik: buka pintu containment/hot aisle sesuai EOP, aktifkan ventilasi darurat bila tersedia.",
+          "Koordinasi dengan pelanggan untuk shutdown terkendali beban non-kritis bila inlet mendekati 32 °C.",
+          "Setelah stabil: kembalikan sistem ke konfigurasi normal, kumpulkan log BMS, jalankan RCA dalam 72 jam."
+        ]
+      },
+      {
+        "title": "Output",
+        "text": "Incident ticket P1, notifikasi pelanggan sesuai SLA, laporan RCA."
+      },
+      {
+        "title": "Otonomi & persetujuan",
+        "text": "L1: EOP; keputusan load shedding oleh UMRO Lead bersama pelanggan."
+      },
+      {
+        "title": "Rujukan",
+        "text": "[D] ASHRAE TC9.9 §2.5 dan catatan f Tabel 2. [R] SOP 3.4 EOP kehilangan pendinginan. Sumber: SOP UMRO v2 (Simulasi_Predictive_Prescriptive_DC_UMRO_v2.pdf) §7-8."
+      }
+    ]
+  },
+  {
+    "id": "PB-C4",
+    "type": "SOP",
+    "title": "Playbook C4: Kompresor short-cycling / arus mendekati RLA",
+    "modules": [
+      "temperature"
+    ],
+    "status": "summary",
+    "sections": [
+      {
+        "title": "Severity",
+        "text": "WATCH, naik ke WARNING"
+      },
+      {
+        "title": "Masalah",
+        "text": "Kompresor menyala-mati terlalu sering atau arusnya merayap naik mendekati RLA. Belum trip, tetapi akan berakhir pada C2."
+      },
+      {
+        "title": "Data & pemicu",
+        "text": "Start per jam, tren arus harian vs RLA, tekanan suction. > 6 start/jam = WARNING [L]; arus > 95 % RLA = WATCH. Data ini belum masuk EWS."
+      },
+      {
+        "title": "Kemungkinan penyebab",
+        "text": "Deadband terlalu sempit; refrigeran kurang; unit oversize; fouling kondensor tahap awal."
+      },
+      {
+        "title": "Aksi segera",
+        "text": "Tidak perlu intervensi darurat. Jadwalkan WO terencana pada jam beban rendah."
+      },
+      {
+        "title": "Keputusan preskriptif",
+        "text": "Mulai dari aksi reversible berbiaya nol (perlebar deadband), verifikasi 7 hari; eskalasi ke cek refrigeran/bersihkan kondensor bila tren tidak turun. Gabungkan dengan PM terdekat."
+      },
+      {
+        "title": "Langkah",
+        "steps": [
+          "Tarik tren 7 hari: start/jam, arus, tekanan suction dan discharge.",
+          "Cek setpoint dan deadband; perubahan setpoint wajib lewat change request.",
+          "Ukur superheat; bila tinggi, cek kebocoran refrigeran.",
+          "Jadwalkan pembersihan kondensor bila arus naik bertahap.",
+          "Verifikasi time-delay anti short-cycle berfungsi.",
+          "Catat hasil dan failure code; pantau tren 14 hari."
+        ]
+      },
+      {
+        "title": "Output",
+        "text": "WO prediktif; label data untuk model AI."
+      },
+      {
+        "title": "Otonomi & persetujuan",
+        "text": "L2, kandidat L3 (setpoint dalam rentang terkunci)."
+      },
+      {
+        "title": "Rujukan",
+        "text": "[D] ASHRAE HVAC 2020; Copeland RLA. [L] ambang 6 start/jam. Sumber: SOP UMRO v2 (Simulasi_Predictive_Prescriptive_DC_UMRO_v2.pdf) §7-8."
+      }
+    ]
+  },
+  {
+    "id": "PB-H1",
+    "type": "SOP",
+    "title": "Playbook H1: Kelembapan tinggi, risiko kondensasi dan korosi",
+    "modules": [
+      "temperature"
+    ],
+    "status": "summary",
+    "sections": [
+      {
+        "title": "Severity",
+        "text": "WARNING, naik ke CRITICAL"
+      },
+      {
+        "title": "Masalah",
+        "text": "RH atau dew point di atas rentang rekomendasi. Risikonya kondensasi pada permukaan dingin dan korosi konektor."
+      },
+      {
+        "title": "Data & pemicu",
+        "text": "Suhu dan RH inlet, dew point (rumus Magnus). DP > 15 °C atau RH > 60 % = WARNING; DP > 17 °C atau RH > 80 % = CRITICAL."
+      },
+      {
+        "title": "Kemungkinan penyebab",
+        "text": "Mode dehumidify CRAC gagal atau kapasitas laten kurang; humidifier stuck-on; infiltrasi udara luar (pintu/penetrasi kabel); sensor RH drift."
+      },
+      {
+        "title": "Aksi segera",
+        "text": "Matikan humidifier unit terkait; aktifkan mode dehumidify; pastikan pintu dan seal tertutup."
+      },
+      {
+        "title": "Keputusan preskriptif",
+        "text": "Atasi sumber (tutup infiltrasi) sebelum gejala (dehumidify/reheat). Pilih target DP terendah yang aman (mis. 12-14 °C) untuk menekan energi reheat saat musim hujan."
+      },
+      {
+        "title": "Langkah",
+        "steps": [
+          "Verifikasi dengan higrometer terkalibrasi; bandingkan dengan minimal 2 sensor tetangga.",
+          "Cek status humidifier dan valve; cek mode setiap unit CRAC (lihat H4).",
+          "Periksa sumber infiltrasi: pintu, penetrasi kabel, raised floor terbuka.",
+          "Periksa permukaan dingin dan panel listrik dari embun; aktifkan panel heater bila ada.",
+          "Bila sensor drift, kalibrasi atau ganti; catat di register kalibrasi.",
+          "Pantau tren 2 jam; tutup WO bila DP ≤ 15 °C."
+        ]
+      },
+      {
+        "title": "Output",
+        "text": "WO dan catatan kalibrasi sensor; KPI % waktu dalam envelope rekomendasi."
+      },
+      {
+        "title": "Otonomi & persetujuan",
+        "text": "L2; perubahan setpoint lewat CAB."
+      },
+      {
+        "title": "Rujukan",
+        "text": "[D] ASHRAE TC9.9 Tabel 2, rek. 12. Schneider: RH > 80 % = lingkungan severe untuk panel. Sumber: SOP UMRO v2 (Simulasi_Predictive_Prescriptive_DC_UMRO_v2.pdf) §7-8."
+      }
+    ]
+  },
+  {
+    "id": "PB-H2",
+    "type": "SOP",
+    "title": "Playbook H2: Udara terlalu kering, risiko ESD",
+    "modules": [
+      "temperature"
+    ],
+    "status": "summary",
+    "sections": [
+      {
+        "title": "Severity",
+        "text": "WATCH, naik ke CRITICAL"
+      },
+      {
+        "title": "Masalah",
+        "text": "Dew point di bawah -9 °C (rekomendasi) atau di bawah -12 °C / 8 % RH (allowable). Udara kering menaikkan risiko electrostatic discharge."
+      },
+      {
+        "title": "Data & pemicu",
+        "text": "Dew point terhitung; status dan suplai air humidifier. DP < -9 °C = WATCH; DP < -12 °C atau RH < 8 % = CRITICAL."
+      },
+      {
+        "title": "Kemungkinan penyebab",
+        "text": "Humidifier mati, silinder habis, atau suplai air terputus; over-dehumidify karena setpoint salah."
+      },
+      {
+        "title": "Aksi segera",
+        "text": "Aktifkan humidifier; wajibkan ESD strap untuk semua pekerjaan di rak."
+      },
+      {
+        "title": "Keputusan preskriptif",
+        "text": "Ganti silinder berdasarkan sisa umur dan bundel dengan PM CRAC di jendela yang sama."
+      },
+      {
+        "title": "Langkah",
+        "steps": [
+          "Cek suplai air dan status silinder/elektroda humidifier.",
+          "Periksa setpoint humidity di semua unit (pastikan seragam).",
+          "Ganti silinder humidifier bila habis (WO PM).",
+          "Umumkan kewajiban ESD strap kepada teknisi dan remote hands.",
+          "Pantau sampai DP ≥ -9 °C."
+        ]
+      },
+      {
+        "title": "Output",
+        "text": "WO PM humidifier; KPI waktu di bawah envelope."
+      },
+      {
+        "title": "Otonomi & persetujuan",
+        "text": "L2."
+      },
+      {
+        "title": "Rujukan",
+        "text": "[D] ASHRAE TC9.9 Tabel 2; ASHRAE HVAC 2020 bab Humidifiers. Sumber: SOP UMRO v2 (Simulasi_Predictive_Prescriptive_DC_UMRO_v2.pdf) §7-8."
+      }
+    ]
+  },
+  {
+    "id": "PB-H3",
+    "type": "EOP",
+    "title": "Playbook H3: Kebocoran air / overflow kondensat",
+    "modules": [
+      "temperature"
+    ],
+    "status": "summary",
+    "sections": [
+      {
+        "title": "Severity",
+        "text": "CRITICAL"
+      },
+      {
+        "title": "Masalah",
+        "text": "Leak detection mendeteksi air di bawah raised floor atau di sekitar CRAC. Air dekat PDU dan kabel daya adalah risiko keselamatan dan availability."
+      },
+      {
+        "title": "Data & pemicu",
+        "text": "Zona leak cable, status pompa kondensat, level drain pan. Data ini belum masuk EWS."
+      },
+      {
+        "title": "Kemungkinan penyebab",
+        "text": "Drain pan atau saluran kondensat tersumbat; pompa kondensat gagal; pipa humidifier atau CHW bocor; kondensasi berat (H1)."
+      },
+      {
+        "title": "Aksi segera",
+        "text": "Isolasi sumber air (valve) sesuai ARP. Jangan menyentuh air dekat peralatan bertegangan tanpa penilaian keselamatan listrik."
+      },
+      {
+        "title": "Keputusan preskriptif",
+        "text": "Air dekat peralatan bertegangan: isolasi unit wajib bila N+1 terjaga; bila N+1 tidak terjaga, wet vac sambil unit tetap jalan dan siapkan unit cadangan, lalu isolasi."
+      },
+      {
+        "title": "Langkah",
+        "steps": [
+          "Lokalisasi titik bocor dari zona sensor; buka tile secara terkendali.",
+          "Tutup valve suplai terkait; bila perlu, isolasi unit CRAC via MOP + LOTO.",
+          "Nilai bahaya listrik: jarak air ke PDU/kabel; libatkan teknisi listrik.",
+          "Keringkan area, bersihkan drain pan, uji pompa kondensat.",
+          "Perbaiki sumber bocor, uji ulang leak cable, kembalikan unit ke normal.",
+          "Tulis RCA; tambahkan pemeriksaan drain pan ke checklist PM bila berulang."
+        ]
+      },
+      {
+        "title": "Output",
+        "text": "Incident ticket P2, WO korektif, RCA."
+      },
+      {
+        "title": "Otonomi & persetujuan",
+        "text": "L1: ARP; keselamatan listrik dulu."
+      },
+      {
+        "title": "Rujukan",
+        "text": "[L] praktik operasi DC; [D] ASHRAE TC9.9 rek. 12. Sumber: SOP UMRO v2 (Simulasi_Predictive_Prescriptive_DC_UMRO_v2.pdf) §7-8."
+      }
+    ]
+  },
+  {
+    "id": "PB-H4",
+    "type": "SOP",
+    "title": "Playbook H4: CRAC saling bertarung (humidify vs dehumidify)",
+    "modules": [
+      "temperature"
+    ],
+    "status": "summary",
+    "sections": [
+      {
+        "title": "Severity",
+        "text": "WARNING"
+      },
+      {
+        "title": "Masalah",
+        "text": "Satu unit melembapkan sementara unit lain mengeringkan di ruang yang sama. Energi terbuang dan kelembapan berfluktuasi."
+      },
+      {
+        "title": "Data & pemicu",
+        "text": "Mode operasi tiap CRAC, setpoint dan deadband, selisih sensor RH antar unit. Minimal 2 unit dengan mode berlawanan = WARNING [L]. Data ini belum masuk EWS."
+      },
+      {
+        "title": "Kemungkinan penyebab",
+        "text": "Sensor RH tidak terkalibrasi; setpoint atau deadband tidak seragam; tidak ada kontrol master/teamwork."
+      },
+      {
+        "title": "Aksi segera",
+        "text": "Tidak darurat. Nonaktifkan humidifier di unit yang berlawanan sambil menunggu penyesuaian."
+      },
+      {
+        "title": "Keputusan preskriptif",
+        "text": "Kalibrasi sensor dulu, lalu seragamkan setpoint; hitung penghematan energi sebagai bukti untuk CAB."
+      },
+      {
+        "title": "Langkah",
+        "steps": [
+          "Bandingkan pembacaan RH semua unit dengan higrometer referensi.",
+          "Kalibrasi sensor yang menyimpang.",
+          "Seragamkan setpoint dan deadband lewat change request.",
+          "Aktifkan mode teamwork/master control bila tersedia.",
+          "Ukur energi CRAC 7 hari sebelum dan sesudah."
+        ]
+      },
+      {
+        "title": "Output",
+        "text": "Change record; penghematan energi terukur."
+      },
+      {
+        "title": "Otonomi & persetujuan",
+        "text": "L2, kandidat L3 pertama untuk otomasi."
+      },
+      {
+        "title": "Rujukan",
+        "text": "[L] praktik umum operasi CRAC; [R] SOP 3.11 dan 3.15. Sumber: SOP UMRO v2 (Simulasi_Predictive_Prescriptive_DC_UMRO_v2.pdf) §7-8."
+      }
+    ]
+  },
+  {
+    "id": "PB-U1",
+    "type": "MOP",
+    "title": "Playbook U1: Internal resistance blok baterai naik",
+    "modules": [
+      "battery"
+    ],
+    "status": "summary",
+    "sections": [
+      {
+        "title": "Severity",
+        "text": "WATCH, naik ke CRITICAL"
+      },
+      {
+        "title": "Masalah",
+        "text": "IR satu blok naik bertahap dibanding baseline string. IR naik berarti kapasitas turun, dan blok lemah dalam string seri membatasi runtime seluruh string."
+      },
+      {
+        "title": "Data & pemicu",
+        "text": "IR per blok (ohmic test atau monitoring online), baseline saat instalasi, suhu blok. ESC 150-12: IR ≤ 4,0 mΩ. +15 % = WATCH, +25 % = WARNING, +50 % = CRITICAL (kandidat ganti). Model tren memproyeksikan kapan +50 % tercapai."
+      },
+      {
+        "title": "Kemungkinan penyebab",
+        "text": "Penuaan (umur desain 10 tahun); suhu ruang tinggi mempercepat dry-out dan korosi grid; terminal longgar (IR naik tiba-tiba, bukan bertahap)."
+      },
+      {
+        "title": "Aksi segera",
+        "text": "Tidak ada tindakan darurat untuk WATCH/WARNING. Untuk CRITICAL, pastikan string paralel sehat dan siapkan spare."
+      },
+      {
+        "title": "Keputusan preskriptif",
+        "text": "Kelompokkan penggantian ke batch optimal (maks 4 blok per jendela MOP) dan pesan spare sebelum lead time 45 hari habis. Ganti string penuh bila ≥ 30 % blok WARNING [L]."
+      },
+      {
+        "title": "Langkah",
+        "steps": [
+          "Bandingkan dengan blok lain dalam string yang sama (IR relatif lebih andal daripada absolut).",
+          "Ukur ulang IR manual dengan tester ohmic; cek torsi dan kebersihan terminal.",
+          "Termografi string saat float; blok panas mengonfirmasi masalah.",
+          "Bila +50 % terkonfirmasi: siapkan MOP penggantian blok (isolasi string, PPE arc flash, LOTO).",
+          "Ganti blok; rekam IR dan tegangan blok baru sebagai baseline.",
+          "Evaluasi uji kapasitas (discharge test) string bila ≥ 3 blok berada di WARNING."
+        ]
+      },
+      {
+        "title": "Output",
+        "text": "WO prediktif terjadwal; lead time ganti; KPI precision/recall prediksi."
+      },
+      {
+        "title": "Otonomi & persetujuan",
+        "text": "L2: rencana diusulkan; eksekusi lewat MOP + two-person."
+      },
+      {
+        "title": "Rujukan",
+        "text": "[D] EnerRocket ESC 150-12; ASHRAE TC9.9 §5. [R] SOP 3.3 UPS & baterai (ohmic trending, IEEE 1188). Sumber: SOP UMRO v2 (Simulasi_Predictive_Prescriptive_DC_UMRO_v2.pdf) §7-8."
+      }
+    ]
+  },
+  {
+    "id": "PB-U2",
+    "type": "SOP",
+    "title": "Playbook U2: Tegangan float blok menyimpang / tidak seimbang",
+    "modules": [
+      "battery"
+    ],
+    "status": "summary",
+    "sections": [
+      {
+        "title": "Severity",
+        "text": "WARNING, naik ke CRITICAL"
+      },
+      {
+        "title": "Masalah",
+        "text": "Tegangan float satu atau beberapa blok berbeda dari target terkompensasi suhu atau dari rata-rata string."
+      },
+      {
+        "title": "Data & pemicu",
+        "text": "Tegangan per blok, suhu baterai, setting charger. Target = 13,6 V - 0,020 V × (T - 25 °C). |V - target| > 0,20 V atau |V - rata-rata string| > 0,15 V = WARNING; V < 13,0 V = CRITICAL [L]."
+      },
+      {
+        "title": "Kemungkinan penyebab",
+        "text": "Sel short di dalam blok (tegangan rendah, blok lain ikut overcharge); kompensasi suhu charger nonaktif; setting charger salah."
+      },
+      {
+        "title": "Aksi segera",
+        "text": "Untuk CRITICAL: periksa apakah string lain sehat; hindari pekerjaan yang membuat UPS pindah ke baterai."
+      },
+      {
+        "title": "Keputusan preskriptif",
+        "text": "Aksi reversible dulu (koreksi setting/kompensasi suhu), pantau 72 jam; ganti blok bila deviasi menetap. Jangan equalize VRLA tanpa persetujuan OEM."
+      },
+      {
+        "title": "Langkah",
+        "steps": [
+          "Verifikasi dengan multimeter terkalibrasi di terminal blok.",
+          "Cek setting float dan kompensasi suhu di charger/UPS.",
+          "Bila satu blok rendah: lanjut ke pemeriksaan IR (U1) dan termografi.",
+          "Bila seluruh string tinggi saat panas: aktifkan kompensasi suhu (change request).",
+          "Ganti blok bermasalah via MOP; verifikasi keseimbangan 24 jam setelahnya."
+        ]
+      },
+      {
+        "title": "Output",
+        "text": "WO korektif; perbaikan setting charger; tren keseimbangan tegangan."
+      },
+      {
+        "title": "Otonomi & persetujuan",
+        "text": "L2; perubahan charger lewat CAB."
+      },
+      {
+        "title": "Rujukan",
+        "text": "[D] ESC 150-12: float 13,4-13,8 V, kompensasi -20 mV/°C. [L] ambang deviasi. Sumber: SOP UMRO v2 (Simulasi_Predictive_Prescriptive_DC_UMRO_v2.pdf) §7-8."
+      }
+    ]
+  },
+  {
+    "id": "PB-U3",
+    "type": "EOP",
+    "title": "Playbook U3: Suhu baterai tinggi / risiko thermal runaway",
+    "modules": [
+      "battery"
+    ],
+    "status": "summary",
+    "sections": [
+      {
+        "title": "Severity",
+        "text": "WARNING, naik ke EMERGENCY"
+      },
+      {
+        "title": "Masalah",
+        "text": "Suhu ruang atau blok baterai di atas 25 ± 3 °C. Umur VRLA turun separuh tiap kenaikan 8-10 °C. Bila arus float ikut naik tajam, ada risiko thermal runaway."
+      },
+      {
+        "title": "Data & pemicu",
+        "text": "Suhu blok/ruang baterai, arus float vs baseline, status HVAC ruang baterai. > 28 °C = WARNING; > 35 °C = CRITICAL; arus float > 2× baseline pada > 30 °C = EMERGENCY [L]."
+      },
+      {
+        "title": "Kemungkinan penyebab",
+        "text": "HVAC ruang baterai gagal; kompensasi suhu charger nonaktif; blok short internal; ventilasi tertutup."
+      },
+      {
+        "title": "Aksi segera",
+        "text": "EMERGENCY: turunkan tegangan charger atau buka breaker string terdampak sesuai EOP; ventilasi ruang; jauhkan sumber api; siapkan pemadam; eskalasi vendor UPS."
+      },
+      {
+        "title": "Keputusan preskriptif",
+        "text": "Bandingkan nilai umur baterai yang hilang per tahun dengan biaya perbaikan/tambah HVAC; pilih yang NPV-nya lebih kecil. Tanda runaway langsung EOP tanpa analisis biaya."
+      },
+      {
+        "title": "Langkah",
+        "steps": [
+          "Konfirmasi suhu dengan termometer/IR gun di beberapa blok.",
+          "Pulihkan cooling ruang baterai (unit standby/portable).",
+          "Cek kompensasi suhu charger; aktifkan bila nonaktif.",
+          "Untuk dugaan runaway: isolasi string sesuai EOP; jangan membuka blok yang menggembung.",
+          "Termografi per blok; ganti blok panas/menggembung via MOP.",
+          "Hitung dampak umur (faktor 0,5^((T-25)/8)) dan masukkan ke rencana penggantian."
+        ]
+      },
+      {
+        "title": "Output",
+        "text": "Incident ticket; WO HVAC; revisi rencana penggantian baterai; KPI % waktu baterai 22-28 °C."
+      },
+      {
+        "title": "Otonomi & persetujuan",
+        "text": "L1 untuk EOP; L2 untuk keputusan investasi."
+      },
+      {
+        "title": "Rujukan",
+        "text": "[D] ESC 150-12 (25 ± 3 °C); ASHRAE TC9.9 Tabel 5 dan §5. [R] SOP 3.9 baterai & off-gas (NFPA 855). Sumber: SOP UMRO v2 (Simulasi_Predictive_Prescriptive_DC_UMRO_v2.pdf) §7-8."
+      }
+    ]
+  },
+  {
+    "id": "PB-U4",
+    "type": "EOP",
+    "title": "Playbook U4: UPS pada baterai: utility hilang, genset gagal start",
+    "modules": [
+      "battery",
+      "genset"
+    ],
+    "status": "summary",
+    "sections": [
+      {
+        "title": "Severity",
+        "text": "CRITICAL, naik ke EMERGENCY"
+      },
+      {
+        "title": "Masalah",
+        "text": "UPS menyuplai beban dari baterai. Waktu yang tersedia ditentukan arus discharge dan kesehatan baterai, sehingga operator perlu estimasi runtime aktual, bukan angka nameplate."
+      },
+      {
+        "title": "Data & pemicu",
+        "text": "Arus discharge per string; IR terburuk untuk estimasi SOH; tabel arus konstan datasheet (1,75 V/sel): 15 menit 247,1 A; 30 menit 148,8 A; 60 menit 88,1 A; 2 jam 51,6 A. Status ATS/genset. Runtime < 15 menit tanpa genset = EMERGENCY. Data ini belum masuk EWS."
+      },
+      {
+        "title": "Kemungkinan penyebab",
+        "text": "Gangguan PLN; ATS gagal transfer; genset gagal start (baterai starter, bahan bakar, block heater); breaker genset trip."
+      },
+      {
+        "title": "Aksi segera",
+        "text": "Jalankan EOP Utility Loss: start genset manual bila auto-start gagal; jangan melakukan switching lain yang tidak ada di EOP."
+      },
+      {
+        "title": "Keputusan preskriptif",
+        "text": "Bila genset belum online pada titik keputusan (contoh simulasi menit ke-23), shed 30 % beban non-kritis; ekspektasi biaya turun sekitar 30 % dibanding menunggu."
+      },
+      {
+        "title": "Langkah",
+        "steps": [
+          "Catat waktu mulai on-battery dan estimasi runtime dari sistem.",
+          "Cek status genset dan ATS; start manual sesuai EOP.",
+          "Bila genset tidak pulih dalam 50 % runtime: koordinasi shutdown terkendali beban prioritas rendah bersama pelanggan.",
+          "Setelah utility atau genset pulih: verifikasi transfer, pantau recharge (arus charge ≤ 45 A per string).",
+          "RCA kegagalan genset/ATS; masukkan temuan ke program uji NFPA 110 bulanan."
+        ]
+      },
+      {
+        "title": "Output",
+        "text": "Incident P1, laporan runtime aktual vs estimasi, RCA genset/ATS."
+      },
+      {
+        "title": "Otonomi & persetujuan",
+        "text": "L1: EOP; keputusan UMRO Lead dan pelanggan."
+      },
+      {
+        "title": "Rujukan",
+        "text": "[D] ESC 150-12 tabel discharge, arus charge maks 45 A. [R] SOP 3.3 (NFPA 110 exercise ≥ 30 menit). Sumber: SOP UMRO v2 (Simulasi_Predictive_Prescriptive_DC_UMRO_v2.pdf) §7-8."
+      }
+    ]
+  },
+  {
+    "id": "PB-U5",
+    "type": "MOP",
+    "title": "Playbook U5: Beban output UPS tinggi / fase tidak seimbang",
+    "modules": [
+      "battery"
+    ],
+    "status": "summary",
+    "sections": [
+      {
+        "title": "Severity",
+        "text": "WARNING, naik ke CRITICAL"
+      },
+      {
+        "title": "Masalah",
+        "text": "Beban salah satu fase di atas 80 % atau selisih beban antar fase besar. Pada 2N/N+1, beban tinggi di satu jalur berarti redundansi hilang ketika jalur lain gagal."
+      },
+      {
+        "title": "Data & pemicu",
+        "text": "Beban per fase dan per jalur A/B dari UPS/EPMS. Maks > 80 % atau imbalance > 10 % = WARNING; > 90 % atau > 20 % = CRITICAL [R/L]. Data ini belum masuk EWS."
+      },
+      {
+        "title": "Kemungkinan penyebab",
+        "text": "Penambahan beban pelanggan tanpa capacity check; distribusi PDU/RPP tidak merata; perangkat single-corded."
+      },
+      {
+        "title": "Aksi segera",
+        "text": "Terapkan capacity hold: tidak ada instalasi baru di jalur ini sampai dinyatakan aman."
+      },
+      {
+        "title": "Keputusan preskriptif",
+        "text": "Cari pemindahan sirkuit paling sedikit yang membuat imbalance < 10 % dan tiap jalur ≤ 50 % (2N); terapkan hold sebelum forecast melewati 80 %."
+      },
+      {
+        "title": "Langkah",
+        "steps": [
+          "Verifikasi beban per fase dan per jalur A/B di EPMS.",
+          "Identifikasi sirkuit penyumbang beban dan perangkat single-corded.",
+          "Susun MOP load balancing dan ajukan ke CAB.",
+          "Eksekusi pada jendela risiko rendah dengan two-person verification.",
+          "Pastikan tiap jalur ≤ 50 % kapasitas pada desain 2N."
+        ]
+      },
+      {
+        "title": "Output",
+        "text": "Change record; update capacity register; KPI % sirkuit > 80 %."
+      },
+      {
+        "title": "Otonomi & persetujuan",
+        "text": "L2; CAB + MOP."
+      },
+      {
+        "title": "Rujukan",
+        "text": "[R] SOP 3.3 PDU/RPP (batas 80 %), 3.6 capacity management. [L] ambang imbalance. Sumber: SOP UMRO v2 (Simulasi_Predictive_Prescriptive_DC_UMRO_v2.pdf) §7-8."
+      }
+    ]
+  },
+  {
+    "id": "STD-ASHRAE-T",
+    "type": "STANDARD",
+    "title": "ASHRAE TC 9.9 (2016) Data Center Power Equipment Thermal Guidelines, Tabel 2",
+    "modules": [
+      "temperature"
+    ],
+    "status": "summary",
+    "content": "Rentang rekomendasi suhu inlet 18-27 °C untuk kelas A1-A4; allowable A1 15-32 °C. Rekomendasi dew point -9 sampai 15 °C dan RH maksimal 60 % (edisi 5/2021: 70 % bila polutan rendah); allowable A1 dew point maks 17 °C dan RH 8-80 %. Perubahan suhu maksimal 5 °C dalam 15 menit dan 20 °C dalam satu jam. Kenaikan cold aisle 30 °C dalam 5 menit dapat terjadi saat chiller/HVAC gagal. Pantau suhu inlet di beberapa titik per baris."
+  },
+  {
+    "id": "STD-ASHRAE-BAT",
+    "type": "STANDARD",
+    "title": "ASHRAE TC 9.9 (2016) hlm. 27-28",
+    "modules": [
+      "battery"
+    ],
+    "status": "summary",
+    "content": "Baterai lead acid VRLA butuh suhu 15-25 degC, 25 degC ideal. Umur baterai turun setengah untuk setiap kenaikan 8-10 degC di atas 25 degC. Operasi terus-menerus pada suhu hangat sangat mengurangi umur, sehingga jadwal penggantian baterai perlu memperhitungkan histogram suhu."
+  },
+  {
+    "id": "DS-BAT-ESC150",
+    "type": "DATASHEET",
+    "title": "Datasheet EnerRocket ESC 150-12 VRLA 12 V 150 Ah",
+    "modules": [
+      "battery"
+    ],
+    "status": "summary",
+    "content": "Internal resistance ≤ 4,0 mΩ pada 25 °C charge penuh (nilai awal, bukan ambang ganti). Design life 10 tahun. Float standby 13,4-13,8 V per blok pada 25 °C (target 13,6 V), kompensasi suhu -20 mV per °C. Charge siklik 14,4-14,7 V. Arus charge maksimal 45 A. Suhu operasi normal 25 ± 3 °C. Discharge arus konstan ke 1,75 V/sel: 15 menit 247,1 A; 30 menit 148,8 A; 60 menit 88,1 A; 2 jam 51,6 A. Standar IEC 60896-21/22."
+  },
+  {
+    "id": "STD-IEEE1188",
+    "type": "STANDARD",
+    "title": "IEEE 1188 Recommended Practice baterai VRLA stasioner (ringkasan tim, cek dokumen asli)",
+    "modules": [
+      "battery"
+    ],
+    "status": "summary",
+    "content": "Ukur nilai ohmic internal resistance atau impedansi setiap blok secara berkala dan bandingkan dengan baseline blok saat baru. Kenaikan signifikan dari baseline menandakan penuaan atau masalah koneksi dan perlu uji kapasitas. Ganti baterai bila kapasitas di bawah 80 persen rating. Catat suhu, tegangan float, dan torsi koneksi."
+  },
+  {
+    "id": "STD-EN50160",
+    "type": "STANDARD",
+    "title": "EN 50160 karakteristik tegangan (ringkasan) dan SPLN tegangan pelayanan",
+    "modules": [
+      "genset"
+    ],
+    "status": "summary",
+    "content": "Tegangan nominal 230 V fasa netral dengan toleransi plus minus 10 persen. SPLN memberi toleransi plus 10 persen minus 15 persen (nomor SPLN perlu dipastikan). Frekuensi 50 Hz plus minus 1 persen. Ketidakseimbangan tegangan tidak melebihi 2 persen."
+  },
+  {
+    "id": "STD-ISO8528",
+    "type": "STANDARD",
+    "title": "ISO 8528-5 genset (ringkasan tim)",
+    "modules": [
+      "genset"
+    ],
+    "status": "summary",
+    "content": "Kelas kinerja G2 deviasi tegangan kondisi tunak plus minus 2,5 persen. Penyimpangan regulasi tegangan pada genset menunjuk ke AVR dan sistem eksitasi, penyimpangan frekuensi menunjuk ke governor dan sistem bahan bakar."
+  },
+  {
+    "id": "SOP-GEN-01",
+    "type": "SOP",
+    "title": "SOP uji beban dan inspeksi genset",
+    "modules": [
+      "genset"
+    ],
+    "status": "placeholder",
+    "content": "Teknisi mengukur ulang tegangan tiga fasa dan frekuensi dengan power analyzer terverifikasi saat tanpa beban dan berbeban. Periksa terminal dan koneksi kabel output, setting dan kondisi AVR, dioda penyearah exciter, governor dan aktuator, filter bahan bakar dan filter udara, serta tegangan baterai starter dan battery charger. Ambil sampel bahan bakar untuk uji lab cetane, flashpoint, dan density."
+  },
+  {
+    "id": "EOP-GEN-02",
+    "type": "EOP",
+    "title": "EOP genset",
+    "modules": [
+      "genset"
+    ],
+    "status": "placeholder",
+    "content": "Bila tegangan atau frekuensi genset di luar batas atau genset gagal start, eskalasi ke tim organik dan pastikan redundansi N+1 tersedia. Informasikan risiko ke customer terdampak sesuai matriks komunikasi."
+  },
+  {
+    "id": "KAT-HRG-01",
+    "type": "CATALOG",
+    "title": "Katalog kontrak harga satuan (harga marketplace)",
+    "modules": [
+      "temperature",
+      "battery",
+      "genset"
+    ],
+    "status": "placeholder",
+    "content": "Blok baterai VRLA 12 V 150 Ah: Rp7 juta per blok [L], lead time pengadaan 45 hari. Mobilisasi vendor: Rp15 juta per kunjungan [L]. Maksimal 4 blok per jendela MOP. Sensor suhu dan kelembapan pengganti: Rp0,8 juta, lead time 2 minggu. AVR genset: Rp18 juta, lead time 3-5 minggu. Set dioda exciter: Rp6,5 juta. Filter bahan bakar dan udara: Rp3,2 juta per set. Baterai starter 12 V 200 Ah: Rp4,5 juta per unit. Jasa teknisi genset: Rp5 juta per kunjungan. Uji lab bahan bakar: Rp2,5 juta per sampel. Parameter [L] dari SOP UMRO v2 §13 bersifat ilustratif dan harus diganti data site."
+  }
+]

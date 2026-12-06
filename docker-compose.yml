@@ -1,0 +1,146 @@
+name: ews-neutradc
+
+x-n8n-env: &n8n-env
+  DB_TYPE: postgresdb
+  DB_POSTGRESDB_HOST: postgres
+  DB_POSTGRESDB_DATABASE: n8n
+  DB_POSTGRESDB_USER: ${POSTGRES_USER}
+  DB_POSTGRESDB_PASSWORD: ${POSTGRES_PASSWORD}
+  N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+  GENERIC_TIMEZONE: Asia/Jakarta
+  TZ: Asia/Jakarta
+  N8N_DIAGNOSTICS_ENABLED: "false"
+  # Code nodes read configuration (model, notification recipients) from $env.
+  N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+  WEBHOOK_URL: http://localhost:5678/
+  CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-opus-5-5}
+  CLAUDE_EFFORT: ${CLAUDE_EFFORT:-low}
+  WAHA_URL: http://waha:3000
+  WA_SESSION: ${WA_SESSION:-default}
+  WA_CHAT_ID: ${WA_CHAT_ID:-}
+  EMAIL_TO: ${EMAIL_TO:-}
+  EMAIL_FROM: ${EMAIL_FROM:-ews@neutradc.local}
+  DASHBOARD_URL: ${DASHBOARD_URL:-http://localhost:8080}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: n8n
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-ews.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d n8n"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      # For desktop database tools (DBeaver/pgAdmin). Not 5432, to avoid clashing with a local PostgreSQL.
+      - "127.0.0.1:15432:5432"
+
+  # One-off: applies the `ews` database schema (idempotent).
+  db-migrate:
+    image: postgres:17-alpine
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ews
+    volumes:
+      - ./db/schema.sql:/schema.sql:ro
+    command: ["psql", "-v", "ON_ERROR_STOP=1", "-q", "-f", "/schema.sql"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # One-off: imports credentials (from .env) and workflows (from the repo), then publishes them.
+  # The repo is the source of truth: edits made in the n8n UI are overwritten on `docker compose up`.
+  n8n-init:
+    image: docker.n8n.io/n8nio/n8n:${N8N_VERSION:-2.50.6}
+    environment:
+      <<: *n8n-env
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      WAHA_API_KEY: ${WAHA_API_KEY}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+    volumes:
+      - ./n8n:/ews:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        node /ews/bootstrap/build.js /tmp/ews
+        n8n import:credentials --input=/tmp/ews/credentials.json
+        n8n import:workflow --separate --input=/tmp/ews/workflows
+        for id in ewsPipelineMain1 ewsDashboardApi1; do n8n publish:workflow --id=$$id; done
+        rm -rf /tmp/ews
+    depends_on:
+      db-migrate:
+        condition: service_completed_successfully
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:${N8N_VERSION:-2.50.6}
+    restart: unless-stopped
+    environment: *n8n-env
+    ports:
+      - "5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      n8n-init:
+        condition: service_completed_successfully
+
+  # Vue 3 dashboard (multi-stage build served by nginx; /api is proxied to the n8n webhooks).
+  dashboard:
+    build: ./dashboard
+    restart: unless-stopped
+    ports:
+      - "${DASHBOARD_PORT:-8080}:80"
+
+  # WhatsApp HTTP API. Scan the QR code once at http://localhost:3000/dashboard.
+  waha:
+    image: devlikeapro/waha:latest
+    restart: unless-stopped
+    environment:
+      WAHA_API_KEY: ${WAHA_API_KEY}
+      WAHA_DASHBOARD_USERNAME: admin
+      WAHA_DASHBOARD_PASSWORD: ${WAHA_API_KEY}
+      WHATSAPP_RESTART_ALL_SESSIONS: "True"
+      TZ: Asia/Jakarta
+    ports:
+      - "3000:3000"
+    volumes:
+      - waha_sessions:/app/.sessions
+
+  # Web database viewer: http://localhost:8081 (server: postgres, database: ews).
+  adminer:
+    image: adminer:latest
+    restart: unless-stopped
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+    ports:
+      - "127.0.0.1:8081:8080"
+    depends_on:
+      - postgres
+
+  # Local mail catcher: every email shows up at http://localhost:8025.
+  # For real SMTP, fill in SMTP_* in .env.
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "8025:8025"
+
+volumes:
+  postgres_data:
+  n8n_data:
+  waha_sessions:

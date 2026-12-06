@@ -1,0 +1,63 @@
+/* Base styles and shared controls (Apple HIG): buttons, segmented control, card, input, status indicators. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg-grouped); color: var(--label); font: var(--text-body);
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+a { color: var(--tint); }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--tint) 55%, transparent); outline-offset: 2px; border-radius: var(--radius-small); }
+
+/* Buttons: gray (default), filled (.primary), text-only (.plain) */
+button {
+  font: 500 14px/20px var(--font-text); color: var(--tint); background: var(--fill-tertiary);
+  border: 0; border-radius: var(--radius-control); padding: 6px 12px; cursor: pointer;
+  transition: background var(--duration) var(--easing), opacity var(--duration) var(--easing), transform .1s var(--easing);
+}
+button:hover:not(:disabled) { background: var(--fill-secondary); }
+button:active:not(:disabled) { transform: scale(.98); }
+button:disabled { opacity: .4; cursor: not-allowed; }
+button.primary { background: var(--tint); color: var(--on-tint); font-weight: 600; }
+button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--tint) 88%, black); }
+button.plain { background: transparent; padding: 4px 6px; }
+
+/* Segmented control: gray track, raised selected segment */
+.segmented { display: inline-flex; padding: 2px; gap: 2px; background: var(--fill-tertiary); border-radius: var(--radius-control); }
+.segmented > button, .segmented > a {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  background: transparent; color: var(--label); font: 500 13px/18px var(--font-text);
+  padding: 4px 12px; border-radius: 7px; text-decoration: none; white-space: nowrap;
+}
+.segmented > button:hover:not(:disabled) { background: var(--fill-quaternary); }
+.segmented > [aria-pressed="true"], .segmented > [aria-checked="true"], .segmented > .router-link-exact-active {
+  background: var(--segment-selected); font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / .12), 0 0 0 .5px rgb(0 0 0 / .04);
+}
+
+/* Card (inset grouped) */
+.card { background: var(--bg-elevated); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+
+/* Text input */
+input[type="search"], input[type="text"], input:not([type]) {
+  font: var(--text-callout); color: var(--label); background: var(--fill-tertiary);
+  border: 0; border-radius: var(--radius-control); padding: 7px 12px;
+}
+input::placeholder { color: var(--label-tertiary); }
+
+/* Columns of numbers align; large standalone figures keep proportional digits. */
+.tabular { font-variant-numeric: tabular-nums; }
+.secondary { color: var(--label-secondary); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Status: `--status-color` drives the indicator dot and any tinted surface */
+.status-ok { --status-color: var(--status-ok); }
+.status-warning { --status-color: var(--status-warning); }
+.status-critical { --status-color: var(--status-critical); }
+.status-check { --status-color: var(--status-check); }
+.status-watch { --status-color: var(--status-watch); }
+.status-emergency { --status-color: var(--status-emergency); }
+.status-none { --status-color: var(--gray); }
+.status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--status-color); vertical-align: 1px; flex-shrink: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

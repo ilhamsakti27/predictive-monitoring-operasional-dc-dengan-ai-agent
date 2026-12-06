@@ -1,0 +1,103 @@
+// Reads Claude's JSON answer. If it is unavailable (no API key, timeout, refusal, invalid JSON), falls back to the
+// playbook card of SOP UMRO v2 that the rule engine named, so notifications are still sent.
+// Severity, response time and escalation always come from the SOP severity matrix (SOP-SEV-01), never from the AI.
+const finding = $('Build Claude request').item.json;
+const response = $json;
+const DOCUMENTS = /* @json:documents.json */ [];
+
+// SOP UMRO v2 §3. SENSOR_CHECK (sensor fault, §4) is not in the matrix: the team verifies it within one shift window.
+const SEVERITY_MATRIX = {
+  EMERGENCY: { minutes: 5, deadline: '< 5 menit (EOP, first safe state)', owner: 'Shift Leader (memimpin EOP)', escalation: 'UMRO Lead, vendor, pelanggan' },
+  CRITICAL: { minutes: 15, deadline: '< 15 menit (ARP + MOP)', owner: 'Teknisi shift', escalation: 'Shift Leader, lalu UMRO Lead' },
+  WARNING: { minutes: 240, deadline: '< 4 jam (verifikasi lapangan)', owner: 'Teknisi shift', escalation: 'Shift Leader' },
+  WATCH: { minutes: 1440, deadline: '< 24 jam (review tren)', owner: 'Teknisi shift', escalation: 'Tidak perlu eskalasi; review tren' },
+  SENSOR_CHECK: { minutes: 240, deadline: '< 4 jam (verifikasi sensor, WO kalibrasi)', owner: 'Teknisi shift / instrumen', escalation: 'ITAS atau vendor BMS bila sensor rusak' },
+};
+const severity = finding.severity === 'CHECK' ? 'SENSOR_CHECK' : finding.severity;
+const matrix = SEVERITY_MATRIX[severity] || SEVERITY_MATRIX.WARNING;
+const playbookCode = (finding.playbooks || [])[0] || null;
+const L1_PLAYBOOKS = ['C3', 'H3', 'U3', 'U4']; // EOP/ARP cards (SOP-AI-01)
+
+function parseClaudeAnalysis() {
+  if (response.error) throw new Error(typeof response.error === 'string' ? response.error : (response.error.message || 'HTTP error'));
+  if (response.stop_reason && response.stop_reason !== 'end_turn') throw new Error(`stop_reason ${response.stop_reason}`);
+  const text = (response.content || []).filter((block) => block.type === 'text').map((block) => block.text).join('');
+  const analysis = JSON.parse(text);
+  if (!analysis.problem_name || !Array.isArray(analysis.action_steps) || !analysis.immediate_action) throw new Error('incomplete JSON');
+  return analysis;
+}
+
+// Rough cost per module from KAT-HRG-01 (parameters [L] of SOP UMRO v2 §13).
+const COSTS = {
+  temperature: { range_idr: 'Rp0-0,8 juta', items: ['Sensor pengganti Rp0,8 juta bila sensor rusak'], lead_time: '2 minggu (sensor)' },
+  battery: { range_idr: 'Rp22-43 juta', items: ['Blok VRLA Rp7 juta per blok [L]', 'Mobilisasi vendor Rp15 juta per kunjungan [L]', 'Maksimal 4 blok per jendela MOP'], lead_time: '45 hari' },
+  genset: { range_idr: 'Rp5-23 juta', items: ['Jasa teknisi Rp5 juta per kunjungan', 'AVR Rp18 juta bila perlu ganti'], lead_time: '1-5 minggu' },
+};
+const sentenceCase = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** Recommendation taken straight from the playbook card (or the generator SOP when there is no card). */
+function templateAnalysis() {
+  const card = DOCUMENTS.find((document) => document.id === `PB-${playbookCode}`);
+  const sectionText = (title) => card?.sections.find((section) => section.title === title)?.text || '';
+  const problemName = card ? card.title.replace(/^Playbook \w+: /, '') : 'Kinerja genset menurun';
+  const source = card ? card.id : 'SOP-GEN-01';
+  const steps = card
+    ? card.sections.find((section) => section.title === 'Langkah').steps
+    : ['Ukur ulang tegangan 3 fasa dan frekuensi dengan power analyzer terverifikasi', 'Periksa AVR, dioda exciter, governor, filter, dan baterai starter', 'Pastikan redundansi N+1 sebelum perbaikan (EOP-GEN-02)'];
+  const causes = card ? sectionText('Kemungkinan penyebab').split(/;\s*/) : ['AVR atau sistem eksitasi bermasalah', 'Governor atau sistem bahan bakar'];
+  return {
+    problem_name: sentenceCase(problemName),
+    playbook_code: playbookCode || '-',
+    summary: `${sentenceCase(problemName)} pada ${finding.location}`,
+    description: `${finding.rules.map((rule) => rule.text).join('. ')}.`,
+    immediate_action: { text: card ? sectionText('Aksi segera') : 'Pastikan genset lain siap menanggung beban (N+1).', source: card ? source : 'EOP-GEN-02' },
+    decision: {
+      question: 'Langkah mana yang dijalankan dan kapan?',
+      options: [],
+      recommendation: card ? sectionText('Keputusan preskriptif') : 'Perbaiki pada jendela yang tetap menjaga N+1.',
+      source,
+    },
+    action_steps: steps.slice(0, 6).map((text, index) => ({ order: index + 1, text, performer: index === 0 ? 'Teknisi shift' : 'Teknisi berwenang', source })),
+    likely_causes: causes.slice(0, 4).map((text) => ({ text: sentenceCase(text.replace(/\.$/, '')), source })),
+    owner: { primary: matrix.owner, escalation: matrix.escalation, source: 'SOP-SEV-01' },
+    autonomy_level: severity === 'EMERGENCY' || L1_PLAYBOOKS.includes(playbookCode) ? 'L1' : 'L2',
+    expected_output: card ? sectionText('Output') : 'WO korektif genset dan laporan uji beban ulang.',
+    cost_estimate: { ...COSTS[finding.module], source: 'KAT-HRG-01' },
+    impact_if_ignored: finding.risk,
+    confidence: 'medium',
+    has_enough_context: true,
+    needs_confirmation: ['Saran dari templat playbook SOP UMRO v2; ambang dan biaya [L] wajib divalidasi OEM/site'],
+  };
+}
+
+/** Severity, deadline and escalation from the SOP matrix; action_due_at = detection time + response time. */
+function withSopMatrix(analysis) {
+  const detectedAt = new Date(finding.detected_at || Date.now());
+  return {
+    ...analysis,
+    severity,
+    playbook_code: analysis.playbook_code || playbookCode || '-',
+    owner: { ...analysis.owner, escalation: analysis.owner?.escalation || matrix.escalation },
+    action_deadline: matrix.deadline,
+    action_deadline_minutes: matrix.minutes,
+    action_due_at: new Date(detectedAt.getTime() + matrix.minutes * 60000).toISOString(),
+  };
+}
+
+let analysis;
+let aiNote = '';
+try {
+  analysis = parseClaudeAnalysis();
+} catch (error) {
+  aiNote = `Analisis AI tidak tersedia (${String(error.message).slice(0, 120)}). Memakai templat playbook SOP.`;
+  analysis = templateAnalysis();
+}
+
+const { request_body: requestBody, ...findingFields } = finding;
+return { json: {
+  ...findingFields,
+  analysis: withSopMatrix(analysis),
+  analysis_source: aiNote ? 'template' : 'claude',
+  ai_note: aiNote,
+  token_usage: response.usage || null,
+} };

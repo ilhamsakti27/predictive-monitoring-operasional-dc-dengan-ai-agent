@@ -1,0 +1,82 @@
+// Composes the WhatsApp and email messages from one saved `findings` row (output of "Save finding").
+// Recipients and the dashboard link come from .env: WA_CHAT_ID, EMAIL_TO, EMAIL_FROM, DASHBOARD_URL.
+// Message text is Indonesian because on-shift technicians read it.
+const finding = $json;
+const analysis = finding.analysis;
+const findingUrl = `${$env.DASHBOARD_URL || 'http://localhost:8080'}/monitoring?finding=${finding.id}`;
+// Severity levels of SOP UMRO v2 §3.
+const severityLabel = { EMERGENCY: 'DARURAT', CRITICAL: 'KRITIS', WARNING: 'WASPADA', WATCH: 'PANTAU', SENSOR_CHECK: 'CEK SENSOR' }[analysis.severity] || analysis.severity;
+const playbook = analysis.playbook_code && analysis.playbook_code !== '-' ? ` · playbook ${analysis.playbook_code}` : '';
+const immediateAction = analysis.immediate_action ? `${analysis.immediate_action.text} [${analysis.immediate_action.source}]` : '';
+const decision = analysis.decision ? `${analysis.decision.recommendation} [${analysis.decision.source}]` : '';
+// Site time (WIB), e.g. "Sab, 6 Des 2026 14.32 WIB".
+const formatSiteTime = (value) => `${new Date(value).toLocaleString('id-ID', {
+  timeZone: 'Asia/Jakarta', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+}).replace(' pukul', '')} WIB`;
+const detectedAt = formatSiteTime(finding.created_at);
+const deadline = analysis.action_due_at ? `${formatSiteTime(analysis.action_due_at)} · ${analysis.action_deadline}` : analysis.action_deadline;
+const recommendationSource = finding.analysis_source === 'claude' ? 'AI (Claude)' : 'templat SOP';
+
+// ---------- WhatsApp
+// Scannable on a phone: urgent facts first, one titled block per section, WhatsApp markup only
+// (*bold*, _italic_, "> " quote, "- " list). Sources are listed once at the end instead of after every line.
+const SEVERITY_MARK = { EMERGENCY: '🔴', CRITICAL: '🔴', WARNING: '🟠', WATCH: '🟡', SENSOR_CHECK: '🟣' };
+const siteDate = (value) => new Date(value).toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+const siteClock = (value) => `${new Date(value).toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' })} WIB`;
+const dueAt = analysis.action_due_at;
+const responseTime = String(analysis.action_deadline || '').replace(/\s*\(.*\)$/, '');
+const sources = [...new Set([
+  analysis.immediate_action?.source, analysis.decision?.source,
+  ...analysis.action_steps.map((step) => step.source), ...analysis.likely_causes.map((cause) => cause.source),
+].filter(Boolean).flatMap((source) => String(source).split(/[;,]\s*/)).map((source) => source.trim()).filter(Boolean))];
+const section = (title, lines) => (lines.length ? ['', `*${title}*`, ...lines] : []);
+
+const whatsappText = [
+  `${SEVERITY_MARK[analysis.severity] || '⚪'} *${severityLabel} · ${analysis.problem_name}*`,
+  `${finding.location}`,
+  `_${[playbook && `Playbook ${analysis.playbook_code}`, `data ${finding.data_time}`, `skor risiko ${String(finding.risk_score).replace('.', ',')}`].filter(Boolean).join(' · ')}_`,
+  '',
+  dueAt
+    ? `*Batas waktu: ${siteClock(dueAt)}* (${responseTime})`
+    : `*Batas waktu:* ${analysis.action_deadline}`,
+  ...(dueAt ? [`Terdeteksi ${siteDate(finding.created_at)}, ${siteClock(finding.created_at)}`] : [`Terdeteksi ${detectedAt}`]),
+  `PIC: *${analysis.owner.primary}* → eskalasi ${analysis.owner.escalation}`,
+  ...section('AKSI SEGERA', analysis.immediate_action ? [`> ${analysis.immediate_action.text}`] : []),
+  ...section('RINGKASAN', analysis.description ? [analysis.description] : []),
+  ...section('KEPUTUSAN', analysis.decision?.recommendation ? [analysis.decision.recommendation] : []),
+  ...section('LANGKAH SOP', analysis.action_steps.flatMap((step) => [`${step.order}. ${step.text}`, `    _${step.performer}_`])),
+  ...section('BUKTI SENSOR', finding.rules.map((rule) => `- ${rule.text} _(${rule.id})_`)),
+  ...section('KEMUNGKINAN PENYEBAB', analysis.likely_causes.map((cause) => `- ${cause.text}`)),
+  ...section('ESTIMASI BIAYA', analysis.cost_estimate ? [`${analysis.cost_estimate.range_idr} · lead time ${analysis.cost_estimate.lead_time}`] : []),
+  ...(sources.length ? ['', `_Rujukan: ${sources.join(', ')}_`] : []),
+].join('\n');
+
+// ---------- Email (HTML, sent for CRITICAL only)
+const escapeHtml = (value) => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const htmlList = (items) => `<ul>${items.map((item) => `<li>${item}</li>`).join('')}</ul>`;
+const emailHtml = `<div style="font-family:-apple-system,Segoe UI,Arial,sans-serif;max-width:640px;color:#1d1d1f">
+<h2 style="margin:0 0 4px">[${severityLabel}] ${escapeHtml(analysis.problem_name)}${escapeHtml(playbook)}</h2>
+<p style="color:#6e6e73;margin:0 0 12px">${escapeHtml(finding.location)} · data ${escapeHtml(finding.data_time)} · skor risiko ${escapeHtml(finding.risk_score)} · ${escapeHtml(finding.risk)}</p>
+<p><b>Terdeteksi:</b> ${escapeHtml(detectedAt)}<br><b>Batas waktu:</b> ${escapeHtml(deadline)}<br>
+<b>PIC:</b> ${escapeHtml(analysis.owner.primary)} · eskalasi: ${escapeHtml(analysis.owner.escalation)}</p>
+${immediateAction ? `<p><b>Aksi segera:</b> ${escapeHtml(immediateAction)}</p>` : ''}
+<p>${escapeHtml(analysis.description)}</p>
+${decision ? `<p><b>Keputusan:</b> ${escapeHtml(decision)}</p>` : ''}
+<h3>Langkah</h3><ol>${analysis.action_steps.map((step) => `<li>${escapeHtml(step.text)} (${escapeHtml(step.performer)}) <small>[${escapeHtml(step.source)}]</small></li>`).join('')}</ol>
+<h3>Kemungkinan penyebab</h3>${htmlList(analysis.likely_causes.map((cause) => `${escapeHtml(cause.text)} <small>[${escapeHtml(cause.source)}]</small>`))}
+<h3>Bukti sensor</h3>${htmlList(finding.rules.map((rule) => `${escapeHtml(rule.text)} <small>[${escapeHtml(rule.id)} · ${escapeHtml(rule.source)}]</small>`))}
+<p><b>Estimasi biaya:</b> ${escapeHtml(analysis.cost_estimate.range_idr)} (lead time ${escapeHtml(analysis.cost_estimate.lead_time)})</p>
+<p><a href="${findingUrl}">Buka di dashboard EWS</a></p>
+<p style="color:#6e6e73;font-size:12px">Saran ${recommendationSource}. AI hanya membaca dan menyarankan, tidak mengendalikan peralatan. Keputusan tetap di teknisi berotoritas.</p>
+</div>`;
+
+return { json: {
+  id: finding.id,
+  severity: analysis.severity,
+  whatsapp_chat_id: $env.WA_CHAT_ID || '',
+  whatsapp_text: whatsappText,
+  email_to: $env.EMAIL_TO || '',
+  email_from: $env.EMAIL_FROM || 'ews@neutradc.local',
+  email_subject: `[EWS ${severityLabel}] ${analysis.problem_name} - ${finding.location}`,
+  email_html: emailHtml,
+} };

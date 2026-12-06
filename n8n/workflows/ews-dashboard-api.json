@@ -1,0 +1,315 @@
+{
+  "id": "ewsDashboardApi1",
+  "name": "EWS NeutraDC - Dashboard API",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "ews/dashboard",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000001",
+      "name": "GET /ews/dashboard",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "b0000000-0000-4000-9000-000000000001"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Latest run, every rack of the inventory with its latest reading and 6-hour temperature trend,\n-- and the 200 most recent findings, as one JSON document.\nWITH latest_run AS (\n  SELECT * FROM runs ORDER BY created_at DESC LIMIT 1\n), latest_reading AS (\n  SELECT max(recorded_at) AS recorded_at FROM rack_readings\n), rack_summary AS (\n  SELECT readings.sensor_id,\n         max(readings.recorded_at) AS recorded_at,\n         (array_agg(readings.temperature_c ORDER BY readings.recorded_at DESC))[1] AS temperature_c,\n         (array_agg(readings.humidity_pct ORDER BY readings.recorded_at DESC))[1] AS humidity_pct,\n         json_agg(readings.temperature_c ORDER BY readings.recorded_at) AS temperature_trend\n  FROM rack_readings readings, latest_reading\n  WHERE readings.recorded_at > latest_reading.recorded_at - interval '6 hours'\n  GROUP BY readings.sensor_id\n)\nSELECT json_build_object(\n  'run', (SELECT row_to_json(latest_run) FROM latest_run),\n  'racks', COALESCE((SELECT json_agg(json_build_object(\n              'rack_id', racks.rack_id, 'sensor_id', racks.sensor_id, 'site', racks.site, 'floor', racks.floor, 'hall', racks.hall,\n              'row_label', racks.row_label, 'position', racks.position, 'recorded_at', rack_summary.recorded_at,\n              'temperature_c', rack_summary.temperature_c, 'humidity_pct', rack_summary.humidity_pct,\n              'temperature_trend', rack_summary.temperature_trend) ORDER BY racks.hall, racks.row_label, racks.position)\n            FROM racks LEFT JOIN rack_summary ON rack_summary.sensor_id = racks.sensor_id), '[]'::json),\n  'findings', COALESCE((SELECT json_agg(recent ORDER BY recent.created_at DESC, recent.id DESC)\n                        FROM (SELECT * FROM findings ORDER BY created_at DESC, id DESC LIMIT 200) recent), '[]'::json)\n) AS data;",
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000002",
+      "name": "Load dashboard",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ewsPostgresCred1",
+          "name": "EWS Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.data) }}",
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000003",
+      "name": "Respond dashboard",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "ews/rack-history",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000004",
+      "name": "GET /ews/rack-history",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        200
+      ],
+      "webhookId": "b0000000-0000-4000-9000-000000000004"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Temperature/humidity history of one sensor. Points are averaged into buckets (at most ~350 per range).\nWITH request AS (\n  SELECT query.sensor_id,\n         CASE WHEN query.hours ~ '^[0-9]{1,3}$' THEN LEAST(GREATEST(query.hours::int, 1), 720) ELSE 24 END AS hours\n  FROM jsonb_to_record($1::jsonb) AS query(sensor_id text, hours text)\n), window_end AS (\n  SELECT max(readings.recorded_at) AS recorded_at\n  FROM rack_readings readings JOIN request ON readings.sensor_id = request.sensor_id\n), window_readings AS (\n  SELECT readings.recorded_at, readings.temperature_c, readings.humidity_pct\n  FROM rack_readings readings, request, window_end\n  WHERE readings.sensor_id = request.sensor_id\n    AND readings.recorded_at > window_end.recorded_at - make_interval(hours => request.hours)\n), buckets AS (\n  SELECT date_bin(CASE WHEN request.hours <= 24 THEN interval '10 minutes'\n                       WHEN request.hours <= 72 THEN interval '20 minutes'\n                       ELSE interval '30 minutes' END,\n                  window_readings.recorded_at, timestamptz '2000-01-01') AS bucket_start,\n         round(avg(window_readings.temperature_c), 2) AS temperature_c,\n         round(avg(window_readings.humidity_pct), 1) AS humidity_pct\n  FROM window_readings, request\n  GROUP BY 1\n)\nSELECT json_build_object(\n  'sensor_id', (SELECT sensor_id FROM request),\n  'hours', (SELECT hours FROM request),\n  'points', COALESCE((SELECT json_agg(json_build_object('t', bucket_start, 'temperature_c', temperature_c, 'humidity_pct', humidity_pct) ORDER BY bucket_start) FROM buckets), '[]'::json),\n  'stats', (SELECT json_build_object(\n      'sample_count', count(*),\n      'window_start', min(recorded_at),\n      'window_end', max(recorded_at),\n      'temperature_c', json_build_object('latest', (array_agg(temperature_c ORDER BY recorded_at DESC))[1],\n                                         'min', min(temperature_c), 'max', max(temperature_c), 'avg', round(avg(temperature_c), 2)),\n      'humidity_pct', json_build_object('latest', (array_agg(humidity_pct ORDER BY recorded_at DESC))[1],\n                                        'min', min(humidity_pct), 'max', max(humidity_pct), 'avg', round(avg(humidity_pct), 1)),\n      -- time spent at or above the 26 °C warning level (ASHRAE / site visit), from the sample count and interval\n      'minutes_at_or_above_warning', round(count(*) FILTER (WHERE temperature_c >= 26)\n          * COALESCE(extract(epoch FROM max(recorded_at) - min(recorded_at)) / 60 / NULLIF(count(*) - 1, 0), 0)))\n    FROM window_readings)\n) AS data;",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json.query) }}"
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000005",
+      "name": "Load rack history",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        200
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ewsPostgresCred1",
+          "name": "EWS Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.data) }}",
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000006",
+      "name": "Respond rack history",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        440,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ews/review",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000007",
+      "name": "POST /ews/review",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        400
+      ],
+      "webhookId": "b0000000-0000-4000-9000-000000000007"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE findings\nSET review_verdict = review.verdict, review_note = NULLIF(review.note, ''), reviewed_at = now()\nFROM jsonb_to_record($1::jsonb) AS review(id bigint, verdict text, note text)\nWHERE findings.id = review.id\nRETURNING findings.id, findings.review_verdict, findings.review_note, findings.reviewed_at;",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json.body) }}"
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000008",
+      "name": "Save review",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        400
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ewsPostgresCred1",
+          "name": "EWS Postgres"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.id ? { ok: true, finding: $json } : $json.error ? { ok: false, error: 'verdict must be correct or incorrect' } : { ok: false, error: 'finding not found' }) }}",
+        "options": {
+          "responseCode": "={{ $json.id ? 200 : $json.error ? 400 : 404 }}"
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000009",
+      "name": "Respond review",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        440,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "ews/documents",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000010",
+      "name": "GET /ews/documents",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        600
+      ],
+      "webhookId": "b0000000-0000-4000-9000-000000000010"
+    },
+    {
+      "parameters": {
+        "jsCode": "@code:list-documents.js"
+      },
+      "id": "b0000000-0000-4000-8000-000000000011",
+      "name": "List documents",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.documents) }}",
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000012",
+      "name": "Respond documents",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        440,
+        600
+      ]
+    }
+  ],
+  "connections": {
+    "GET /ews/dashboard": {
+      "main": [
+        [
+          {
+            "node": "Load dashboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load dashboard": {
+      "main": [
+        [
+          {
+            "node": "Respond dashboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /ews/rack-history": {
+      "main": [
+        [
+          {
+            "node": "Load rack history",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load rack history": {
+      "main": [
+        [
+          {
+            "node": "Respond rack history",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /ews/review": {
+      "main": [
+        [
+          {
+            "node": "Save review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save review": {
+      "main": [
+        [
+          {
+            "node": "Respond review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /ews/documents": {
+      "main": [
+        [
+          {
+            "node": "List documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List documents": {
+      "main": [
+        [
+          {
+            "node": "Respond documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jakarta"
+  },
+  "pinData": {},
+  "tags": []
+}
