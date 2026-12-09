@@ -20,6 +20,20 @@ x-n8n-env: &n8n-env
   WA_CHAT_ID: ${WA_CHAT_ID:-}
   EMAIL_TO: ${EMAIL_TO:-}
   EMAIL_FROM: ${EMAIL_FROM:-ews@neutradc.local}
+  # Customer reports: "test" (default) sends to EMAIL_TO with [UJI] in the subject; "live" sends to the customer contact.
+  CUSTOMER_REPORT_MODE: ${CUSTOMER_REPORT_MODE:-test}
+  # Logo and cover photo in live reports only after approval by corporate communications ("approved").
+  CUSTOMER_REPORT_BRANDING: ${CUSTOMER_REPORT_BRANDING:-}
+  # Escalation L1-L5 of unanswered alarms: "off" (default) records it on the ticket; "on" also sends WhatsApp/email.
+  ESCALATION_NOTIFY: ${ESCALATION_NOTIFY:-off}
+  ESCALATION_WA_L2: ${ESCALATION_WA_L2:-}
+  ESCALATION_WA_L3: ${ESCALATION_WA_L3:-}
+  ESCALATION_WA_L4: ${ESCALATION_WA_L4:-}
+  ESCALATION_WA_L5: ${ESCALATION_WA_L5:-}
+  ESCALATION_EMAIL_L2: ${ESCALATION_EMAIL_L2:-}
+  ESCALATION_EMAIL_L3: ${ESCALATION_EMAIL_L3:-}
+  ESCALATION_EMAIL_L4: ${ESCALATION_EMAIL_L4:-}
+  ESCALATION_EMAIL_L5: ${ESCALATION_EMAIL_L5:-}
   DASHBOARD_URL: ${DASHBOARD_URL:-http://localhost:8080}
 
 services:
@@ -92,7 +106,8 @@ services:
     restart: unless-stopped
     environment: *n8n-env
     ports:
-      - "5678:5678"
+      # Editor and webhooks on this machine only. Other machines use the dashboard (/api/ingest, with login).
+      - "127.0.0.1:5678:5678"
     volumes:
       - n8n_data:/home/node/.n8n
     depends_on:
@@ -100,9 +115,14 @@ services:
         condition: service_completed_successfully
 
   # Vue 3 dashboard (multi-stage build served by nginx; /api is proxied to the n8n webhooks).
+  # The only port meant for the network: set DASHBOARD_PASSWORD in .env before opening it.
   dashboard:
     build: ./dashboard
     restart: unless-stopped
+    environment:
+      DASHBOARD_USER: ${DASHBOARD_USER:-ews}
+      DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD:-}
+      DASHBOARD_PORT: ${DASHBOARD_PORT:-8080}
     ports:
       - "${DASHBOARD_PORT:-8080}:80"
 
@@ -117,9 +137,15 @@ services:
       WHATSAPP_RESTART_ALL_SESSIONS: "True"
       TZ: Asia/Jakarta
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     volumes:
       - waha_sessions:/app/.sessions
+
+  # HTML to PDF (Chromium) for the monthly customer report attachment. Internal only: no port on the host.
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    restart: unless-stopped
+    command: ["gotenberg", "--chromium-disable-javascript=true", "--chromium-allow-list=file:///tmp/.*"]
 
   # Web database viewer: http://localhost:8081 (server: postgres, database: ews).
   adminer:
@@ -138,7 +164,7 @@ services:
     image: axllent/mailpit:latest
     restart: unless-stopped
     ports:
-      - "8025:8025"
+      - "127.0.0.1:8025:8025"
 
 volumes:
   postgres_data:

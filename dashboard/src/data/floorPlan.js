@@ -2,15 +2,17 @@
 // Source: site-visit transcript, 23 Nov 2026 (Mbak Melinda, Pak Riki). Every room has a `source`:
 //   'site_visit' = mentioned during the visit, 'assumption' = placement or numbering by the team (replace with the official plan).
 // Coordinates are plan units: x grows east, y grows south. The building is an upside-down U (∩) with three wings.
-// Names and labels are Indonesian because they are shown to users.
+// Names and labels are Indonesian (shown to technicians); English names are attached as `name_en`, `summary_en`,
+// `note_en`, `label_en` at the end of this file and read with localized() from i18n.js.
+import { localized, t } from '../i18n.js';
 
 export const SITE_PROFILE = {
   name: 'NeutraDC Serpong',
   facts: [
-    { label: 'IT load', value: '7,5 MW' },
-    { label: 'Data hall', value: '8' },
-    { label: 'Sertifikasi', value: 'Tier III' },
-    { label: 'Lantai', value: '7 + chiller' },
+    { label: 'IT load', value: '7,5 MW', value_en: '7.5 MW' },
+    { label: 'Data hall', label_en: 'Data halls', value: '8' },
+    { label: 'Sertifikasi', label_en: 'Certification', value: 'Tier III' },
+    { label: 'Lantai', label_en: 'Floors', value: '7 + chiller' },
   ],
 };
 
@@ -127,14 +129,61 @@ export const runsNorthSouth = (room) => room.depth > room.width;
  */
 export function describeRackPosition(rack) {
   const found = findHallRoom(rack.hall);
-  if (!found) return { floorName: rack.floor, hallName: `Data hall ${rack.hall}`, rowText: `Baris ${rack.rowLabel}`, positionText: `rak ke-${rack.position}` };
+  if (!found) {
+    return {
+      floorName: rack.floor, hallName: t('rackPosition.hall', { hall: rack.hall }),
+      rowText: t('rackPosition.row', { row: rack.rowLabel }), positionText: t('rackPosition.position', { position: rack.position }),
+    };
+  }
   const northSouth = runsNorthSouth(found.room);
-  const rowSides = northSouth ? { A: 'barat', B: 'timur' } : { A: 'utara', B: 'selatan' };
+  const rowSides = northSouth ? { A: 'west', B: 'east' } : { A: 'north', B: 'south' };
   const side = rowSides[rack.rowLabel];
   return {
-    floorName: found.floor.name,
-    hallName: found.room.name,
-    rowText: side ? `Baris ${rack.rowLabel} (sisi ${side})` : `Baris ${rack.rowLabel}`,
-    positionText: `rak ke-${rack.position} dari ujung ${northSouth ? 'utara' : 'barat'}`,
+    floorName: localized(found.floor, 'name'),
+    hallName: localized(found.room, 'name'),
+    rowText: side ? t('rackPosition.rowWithSide', { row: rack.rowLabel, side: t(`rackPosition.sides.${side}`) }) : t('rackPosition.row', { row: rack.rowLabel }),
+    positionText: t('rackPosition.positionFromEnd', { position: rack.position, end: t(`rackPosition.sides.${northSouth ? 'north' : 'west'}`) }),
   };
+}
+
+// ---------- English names (UI language switch)
+const ROOM_TYPE_EN = {
+  ups: 'UPS & battery room', genset: 'Generator power house', meeting: 'Meeting room', workroom: 'Customer working room',
+  office: 'Non-DC area / office', vacant: 'Available / not mentioned',
+};
+for (const [type, label] of Object.entries(ROOM_TYPE_EN)) ROOM_TYPES[type].label_en = label;
+
+const ENGLISH = {
+  L1: { name: 'Floor 1', summary: 'Utility, available area, meeting room, command center' },
+  'L1-UTIL': { name: 'Utility room (panels & transformers)' },
+  'L1-AVB': { name: 'Available area' },
+  'L1-MTG': { name: 'Meeting / presentation room', note: 'Where the site visit took place (floor 1, middle wing).' },
+  'L1-NOC': { name: 'Command center (DC Operation NOC)', note: 'The DC Operation NOC monitors generators, UPS and transformers. The EWS dashboard is shown here.' },
+  'L1-EAST': { name: 'Utility & available area' },
+  'L1-GEN': { name: 'Generator power house (GEN-01, GEN-02)', note: 'N+1 configuration.' },
+  L2: { name: 'Floor 2', summary: 'Data center in the middle wing only' },
+  'L2-W': { name: 'Non-DC area' },
+  'L2-E': { name: 'Non-DC area' },
+  L3: { name: 'Floor 3', summary: 'Data center in the west and east wings' },
+  'L3-MID': { name: 'Non-DC area' },
+  'L3-H3': { note: 'Hall number assumed.' },
+  'L3-UPS': { name: 'UPS-03 & battery room', note: 'VRLA battery string monitored by the EWS.' },
+  L4: { name: 'Floor 4', summary: 'Customer working rooms' },
+  'L4-W': { name: 'Customer working room' },
+  'L4-MID': { name: 'Customer working room' },
+  'L4-E': { name: 'Customer working room' },
+  'L4-PRY': { name: 'Prayer room', note: 'From the east lift, turn right.' },
+  L5: { name: 'Floor 5', summary: 'Data center and customer working room' },
+  'L5-UPS': { name: 'UPS room (Emerson)', note: 'Floor 5 west uses Emerson UPS units.' },
+  'L5-MID': { name: 'Customer working room' },
+  L6: { name: 'Floor 6', summary: 'Data center on the whole floor' },
+  L7: { name: 'Floor 7', summary: 'Customer working room and outdoor AC (middle wing)' },
+  'L7-W': { name: 'Not mentioned' },
+  'L7-WR': { name: 'Customer working room' },
+  'L7-E': { name: 'Not mentioned' },
+  'L7+': { summary: 'Chiller plant (in the middle)' },
+  'L8-CH': { name: 'Chiller plant' },
+};
+for (const item of FLOORS.flatMap((floor) => [floor, ...floor.rooms])) {
+  for (const [field, text] of Object.entries(ENGLISH[item.id] || {})) item[`${field}_en`] = text;
 }

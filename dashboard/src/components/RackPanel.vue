@@ -6,6 +6,7 @@ import { THRESHOLDS, statusRank } from '../thresholds.js';
 import { describeRackPosition } from '../data/floorPlan.js';
 import { groupStatus, racksByHall } from '../assets.js';
 import { STATUS_LABEL, formatNumber } from '../format.js';
+import { t } from '../i18n.js';
 
 // Rack inlet temperature and humidity of every hall: pick a hall, see its racks per row with a 6-hour trend.
 // Click a tile for its 7-day detail.
@@ -18,7 +19,7 @@ const emit = defineEmits(['select-asset']);
 
 const halls = computed(() => [...racksByHall(props.racks).entries()]
   .map(([hall, hallRacks]) => ({ hall, racks: hallRacks, status: groupStatus(props.assetStatus, hallRacks.map((rack) => rack.rackId)) }))
-  .sort((first, second) => first.hall.localeCompare(second.hall, 'id', { numeric: true })));
+  .sort((first, second) => first.hall.localeCompare(second.hall, undefined, { numeric: true })));
 
 // Opens on the hall that needs attention most; the user's choice is kept until the data changes it.
 const selectedHall = ref(null);
@@ -48,21 +49,24 @@ const siteCounts = computed(() => {
   }
   return counts;
 });
-const thresholdHint = `Suhu: waspada > ${THRESHOLDS.temperature.warningC} °C, kritis > ${THRESHOLDS.temperature.criticalC} °C. Kelembapan: waspada > ${THRESHOLDS.humidity.warningPct} %, kritis > ${THRESHOLDS.humidity.criticalPct} % (SOP UMRO v2, ASHRAE TC9.9). Grafik: 6 jam terakhir.`;
+const thresholdHint = computed(() => t('rackPanel.hint', {
+  preAlarm: formatNumber(THRESHOLDS.temperature.preAlarmHighC), alarm: THRESHOLDS.temperature.alarmHighC,
+  humidityAlarm: THRESHOLDS.humidity.alarmPct, humidityCritical: THRESHOLDS.humidity.criticalPct,
+}));
 </script>
 
 <template>
-  <Card title="Rak server" :subtitle="`${racks.length} rak · ${siteCounts.critical} kritis · ${siteCounts.warning} waspada`">
-    <p v-if="!racks.length" class="secondary">Belum ada data rak</p>
+  <Card :title="t('rackPanel.title')" :subtitle="t('rackPanel.subtitle', { total: racks.length, critical: siteCounts.critical, warning: siteCounts.warning })">
+    <p v-if="!racks.length" class="secondary">{{ t('rackPanel.empty') }}</p>
     <template v-else>
-      <div class="hall-picker segmented" role="group" aria-label="Data hall">
+      <div class="hall-picker segmented" role="group" :aria-label="t('rackPanel.hallPicker')">
         <button
           v-for="hall in halls"
           :key="hall.hall"
           type="button"
           :class="`status-${hall.status || 'none'}`"
           :aria-pressed="hall.hall === selectedHall"
-          :aria-label="`Data hall ${hall.hall}: ${STATUS_LABEL[hall.status || 'none']}`"
+          :aria-label="t('rackPanel.hallStatus', { hall: hall.hall, status: STATUS_LABEL[hall.status || 'none'] })"
           @click="selectedHall = hall.hall"
         >
           <span v-if="hall.status && hall.status !== 'ok'" class="status-dot" /> {{ hall.hall }}
@@ -70,9 +74,9 @@ const thresholdHint = `Suhu: waspada > ${THRESHOLDS.temperature.warningC} °C, k
       </div>
 
       <div v-if="currentHall" class="hall-heading">
-        <h3>Data hall {{ currentHall.hall }} <span class="secondary">{{ location }}</span></h3>
+        <h3>{{ t('rackPanel.hallTitle', { hall: currentHall.hall }) }} <span class="secondary">{{ location }}</span></h3>
         <span v-if="withReadings.length" class="averages" :title="thresholdHint">
-          Rata-rata {{ formatNumber(average('temperatureC')) }} °C, kelembapan {{ formatNumber(average('humidityPct'), 0) }} %
+          {{ t('rackPanel.averages', { temperature: formatNumber(average('temperatureC')), humidity: formatNumber(average('humidityPct'), 0) }) }}
         </span>
       </div>
 
@@ -85,17 +89,17 @@ const thresholdHint = `Suhu: waspada > ${THRESHOLDS.temperature.warningC} °C, k
             type="button"
             :class="['tile', `status-${rack.status}`, { 'has-alarm': alarmAssetIds.has(rack.id) }]"
             :aria-label="rack.hasReading
-              ? `Rak ${rack.rackId}: ${formatNumber(rack.temperatureC)} derajat, kelembapan ${formatNumber(rack.humidityPct, 0)} persen. Buka grafik.`
-              : `Rak ${rack.rackId}: tidak ada data.`"
+              ? t('rackPanel.rackReading', { id: rack.rackId, temperature: formatNumber(rack.temperatureC), humidity: formatNumber(rack.humidityPct, 0) })
+              : t('rackPanel.rackNoData', { id: rack.rackId })"
             @click="emit('select-asset', rack.id)"
           >
             <span class="name"><span class="status-dot" /> {{ rack.label }}</span>
             <template v-if="rack.hasReading">
               <span :class="['temperature', `status-${rack.statusByMetric.temperature}`]">{{ formatNumber(rack.temperatureC) }}<small>°C</small></span>
-              <span :class="['metric', `status-${rack.statusByMetric.humidity}`]">Kelembapan {{ formatNumber(rack.humidityPct, 0) }} %</span>
-              <Sparkline :class="`status-${rack.statusByMetric.temperature}`" :values="rack.temperatureTrend" :references="[THRESHOLDS.temperature.warningC, THRESHOLDS.temperature.criticalC]" :height="22" />
+              <span :class="['metric', `status-${rack.statusByMetric.humidity}`]">{{ t('rackPanel.humidity', { value: formatNumber(rack.humidityPct, 0) }) }}</span>
+              <Sparkline :class="`status-${rack.statusByMetric.temperature}`" :values="rack.temperatureTrend" :references="[THRESHOLDS.temperature.preAlarmHighC, THRESHOLDS.temperature.alarmHighC]" :height="22" />
             </template>
-            <span v-else class="metric">Tidak ada data</span>
+            <span v-else class="metric">{{ t('common.noData') }}</span>
           </button>
         </div>
       </section>

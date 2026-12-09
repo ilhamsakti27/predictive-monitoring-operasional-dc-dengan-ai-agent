@@ -3,7 +3,8 @@
 // Message text is Indonesian because on-shift technicians read it.
 const finding = $json;
 const analysis = finding.analysis;
-const findingUrl = `${$env.DASHBOARD_URL || 'http://localhost:8080'}/monitoring?finding=${finding.id}`;
+const dashboardUrl = $env.DASHBOARD_URL || 'http://localhost:8080';
+const findingUrl = `${dashboardUrl}/monitoring?finding=${finding.id}`;
 // Severity levels of SOP UMRO v2 §3.
 const severityLabel = { EMERGENCY: 'DARURAT', CRITICAL: 'KRITIS', WARNING: 'WASPADA', WATCH: 'PANTAU', SENSOR_CHECK: 'CEK SENSOR' }[analysis.severity] || analysis.severity;
 const playbook = analysis.playbook_code && analysis.playbook_code !== '-' ? ` · playbook ${analysis.playbook_code}` : '';
@@ -31,6 +32,37 @@ const sources = [...new Set([
 ].filter(Boolean).flatMap((source) => String(source).split(/[;,]\s*/)).map((source) => source.trim()).filter(Boolean))];
 const section = (title, lines) => (lines.length ? ['', `*${title}*`, ...lines] : []);
 
+// Procedures (SOP-PROC-01) and asset record (SOP-AST-01) from "Attach asset & procedures"; empty on older findings.
+const procedures = finding.procedures || [];
+const assetItems = (finding.asset_profile?.items || []).slice(0, 3);
+const shortTitle = (procedure) => procedure.title.replace(/^Playbook \w+: /, '');
+const ROLE_LABEL = {
+  response: 'Respons alarm', eop_active: 'JALANKAN SEKARANG', eop_standby: 'EOP siaga',
+  battery_block: 'Blok terdampak', ups: 'UPS induk', genset: 'Genset terdampak', genset_backup: 'Genset cadangan',
+  cooling: 'Pendingin hall', sensor: 'Sensor',
+};
+const LIFE_NOTE = { plan: 'rencanakan ganti', end: 'akhir umur pakai' };
+const rupiah = (value) => `Rp${Number(value).toLocaleString('id-ID')}`;
+const decimal = (value) => String(value).replace('.', ',');
+const siteDay = (value) => new Date(`${value}T00:00:00Z`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+/** "Umur 7,1/10 th (71 %, rencanakan ganti) · PM terlambat (8 Nov 2026) · KHS Rp7.000.000 · lead time 45 hari" */
+function assetFacts(item) {
+  const life = item.lifecycle;
+  return [
+    life && `umur ${decimal(life.age_years)}/${life.design_life_years} th (${[`${life.life_used_pct} %`, LIFE_NOTE[life.status]].filter(Boolean).join(', ')})`,
+    item.maintenance?.next && (item.maintenance.overdue ? `PM terlambat (${siteDay(item.maintenance.next)})` : `PM berikut ${siteDay(item.maintenance.next)}`),
+    item.unit_price_idr && `KHS ${rupiah(item.unit_price_idr)}`,
+    item.unit_price_idr && item.lead_time && `lead time ${item.lead_time}`,
+  ].filter(Boolean).join(' · ');
+}
+const procedureLines = procedures.flatMap((procedure) => (procedure.role === 'eop_active'
+  ? [`▶ *${ROLE_LABEL.eop_active}: ${procedure.id}* ${shortTitle(procedure)}`]
+  : [`- ${ROLE_LABEL[procedure.role]}: *${procedure.id}* ${shortTitle(procedure)}`, ...(procedure.trigger ? [`    _Jalankan bila: ${procedure.trigger}_`] : [])]));
+const assetLines = assetItems.flatMap((item) => [
+  `- ${ROLE_LABEL[item.role] || item.role}: *${item.tag}* · ${[item.manufacturer, item.model].filter(Boolean).join(' ')}`,
+  ...(assetFacts(item) ? [`    _${assetFacts(item)}_`] : []),
+]);
+
 const whatsappText = [
   `${SEVERITY_MARK[analysis.severity] || '⚪'} *${severityLabel} · ${analysis.problem_name}*`,
   `${finding.location}`,
@@ -42,10 +74,12 @@ const whatsappText = [
   ...(dueAt ? [`Terdeteksi ${siteDate(finding.created_at)}, ${siteClock(finding.created_at)}`] : [`Terdeteksi ${detectedAt}`]),
   `PIC: *${analysis.owner.primary}* → eskalasi ${analysis.owner.escalation}`,
   ...section('AKSI SEGERA', analysis.immediate_action ? [`> ${analysis.immediate_action.text}`] : []),
+  ...section('PROSEDUR', procedureLines),
   ...section('RINGKASAN', analysis.description ? [analysis.description] : []),
   ...section('KEPUTUSAN', analysis.decision?.recommendation ? [analysis.decision.recommendation] : []),
   ...section('LANGKAH SOP', analysis.action_steps.flatMap((step) => [`${step.order}. ${step.text}`, `    _${step.performer}_`])),
   ...section('BUKTI SENSOR', finding.rules.map((rule) => `- ${rule.text} _(${rule.id})_`)),
+  ...section('ASET', assetLines),
   ...section('KEMUNGKINAN PENYEBAB', analysis.likely_causes.map((cause) => `- ${cause.text}`)),
   ...section('ESTIMASI BIAYA', analysis.cost_estimate ? [`${analysis.cost_estimate.range_idr} · lead time ${analysis.cost_estimate.lead_time}`] : []),
   ...(sources.length ? ['', `_Rujukan: ${sources.join(', ')}_`] : []),
@@ -60,9 +94,11 @@ const emailHtml = `<div style="font-family:-apple-system,Segoe UI,Arial,sans-ser
 <p><b>Terdeteksi:</b> ${escapeHtml(detectedAt)}<br><b>Batas waktu:</b> ${escapeHtml(deadline)}<br>
 <b>PIC:</b> ${escapeHtml(analysis.owner.primary)} · eskalasi: ${escapeHtml(analysis.owner.escalation)}</p>
 ${immediateAction ? `<p><b>Aksi segera:</b> ${escapeHtml(immediateAction)}</p>` : ''}
+${procedures.length ? `<h3>Prosedur</h3>${htmlList(procedures.map((procedure) => `<b>${escapeHtml(ROLE_LABEL[procedure.role])}:</b> <a href="${dashboardUrl}/documents?id=${encodeURIComponent(procedure.id)}">${escapeHtml(procedure.id)}</a> ${escapeHtml(shortTitle(procedure))}${procedure.trigger ? `<br><small>Jalankan bila: ${escapeHtml(procedure.trigger)}</small>` : ''}`))}` : ''}
 <p>${escapeHtml(analysis.description)}</p>
 ${decision ? `<p><b>Keputusan:</b> ${escapeHtml(decision)}</p>` : ''}
 <h3>Langkah</h3><ol>${analysis.action_steps.map((step) => `<li>${escapeHtml(step.text)} (${escapeHtml(step.performer)}) <small>[${escapeHtml(step.source)}]</small></li>`).join('')}</ol>
+${assetItems.length ? `<h3>Aset</h3>${htmlList(assetItems.map((item) => `<b>${escapeHtml(ROLE_LABEL[item.role] || item.role)}: ${escapeHtml(item.tag)}</b> · ${escapeHtml([item.manufacturer, item.model, item.serial && `SN ${item.serial}`].filter(Boolean).join(' '))}<br><small>${escapeHtml(assetFacts(item))}${item.data_status === 'illustrative' ? ' · data ilustratif [L]' : ''}</small>`))}` : ''}
 <h3>Kemungkinan penyebab</h3>${htmlList(analysis.likely_causes.map((cause) => `${escapeHtml(cause.text)} <small>[${escapeHtml(cause.source)}]</small>`))}
 <h3>Bukti sensor</h3>${htmlList(finding.rules.map((rule) => `${escapeHtml(rule.text)} <small>[${escapeHtml(rule.id)} · ${escapeHtml(rule.source)}]</small>`))}
 <p><b>Estimasi biaya:</b> ${escapeHtml(analysis.cost_estimate.range_idr)} (lead time ${escapeHtml(analysis.cost_estimate.lead_time)})</p>

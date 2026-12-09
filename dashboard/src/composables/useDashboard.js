@@ -1,5 +1,5 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue';
-import { fetchDashboard, startSimulation, submitReview } from '../api.js';
+import { acknowledgeFinding, fetchDashboard, recordProcedure, saveRca, startSimulation, submitReview } from '../api.js';
 import { toBatteryBlocks, toGensets, toRacks } from '../assets.js';
 
 const REFRESH_INTERVAL_MS = 30_000;
@@ -67,8 +67,24 @@ export function useDashboard() {
     await refresh();
   }
 
+  async function recordProcedureEvent(entry) {
+    await recordProcedure(entry);
+    await refresh();
+  }
+
+  async function acknowledge(findingId, actor, note) {
+    await acknowledgeFinding(findingId, actor, note);
+    await refresh();
+  }
+
+  async function saveRootCause(rca) {
+    const result = await saveRca(rca);
+    await refresh();
+    return result;
+  }
+
   onMounted(refresh);
   onUnmounted(() => clearTimeout(refreshTimer));
 
-  return { run, racks, batteryBlocks, gensets, findings, latestFindings, phase, errorMessage, pendingSimulation, refresh, simulate, review };
+  return { run, racks, batteryBlocks, gensets, findings, latestFindings, phase, errorMessage, pendingSimulation, refresh, simulate, review, recordProcedureEvent, acknowledge, saveRootCause };
 }

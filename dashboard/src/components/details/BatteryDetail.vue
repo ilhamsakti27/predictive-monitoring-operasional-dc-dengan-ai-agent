@@ -4,8 +4,10 @@ import SideSheet from '../SideSheet.vue';
 import StatRow from '../StatRow.vue';
 import TimeSeriesChart from '../TimeSeriesChart.vue';
 import RelatedFindings from '../RelatedFindings.vue';
+import AssetSection from '../AssetSection.vue';
 import { THRESHOLDS, floatTargetV } from '../../thresholds.js';
 import { STATUS_LABEL, formatNumber } from '../../format.js';
+import { t } from '../../i18n.js';
 
 // Battery block detail: internal resistance and voltage per quarter (the cadence of the service reports).
 const props = defineProps({
@@ -17,46 +19,46 @@ const emit = defineEmits(['close', 'select-finding']);
 const resistanceLimits = THRESHOLDS.internalResistance;
 const voltageLimits = THRESHOLDS.blockVoltage;
 const quarterTicks = computed(() => props.block.history.map((entry, index) => ({ value: index, label: entry.quarter })));
-const formatQuarter = (index) => `Laporan ${props.block.history[index]?.quarter ?? ''}`;
+const formatQuarter = (index) => t('batteryDetail.report', { quarter: props.block.history[index]?.quarter ?? '' });
 
 const resistancePoints = computed(() => props.block.history.map((entry, index) => ({ x: index, y: entry.internalResistanceMohm })));
 const voltagePoints = computed(() => props.block.history.map((entry, index) => ({ x: index, y: entry.voltageV })));
 // SOP UMRO v2 U1: IR against the block's own baseline; U2: 13.0 V critical, ±0.20 V around the float target.
 const resistanceReferences = computed(() => [
-  { value: props.block.baselineMohm * (1 + resistanceLimits.criticalIncreaseRatio), label: 'Kritis +50 %', status: 'critical' },
-  { value: props.block.baselineMohm * (1 + resistanceLimits.warningIncreaseRatio), label: 'Waspada +25 %', status: 'warning' },
+  { value: props.block.baselineMohm * (1 + resistanceLimits.criticalIncreaseRatio), label: t('batteryDetail.references.critical', { value: `+${Math.round(resistanceLimits.criticalIncreaseRatio * 100)} %` }), status: 'critical' },
+  { value: props.block.baselineMohm * (1 + resistanceLimits.warningIncreaseRatio), label: t('batteryDetail.references.warning', { value: `+${Math.round(resistanceLimits.warningIncreaseRatio * 100)} %` }), status: 'warning' },
 ]);
 const voltageReferences = computed(() => {
   const target = floatTargetV(props.block.history.at(-1)?.temperatureC);
   return [
-    { value: voltageLimits.criticalV, label: `Kritis ${formatNumber(voltageLimits.criticalV)} V`, status: 'critical' },
-    { value: target - voltageLimits.maxTargetDeviationV, label: `Waspada ${formatNumber(target - voltageLimits.maxTargetDeviationV, 2)} V`, status: 'warning' },
+    { value: voltageLimits.criticalV, label: t('batteryDetail.references.critical', { value: `${formatNumber(voltageLimits.criticalV)} V` }), status: 'critical' },
+    { value: target - voltageLimits.maxTargetDeviationV, label: t('batteryDetail.references.warning', { value: `${formatNumber(target - voltageLimits.maxTargetDeviationV, 2)} V` }), status: 'warning' },
   ];
 });
 
 const stats = computed(() => [
-  { label: 'Tegangan', value: `${formatNumber(props.block.voltageV, 2)} V`, statusClass: `status-${props.block.statusByMetric.voltage}` },
-  { label: 'IR', value: `${formatNumber(props.block.internalResistanceMohm, 2)} mΩ`, statusClass: `status-${props.block.statusByMetric.internalResistance}` },
-  { label: 'IR baseline', value: `${formatNumber(props.block.baselineMohm, 2)} mΩ` },
-  { label: 'Kenaikan IR', value: `${formatNumber(props.block.increasePct, 0)} %` },
+  { label: t('batteryDetail.stats.voltage'), value: `${formatNumber(props.block.voltageV, 2)} V`, statusClass: `status-${props.block.statusByMetric.voltage}` },
+  { label: t('batteryDetail.stats.resistance'), value: `${formatNumber(props.block.internalResistanceMohm, 2)} mΩ`, statusClass: `status-${props.block.statusByMetric.internalResistance}` },
+  { label: t('batteryDetail.stats.baseline'), value: `${formatNumber(props.block.baselineMohm, 2)} mΩ` },
+  { label: t('batteryDetail.stats.increase'), value: `${formatNumber(props.block.increasePct, 0)} %` },
 ]);
 </script>
 
 <template>
-  <SideSheet :label="`Blok ${block.blockNo}`" @close="emit('close')">
+  <SideSheet :label="t('batteryDetail.block', { number: block.blockNo })" @close="emit('close')">
     <template #header>
       <span :class="['status', `status-${block.status}`]"><span class="status-dot" /> {{ STATUS_LABEL[block.status] }}</span>
-      <h2>{{ block.upsId }} blok {{ block.blockNo }}</h2>
-      <p class="subtitle">String {{ block.stringNo }}, laporan servis per kuartal</p>
+      <h2>{{ t('batteryDetail.title', { ups: block.upsId, number: block.blockNo }) }}</h2>
+      <p class="subtitle">{{ t('batteryDetail.subtitle', { string: block.stringNo }) }}</p>
     </template>
 
     <StatRow :stats="stats" />
 
     <section class="panel">
-      <h3>Internal resistance</h3>
+      <h3>{{ t('batteryDetail.resistance') }}</h3>
       <TimeSeriesChart
         :points="resistancePoints"
-        :label="`Internal resistance blok ${block.blockNo} per kuartal`"
+        :label="t('batteryDetail.resistanceChart', { number: block.blockNo })"
         unit="mΩ"
         :decimals="2"
         :format-x="formatQuarter"
@@ -67,10 +69,10 @@ const stats = computed(() => [
     </section>
 
     <section class="panel">
-      <h3>Tegangan blok</h3>
+      <h3>{{ t('batteryDetail.voltage') }}</h3>
       <TimeSeriesChart
         :points="voltagePoints"
-        :label="`Tegangan blok ${block.blockNo} per kuartal`"
+        :label="t('batteryDetail.voltageChart', { number: block.blockNo })"
         unit="V"
         :decimals="2"
         :format-x="formatQuarter"
@@ -82,9 +84,9 @@ const stats = computed(() => [
     </section>
 
     <details class="panel data-table">
-      <summary>Tabel data</summary>
+      <summary>{{ t('common.dataTable') }}</summary>
       <table>
-        <thead><tr><th>Kuartal</th><th>Tegangan (V)</th><th>IR (mΩ)</th></tr></thead>
+        <thead><tr><th>{{ t('batteryDetail.columns.quarter') }}</th><th>{{ t('batteryDetail.columns.voltage') }}</th><th>{{ t('batteryDetail.columns.resistance') }}</th></tr></thead>
         <tbody>
           <tr v-for="entry in block.history" :key="entry.quarter">
             <td>{{ entry.quarter }}</td>
@@ -95,6 +97,7 @@ const stats = computed(() => [
       </table>
     </details>
 
+    <AssetSection module="battery" :asset="`${block.upsId}-S${block.stringNo}-B${block.blockNo}`" />
     <RelatedFindings :findings="findings" @select-finding="(id) => emit('select-finding', id)" />
   </SideSheet>
 </template>

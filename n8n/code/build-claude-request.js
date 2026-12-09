@@ -28,7 +28,12 @@ MANDATORY RULES:
 10. Cost estimate: price the most likely action from the catalogue (KAT-HRG-01) as a rupiah range. If it is not in the
     catalogue, write "belum ada di katalog".
 11. If the context is not enough, set has_enough_context = false and list what must be confirmed. Do not guess.
-12. At most 4 causes, 6 steps and 3 options.`;
+12. At most 4 causes, 6 steps and 3 options.
+13. ASSETS lists the equipment record (SOP-AST-01): model, age against design life, PM status, unit price and lead time.
+    Use it when it changes the decision, e.g. repair versus replace an asset near its end of life, or an overdue PM as a
+    likely cause. Cite it as SOP-AST-01. Values marked [L] are illustrative: list them in needs_confirmation when used.
+14. PROCEDURES lists the procedures chosen for this finding (SOP-PROC-01). If one has role eop_active, the immediate action
+    is to start that EOP. If one has role eop_standby, name its entry condition in the decision.`;
 
 const sourced = { type: 'object', additionalProperties: false, required: ['text', 'source'], properties: { text: { type: 'string' }, source: { type: 'string' } } };
 const OUTPUT_SCHEMA = {
@@ -93,6 +98,12 @@ const findingForPrompt = {
   risk_score: finding.risk_score,
   triggered_rules: finding.rules,
   facts: finding.facts,
+  assets: (finding.asset_profile?.items || []).map((item) => ({
+    role: item.role, tag: item.tag, model: [item.manufacturer, item.model].filter(Boolean).join(' '), criticality: item.criticality,
+    redundancy: item.redundancy, lifecycle: item.lifecycle, maintenance: item.maintenance, warranty: item.warranty,
+    unit_price_idr: item.unit_price_idr, lead_time: item.lead_time, spare: item.spare, data_status: item.data_status,
+  })),
+  procedures: (finding.procedures || []).map(({ id, role, type, trigger }) => ({ id, role, type, trigger })),
 };
 
 return { json: { ...finding, request_body: {

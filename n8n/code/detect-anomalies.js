@@ -5,15 +5,32 @@
 // Severities follow the SOP matrix (§3): WATCH < WARNING < CRITICAL < EMERGENCY, plus CHECK for sensor faults.
 // Each rule names its playbook card (C1-C4, H1-H4, U1-U5). Rule texts are Indonesian because technicians read them.
 
+// Pre-alarm principle (mentor review, 7 Dec 2026): an alarm that fires only when a limit is reached is too late.
+// Every limit has a pre-alarm just inside it, so technicians act before the limit, not after.
+// Severity follows the impact on the data center, not the parameter alone:
+//   UPS battery = high impact (it carries the IT load when mains fail: an alarm is CRITICAL);
+//   inlet temperature above the range = high (IT equipment heats); below the range = low (no server risk);
+//   humidity = medium (condensation and corrosion develop slowly).
+// Each limit cites two references: a standard and the manufacturer or site specification.
 const THRESHOLDS = {
-  // SOP UMRO v2 §5.1-5.2. [D] ASHRAE TC 9.9 (2016) Table 2 | 26 °C for 2 h: site visit 23 Nov (early WATCH)
   temperature: {
-    warningTemperatureC: 27, criticalTemperatureC: 32,                       // C1: recommended 18-27, allowable A1 15-32
+    // C1 inlet temperature. [Standard] ASHRAE TC9.9: recommended 18-27 °C, allowable A1 15-32 °C.
+    // [Site] NeutraDC: lower limit 17 °C, upper 27 °C, early warning at 26 °C (visit 23 Nov). [Manufacturer] A1/A2 servers: allowable up to 32/35 °C.
+    // The 17 °C lower limit sits inside ASHRAE allowable A1 (15 °C); overcooling has no server risk, so its impact is low.
+    preAlarmHighC: 26.5,  // WARNING   pre-alarm: approaching the 27 °C limit, notify the shift
+    alarmHighC: 27,       // CRITICAL  alarm: recommended limit reached (>= 27 °C)
+    emergencyHighC: 32,   // EMERGENCY above allowable A1: IT equipment at risk
+    preAlarmLowC: 17.5,   // WATCH     pre-alarm: approaching the 17 °C limit (low impact)
+    alarmLowC: 17,        // WARNING   alarm: below the site lower limit (overcooling)
     emergencyRiseC: 5, riseWindowMinutes: 15, minSensorsForEmergency: 3,      // C3: > 5 °C / 15 min on >= 3 sensors
-    watchTemperatureC: 26, persistenceHours: 2,                               // site visit
+    watchTemperatureC: 26, persistenceHours: 2,                               // site visit: >= 26 °C for 2 h = WATCH
     watchRiseCPerHour: 1.0, peerDeltaC: 1.5, projectionHorizonHours: 1, projectionMinTemperatureC: 25,
-    warningDewPointC: 15, criticalDewPointC: 17, warningHumidityPct: 60, criticalHumidityPct: 80,   // H1
-    watchLowDewPointC: -9, criticalLowDewPointC: -12, criticalLowHumidityPct: 8,                   // H2
+    // H1 high humidity. [Standard] ASHRAE TC9.9: recommended dew point <= 15 °C and RH <= 60 %, allowable A1 <= 17 °C / 80 %.
+    // [Site] NeutraDC: RH 35-65 %. Impact medium: pre-alarm WATCH, alarm WARNING, allowable exceeded CRITICAL.
+    preAlarmDewPointC: 14.5, alarmDewPointC: 15, criticalDewPointC: 17,
+    preAlarmHumidityPct: 58, alarmHumidityPct: 60, criticalHumidityPct: 80,
+    // H2 dry air (ESD risk). [Standard] ASHRAE TC9.9: recommended dew point >= -9 °C, allowable A1 >= -12 °C and RH >= 8 %.
+    preAlarmLowDewPointC: -8, alarmLowDewPointC: -9, criticalLowDewPointC: -12, criticalLowHumidityPct: 8,
     flatlineMinutes: 30, detectionWindowHours: 6,                             // SOP §4 data quality
     physicalTemperatureC: [0, 60], physicalHumidityPct: [0, 100],
   },
@@ -22,7 +39,9 @@ const THRESHOLDS = {
     watchIncreaseRatio: 0.15, warningIncreaseRatio: 0.25, criticalIncreaseRatio: 0.50,   // U1 vs baseline
     floatTargetV: 13.6, floatCompensationVPerC: -0.020, referenceTemperatureC: 25,       // U2 target
     maxTargetDeviationV: 0.20, maxStringDeviationV: 0.15, criticalVoltageV: 13.0,         // U2
-    warningTemperatureC: 28, criticalTemperatureC: 35,                                    // U3
+    // U3 battery temperature. [Manufacturer] ESC 150-12: 25 ± 3 °C. [Standard] IEEE 1188: life halves per ~8-10 °C above 25 °C.
+    // High impact: pre-alarm WARNING, manufacturer limit reached CRITICAL, thermal runaway risk EMERGENCY.
+    preAlarmTemperatureC: 27, alarmTemperatureC: 28, emergencyTemperatureC: 35,
     projectionHorizonQuarters: 2, maxModifiedZScore: 3.5,
   },
   // Generators are outside SOP UMRO v2 (their status only feeds U4); these rules stay as they were.
@@ -238,11 +257,20 @@ function checkRackReadings(rows) {
     const dewPointNow = smoothedDewPoint[last];
     const persists = (condition) => trailingRunLength(window.map((_, index) => condition(index))) >= 2; // two samples in a row
 
-    // C1 hotspot: WARNING above the recommended range, CRITICAL above allowable A1.
-    if (persists((index) => smoothedTemperature[index] > limits.criticalTemperatureC)) {
-      rules.push({ id: 'C1', playbook: 'C1', text: `Suhu inlet ${round(temperatureNow, 1)} °C di atas batas allowable A1 32 °C`, severity: 'CRITICAL', source: 'ASHRAE TC9.9 Tabel 2; SOP UMRO v2 §5.1' });
-    } else if (persists((index) => smoothedTemperature[index] > limits.warningTemperatureC)) {
-      rules.push({ id: 'C1', playbook: 'C1', text: `Suhu inlet ${round(temperatureNow, 1)} °C di atas rentang rekomendasi 18-27 °C`, severity: 'WARNING', source: 'ASHRAE TC9.9 Tabel 2; SOP UMRO v2 §5.1' });
+    // C1 inlet temperature: pre-alarm before each limit, severity by impact (upper side high, lower side low).
+    const temperatureSource = 'ASHRAE TC9.9 Tabel 2; kunjungan NeutraDC 23 Nov; arahan mentor 7 Des (pre-alarm)';
+    const temperatureText = `${round(temperatureNow, 1)} °C`;
+    if (persists((index) => smoothedTemperature[index] > limits.emergencyHighC)) {
+      rules.push({ id: 'C1', playbook: 'C1', text: `Suhu inlet ${temperatureText} di atas batas allowable A1 ${limits.emergencyHighC} °C (perangkat IT berisiko)`, severity: 'EMERGENCY', source: temperatureSource });
+    } else if (persists((index) => smoothedTemperature[index] >= limits.alarmHighC)) {
+      rules.push({ id: 'C1', playbook: 'C1', text: `Alarm: suhu inlet ${temperatureText} menyentuh batas rekomendasi ${limits.alarmHighC} °C`, severity: 'CRITICAL', source: temperatureSource });
+    } else if (persists((index) => smoothedTemperature[index] >= limits.preAlarmHighC)) {
+      rules.push({ id: 'C1', playbook: 'C1', text: `Pre-alarm: suhu inlet ${temperatureText} mendekati batas ${limits.alarmHighC} °C`, severity: 'WARNING', source: temperatureSource });
+    }
+    if (persists((index) => smoothedTemperature[index] < limits.alarmLowC)) {
+      rules.push({ id: 'C1', playbook: 'C1', text: `Alarm: suhu inlet ${temperatureText} di bawah batas bawah ${limits.alarmLowC} °C (overcooling)`, severity: 'WARNING', source: temperatureSource });
+    } else if (persists((index) => smoothedTemperature[index] <= limits.preAlarmLowC)) {
+      rules.push({ id: 'C1', playbook: 'C1', text: `Pre-alarm: suhu inlet ${temperatureText} mendekati batas bawah ${limits.alarmLowC} °C`, severity: 'WATCH', source: temperatureSource });
     }
     // C3 loss of cooling: > 5 °C per 15 minutes on at least 3 sensors of the hall; a lone jump is a sensor check.
     const rise = riseBySensor.get(sensorId);
@@ -254,32 +282,39 @@ function checkRackReadings(rows) {
         rules.push({ id: 'S-Q3', playbook: 'C3', text: `Lonjakan ${round(rise, 1)} °C/15 menit hanya di ${fastSensors} sensor; verifikasi sensor sebelum EOP`, severity: 'CHECK', source: 'SOP UMRO v2 §4 (rule laju butuh 3 sensor)' });
       }
     }
-    // H1 high humidity / dew point, H2 dry air.
+    // H1 high humidity / dew point and H2 dry air: impact medium (pre-alarm WATCH, alarm WARNING, allowable exceeded CRITICAL).
+    const humiditySource = 'ASHRAE TC9.9 Tabel 2; SOP UMRO v2 §5.2; arahan mentor 7 Des (pre-alarm)';
+    const humidityText = `RH ${round(humidityNow, 1)} %, dew point ${round(dewPointNow, 1)} °C`;
     if (persists((index) => smoothedDewPoint[index] > limits.criticalDewPointC || smoothedHumidity[index] > limits.criticalHumidityPct)) {
-      rules.push({ id: 'H1', playbook: 'H1', text: `RH ${round(humidityNow, 1)} %, dew point ${round(dewPointNow, 1)} °C di atas batas allowable A1 (17 °C / 80 %)`, severity: 'CRITICAL', source: 'ASHRAE TC9.9 Tabel 2; SOP UMRO v2 §5.2' });
-    } else if (persists((index) => smoothedDewPoint[index] > limits.warningDewPointC || smoothedHumidity[index] > limits.warningHumidityPct)) {
-      rules.push({ id: 'H1', playbook: 'H1', text: `RH ${round(humidityNow, 1)} %, dew point ${round(dewPointNow, 1)} °C di atas rekomendasi (15 °C / 60 %)`, severity: 'WARNING', source: 'ASHRAE TC9.9 Tabel 2; SOP UMRO v2 §5.2' });
+      rules.push({ id: 'H1', playbook: 'H1', text: `${humidityText} di atas batas allowable A1 (${limits.criticalDewPointC} °C / ${limits.criticalHumidityPct} %)`, severity: 'CRITICAL', source: humiditySource });
+    } else if (persists((index) => smoothedDewPoint[index] >= limits.alarmDewPointC || smoothedHumidity[index] >= limits.alarmHumidityPct)) {
+      rules.push({ id: 'H1', playbook: 'H1', text: `Alarm: ${humidityText} menyentuh batas rekomendasi (${limits.alarmDewPointC} °C / ${limits.alarmHumidityPct} %)`, severity: 'WARNING', source: humiditySource });
+    } else if (persists((index) => smoothedDewPoint[index] >= limits.preAlarmDewPointC || smoothedHumidity[index] >= limits.preAlarmHumidityPct)) {
+      rules.push({ id: 'H1', playbook: 'H1', text: `Pre-alarm: ${humidityText} mendekati batas (${limits.alarmDewPointC} °C / ${limits.alarmHumidityPct} %)`, severity: 'WATCH', source: humiditySource });
     }
     if (persists((index) => smoothedDewPoint[index] < limits.criticalLowDewPointC || smoothedHumidity[index] < limits.criticalLowHumidityPct)) {
-      rules.push({ id: 'H2', playbook: 'H2', text: `Udara terlalu kering: dew point ${round(dewPointNow, 1)} °C, RH ${round(humidityNow, 1)} %`, severity: 'CRITICAL', source: 'ASHRAE TC9.9 Tabel 2; SOP UMRO v2 §5.2' });
-    } else if (persists((index) => smoothedDewPoint[index] < limits.watchLowDewPointC)) {
-      rules.push({ id: 'H2', playbook: 'H2', text: `Dew point ${round(dewPointNow, 1)} °C di bawah rekomendasi -9 °C (risiko ESD)`, severity: 'WATCH', source: 'ASHRAE TC9.9 Tabel 2; SOP UMRO v2 §5.2' });
+      rules.push({ id: 'H2', playbook: 'H2', text: `Udara terlalu kering: ${humidityText} di bawah batas allowable A1`, severity: 'CRITICAL', source: humiditySource });
+    } else if (persists((index) => smoothedDewPoint[index] < limits.alarmLowDewPointC)) {
+      rules.push({ id: 'H2', playbook: 'H2', text: `Alarm: dew point ${round(dewPointNow, 1)} °C di bawah rekomendasi ${limits.alarmLowDewPointC} °C (risiko ESD)`, severity: 'WARNING', source: humiditySource });
+    } else if (persists((index) => smoothedDewPoint[index] <= limits.preAlarmLowDewPointC)) {
+      rules.push({ id: 'H2', playbook: 'H2', text: `Pre-alarm: dew point ${round(dewPointNow, 1)} °C mendekati batas ${limits.alarmLowDewPointC} °C`, severity: 'WATCH', source: humiditySource });
     }
 
-    // WATCH: early trend signals below the action threshold (SOP §3: trend review < 24 h).
+    // WATCH: early trend signals below the pre-alarm (SOP §3: trend review < 24 h).
+    const belowPreAlarm = temperatureNow < limits.preAlarmHighC;
     const samplesAtWatchTemperature = trailingRunLength(smoothedTemperature.map((value) => value >= limits.watchTemperatureC));
-    if (samplesAtWatchTemperature >= persistenceSamples && temperatureNow <= limits.warningTemperatureC) {
-      rules.push({ id: 'S-W1', playbook: 'C1', text: `Suhu bertahan >= 26 °C selama ${round(samplesAtWatchTemperature / samplesPerHour, 1)} jam`, severity: 'WATCH', source: 'Notulensi kunjungan 23 Nov' });
+    if (samplesAtWatchTemperature >= persistenceSamples && belowPreAlarm) {
+      rules.push({ id: 'S-W1', playbook: 'C1', text: `Suhu bertahan >= ${limits.watchTemperatureC} °C selama ${round(samplesAtWatchTemperature / samplesPerHour, 1)} jam`, severity: 'WATCH', source: 'Notulensi kunjungan 23 Nov' });
     }
     const slopeSamples = Math.min(window.length, Math.max(4, Math.round(samplesPerHour)));
     const riseCPerHour = slopePerHour(window.slice(-slopeSamples).map((reading) => reading.time), smoothedTemperature.slice(-slopeSamples));
-    if (riseCPerHour >= limits.watchRiseCPerHour && temperatureNow <= limits.warningTemperatureC) {
+    if (riseCPerHour >= limits.watchRiseCPerHour && belowPreAlarm) {
       rules.push({ id: 'S-W2', playbook: 'C1', text: `Suhu naik ${round(riseCPerHour, 2)} °C/jam`, severity: 'WATCH', source: 'Usulan tim, terkalibrasi data uji' });
     }
-    if (riseCPerHour > 0 && temperatureNow >= limits.projectionMinTemperatureC && temperatureNow <= limits.warningTemperatureC) {
-      const hoursToLimit = (limits.warningTemperatureC - temperatureNow) / riseCPerHour;
+    if (riseCPerHour > 0 && temperatureNow >= limits.projectionMinTemperatureC && belowPreAlarm) {
+      const hoursToLimit = (limits.alarmHighC - temperatureNow) / riseCPerHour;
       if (hoursToLimit <= limits.projectionHorizonHours) {
-        rules.push({ id: 'S-W6', playbook: 'C1', text: `Proyeksi tembus 27 °C dalam ${Math.round(hoursToLimit * 60)} menit`, severity: 'WATCH', source: 'SOP UMRO v2 §2 (proyeksi tembus ambang)' });
+        rules.push({ id: 'S-W6', playbook: 'C1', text: `Proyeksi tembus ${limits.alarmHighC} °C dalam ${Math.round(hoursToLimit * 60)} menit`, severity: 'WATCH', source: 'SOP UMRO v2 §2 (proyeksi tembus ambang)' });
       }
     }
     const deviationsFromRow = window.slice(-Math.round(samplesPerHour))
@@ -366,7 +401,8 @@ function checkBatteryReports(rows) {
       if (slope > 0) {
         const quartersToLimit = (baseline * (1 + limits.criticalIncreaseRatio) - intercept) / slope - latestQuarter;
         if (quartersToLimit <= limits.projectionHorizonQuarters) {
-          rules.push({ id: 'B-W2', playbook: 'U1', text: `Proyeksi IR tembus +50 % dalam ${Math.max(0, round(quartersToLimit, 1))} kuartal (lead time pengadaan 45 hari)`, severity: 'WATCH', source: 'SOP UMRO v2 §8 U1 (model tren)' });
+          // Predictive pre-alarm: the block is still below +50 %, but the trend reaches it soon. High impact -> WARNING.
+          rules.push({ id: 'B-W2', playbook: 'U1', text: `Pre-alarm prediktif: proyeksi IR tembus +50 % dalam ${Math.max(0, round(quartersToLimit, 1))} kuartal (lead time pengadaan 45 hari)`, severity: 'WARNING', source: 'SOP UMRO v2 §8 U1 (model tren); arahan mentor 7 Des' });
         }
       }
     }
@@ -381,11 +417,14 @@ function checkBatteryReports(rows) {
     } else if (Math.abs(latest.voltage - targetVoltage) > limits.maxTargetDeviationV || Math.abs(latest.voltage - stringAverageVoltage) > limits.maxStringDeviationV) {
       rules.push({ id: 'U2', playbook: 'U2', text: `Tegangan float ${round(latest.voltage, 2)} V menyimpang (target ${round(targetVoltage, 2)} V, median string ${round(stringAverageVoltage, 2)} V)`, severity: 'WARNING', source: 'ESC 150-12 (-20 mV/°C); SOP UMRO v2 §5.3' });
     }
-    // U3: battery temperature.
-    if (latest.temperature > limits.criticalTemperatureC) {
-      rules.push({ id: 'U3', playbook: 'U3', text: `Suhu baterai ${round(latest.temperature, 1)} °C di atas 35 °C`, severity: 'CRITICAL', source: 'ESC 150-12 (25 ± 3 °C); SOP UMRO v2 §5.3' });
-    } else if (latest.temperature > limits.warningTemperatureC) {
-      rules.push({ id: 'U3', playbook: 'U3', text: `Suhu baterai ${round(latest.temperature, 1)} °C di atas 28 °C`, severity: 'WARNING', source: 'ESC 150-12 (25 ± 3 °C); SOP UMRO v2 §5.3' });
+    // U3: battery temperature (high impact: the battery carries the IT load when mains fail).
+    const batteryTemperatureSource = 'ESC 150-12 (25 ± 3 °C); IEEE 1188; SOP UMRO v2 §5.3';
+    if (latest.temperature > limits.emergencyTemperatureC) {
+      rules.push({ id: 'U3', playbook: 'U3', text: `Suhu baterai ${round(latest.temperature, 1)} °C di atas ${limits.emergencyTemperatureC} °C (risiko thermal runaway)`, severity: 'EMERGENCY', source: batteryTemperatureSource });
+    } else if (latest.temperature > limits.alarmTemperatureC) {
+      rules.push({ id: 'U3', playbook: 'U3', text: `Alarm: suhu baterai ${round(latest.temperature, 1)} °C di atas batas pabrikan ${limits.alarmTemperatureC} °C`, severity: 'CRITICAL', source: batteryTemperatureSource });
+    } else if (latest.temperature >= limits.preAlarmTemperatureC) {
+      rules.push({ id: 'U3', playbook: 'U3', text: `Pre-alarm: suhu baterai ${round(latest.temperature, 1)} °C mendekati batas ${limits.alarmTemperatureC} °C`, severity: 'WARNING', source: batteryTemperatureSource });
     }
     const stringResistances = (latestResistanceByString.get(`${latest.upsId}|${latest.stringNo}`) || []).map((report) => report.resistance);
     const stringMedian = median(stringResistances);

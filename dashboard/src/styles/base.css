@@ -41,7 +41,16 @@ input[type="search"], input[type="text"], input:not([type]) {
   font: var(--text-callout); color: var(--label); background: var(--fill-tertiary);
   border: 0; border-radius: var(--radius-control); padding: 7px 12px;
 }
-input::placeholder { color: var(--label-tertiary); }
+textarea, select, input[type="date"] {
+  font: var(--text-callout); color: var(--label); background: var(--fill-tertiary);
+  border: 0; border-radius: var(--radius-control); padding: 7px 12px; width: 100%;
+}
+textarea { resize: vertical; min-height: 56px; }
+select { appearance: none; padding-right: 30px; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--label-secondary) 50%), linear-gradient(135deg, var(--label-secondary) 50%, transparent 50%);
+  background-position: calc(100% - 16px) 52%, calc(100% - 11px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
+input[type="checkbox"] { accent-color: var(--tint); width: 16px; height: 16px; margin: 0; }
+input::placeholder, textarea::placeholder { color: var(--label-tertiary); }
 
 /* Columns of numbers align; large standalone figures keep proportional digits. */
 .tabular { font-variant-numeric: tabular-nums; }

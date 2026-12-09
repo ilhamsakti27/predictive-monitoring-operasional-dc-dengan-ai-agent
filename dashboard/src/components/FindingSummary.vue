@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue';
+import { t } from '../i18n.js';
 
 const props = defineProps({ latestFindings: { type: Array, required: true }, findings: { type: Array, required: true } });
 
@@ -8,19 +9,19 @@ const tiles = computed(() => {
   const reviewed = props.findings.filter((finding) => finding.review_verdict);
   const correct = reviewed.filter((finding) => finding.review_verdict === 'correct').length;
   return [
-    { label: 'Darurat & kritis', value: countBySeverity('EMERGENCY') + countBySeverity('CRITICAL'), statusClass: 'status-critical' },
-    { label: 'Waspada', value: countBySeverity('WARNING'), statusClass: 'status-warning' },
-    { label: 'Pantau', value: countBySeverity('WATCH'), statusClass: 'status-watch' },
-    { label: 'Belum dinilai', value: props.findings.length - reviewed.length },
-    { label: 'Saran tepat', value: reviewed.length ? `${Math.round((correct / reviewed.length) * 100)}%` : '–' },
+    { key: 'emergencyCritical', value: countBySeverity('EMERGENCY') + countBySeverity('CRITICAL'), statusClass: 'status-critical' },
+    { key: 'warning', value: countBySeverity('WARNING'), statusClass: 'status-warning' },
+    { key: 'watch', value: countBySeverity('WATCH'), statusClass: 'status-watch' },
+    { key: 'unreviewed', value: props.findings.length - reviewed.length },
+    { key: 'correctRate', value: reviewed.length ? `${Math.round((correct / reviewed.length) * 100)}%` : '–' },
   ];
 });
 </script>
 
 <template>
-  <section class="summary" aria-label="Ringkasan alarm">
-    <div v-for="tile in tiles" :key="tile.label" :class="['tile', tile.statusClass]">
-      <span class="tile-label"><span v-if="tile.statusClass" class="status-dot" /> {{ tile.label }}</span>
+  <section class="summary" :aria-label="t('summary.label')">
+    <div v-for="tile in tiles" :key="tile.key" :class="['tile', tile.statusClass]">
+      <span class="tile-label"><span v-if="tile.statusClass" class="status-dot" /> {{ t(`summary.${tile.key}`) }}</span>
       <strong>{{ tile.value }}</strong>
     </div>
   </section>

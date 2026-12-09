@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { ROOM_TYPES, runsNorthSouth } from '../../data/floorPlan.js';
+import { localized, t } from '../../i18n.js';
 import { boxFaces, byDepth, createProjector, viewBoxFor } from './isometric.js';
 
 // Isometric plan of one floor: room floors, back walls, equipment (racks, UPS cabinets, generators, NOC), labels and a compass.
@@ -117,10 +118,10 @@ function onEquipmentClick(item) {
 </script>
 
 <template>
-  <svg :viewBox="viewBox" class="floor-plan" role="img" :aria-label="`Denah ${floor.name}`">
+  <svg :viewBox="viewBox" class="floor-plan" role="img" :aria-label="t('floorPlan.label', { floor: localized(floor, 'name') })">
     <!-- slabs and back walls -->
     <g v-for="room in rooms" :key="`room-${room.id}`" :style="{ '--room-color': ROOM_TYPES[room.type].color }" class="room" @click="emit('select-room', room.id)">
-      <title>{{ room.name }}</title>
+      <title>{{ localized(room, 'name') }}</title>
       <polygon :points="room.slab.south" class="slab darker" />
       <polygon :points="room.slab.east" class="slab" />
       <polygon :points="room.northWall" class="wall" />
@@ -162,14 +163,14 @@ function onEquipmentClick(item) {
 
     <!-- room names -->
     <g v-for="room in rooms" :key="`label-${room.id}`" class="label" pointer-events="none">
-      <text v-if="room.showsLabel" :x="room.labelPosition[0]" :y="room.labelPosition[1] - 4">{{ room.name }}</text>
+      <text v-if="room.showsLabel" :x="room.labelPosition[0]" :y="room.labelPosition[1] - 4">{{ localized(room, 'name') }}</text>
     </g>
 
-    <!-- compass (U = utara) -->
+    <!-- compass: U (utara) / N (north) -->
     <g class="compass" :transform="`translate(${compass.left} ${compass.top})`" aria-hidden="true">
       <circle r="13" class="compass-face" />
       <line x1="0" y1="0" :x2="compass.directionX * 11" :y2="compass.directionY * 11" class="compass-needle" />
-      <text :x="compass.directionX * 21" :y="compass.directionY * 21" class="compass-letter">U</text>
+      <text :x="compass.directionX * 21" :y="compass.directionY * 21" class="compass-letter">{{ t('floorPlan.north') }}</text>
     </g>
   </svg>
 </template>

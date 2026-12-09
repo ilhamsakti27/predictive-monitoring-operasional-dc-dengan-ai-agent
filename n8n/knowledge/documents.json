@@ -48,7 +48,7 @@
     "sections": [
       {
         "title": "Suhu inlet rak",
-        "text": "WARNING > 27 °C, CRITICAL > 32 °C. [D] ASHRAE TC9.9: rekomendasi 18-27 °C, A1 15-32 °C."
+        "text": "Pre-alarm ≥ 26,5 °C = WARNING; alarm ≥ 27 °C (batas rekomendasi) = CRITICAL; > 32 °C (allowable A1) = EMERGENCY. Batas bawah site 17 °C: ≤ 17,5 °C = WATCH, < 17 °C = WARNING (dampak rendah). [D] ASHRAE TC9.9: rekomendasi 18-27 °C, A1 15-32 °C. [S] Site NeutraDC 17-27 °C. Disesuaikan arahan mentor 7 Des 2026: pre-alarm sebelum batas, severity berdasarkan dampak."
       },
       {
         "title": "Laju kenaikan suhu",
@@ -56,11 +56,11 @@
       },
       {
         "title": "Dew point dan RH tinggi",
-        "text": "WARNING dew point > 15 °C atau RH > 60 %; CRITICAL dew point > 17 °C atau RH > 80 %. [D] TC9.9: rekomendasi DP ≤ 15 °C dan 60 % RH; A1 maks DP 17 °C / 80 % RH. Edisi 5 (2021) menaikkan rekomendasi ke 70 % RH bila polutan rendah."
+        "text": "Pre-alarm dew point ≥ 14,5 °C atau RH ≥ 58 % = WATCH; alarm dew point ≥ 15 °C atau RH ≥ 60 % = WARNING; dew point > 17 °C atau RH > 80 % = CRITICAL. Dampak sedang. [D] TC9.9: rekomendasi DP ≤ 15 °C dan 60 % RH; A1 maks DP 17 °C / 80 % RH. [S] Site NeutraDC RH 35-65 %. Disesuaikan arahan mentor 7 Des 2026: pre-alarm sebelum batas, severity berdasarkan dampak."
       },
       {
         "title": "Dew point rendah",
-        "text": "WATCH dew point < -9 °C; CRITICAL dew point < -12 °C atau RH < 8 %. [D] TC9.9."
+        "text": "Pre-alarm dew point ≤ -8 °C = WATCH; alarm dew point < -9 °C = WARNING; dew point < -12 °C atau RH < 8 % = CRITICAL. [D] TC9.9. Disesuaikan arahan mentor 7 Des 2026: pre-alarm sebelum batas, severity berdasarkan dampak."
       },
       {
         "title": "IR blok baterai vs baseline",
@@ -72,7 +72,7 @@
       },
       {
         "title": "Suhu baterai",
-        "text": "WARNING > 28 °C; CRITICAL > 35 °C; EMERGENCY arus float > 2× baseline pada > 30 °C. [D] 25 ± 3 °C; [L] runaway."
+        "text": "Pre-alarm ≥ 27 °C = WARNING; > 28 °C (batas pabrikan 25 ± 3 °C) = CRITICAL; > 35 °C = EMERGENCY (risiko thermal runaway). Baterai berdampak tinggi. [D] ESC 150-12; IEEE 1188. Disesuaikan arahan mentor 7 Des 2026: pre-alarm sebelum batas, severity berdasarkan dampak."
       },
       {
         "title": "Runtime, beban UPS, arus charge",
@@ -125,6 +125,88 @@
     ]
   },
   {
+    "id": "SOP-PROC-01",
+    "type": "SOP",
+    "title": "Pustaka prosedur: ARP, SOP, MOP, EOP dan pemilihan otomatis",
+    "modules": [
+      "temperature",
+      "battery",
+      "genset"
+    ],
+    "status": "summary",
+    "sections": [
+      {
+        "title": "Jenis prosedur",
+        "text": "ARP (Alarm Response Procedure): langkah pertama untuk satu jenis alarm. SOP: pekerjaan rutin. MOP: pekerjaan terencana yang mengubah konfigurasi; perlu persetujuan, jendela kerja, dan rencana rollback. EOP: kondisi darurat; tujuannya first safe state, bukan mencari akar masalah."
+      },
+      {
+        "title": "Pemilihan otomatis di tiket",
+        "text": "Setiap temuan membawa kartu playbook dari rule yang terpicu (ARP). WATCH dan WARNING: kartu playbook dan WO terencana. CRITICAL: kartu playbook, dan EOP terkait ditampilkan sebagai siaga beserta kondisi pemicunya. EMERGENCY: EOP terkait ditampilkan paling atas dan wajib dijalankan sekarang. SENSOR_CHECK: SOP-DATA-01."
+      },
+      {
+        "title": "Peta alarm ke EOP",
+        "text": "C1, C2, C3, C4, H4 ke PB-C3 (loss of cooling). H1, H3 ke PB-H3 (air dan kondensasi). U1, U2, U4, U5 ke PB-U4 (UPS pada baterai). U3 ke PB-U3 (thermal runaway). Genset ke EOP-GEN-02. H2 tidak punya EOP karena dampaknya rendah."
+      },
+      {
+        "title": "Struktur minimal EOP",
+        "text": "Kondisi pemicu, peran, keselamatan, langkah menuju first safe state, komunikasi dan eskalasi (internal dulu, lalu pelanggan), kriteria selesai, pasca-insiden. EOP diuji lewat drill dan direview setelah setiap insiden."
+      },
+      {
+        "title": "Pelaksanaan dan pencatatan EOP",
+        "text": "EOP dijalankan persis dari dokumen yang disetujui, bukan dari saran AI. Di tiket, Incident Commander menekan Mulai EOP, lalu mencentang setiap langkah saat selesai; sistem mencatat waktu dan nama pelaksana. EOP ditutup hanya bila kriteria selesai terpenuhi. Catatan bersifat append-only (tidak bisa diubah atau dihapus) sebagai jejak audit untuk incident report dan RCA."
+      },
+      {
+        "title": "Rujukan",
+        "text": "Uptime Institute, Tier Standard: Operational Sustainability; EN 50600-3-1 (manajemen dan informasi operasional); SOP UMRO v2 §3."
+      },
+      {
+        "title": "Kontrol dokumen",
+        "text": "Revisi 0.1, draf tim ALP-18, 9 Des 2026. Pemilik: UMRO Lead. Status: menunggu persetujuan. Review paling lambat 12 bulan [L]."
+      }
+    ]
+  },
+  {
+    "id": "SOP-AST-01",
+    "type": "SOP",
+    "title": "Registri aset dan siklus hidup",
+    "modules": [
+      "temperature",
+      "battery",
+      "genset"
+    ],
+    "status": "summary",
+    "sections": [
+      {
+        "title": "Data minimal per aset",
+        "text": "Tag unik, kategori, merek, model, nomor seri, rating, lokasi, aset induk, redundansi, kritikalitas, tahun produksi, mulai operasi, design life, garansi, rencana dan riwayat PM, harga satuan (KHS), lead time suku cadang, dan datasheet."
+      },
+      {
+        "title": "Kritikalitas",
+        "text": "A: kegagalan langsung mengancam beban IT atau keselamatan (UPS, baterai, genset, pendingin). B: ada redundansi atau dampak tertunda. C: instrumen dan pendukung (sensor)."
+      },
+      {
+        "title": "Siklus hidup",
+        "text": "Umur terpakai = umur sejak mulai operasi dibagi design life. Di bawah 70 %: normal. 70-90 %: masuk rencana penggantian dan anggaran (hitung lead time dan jendela MOP). 90 % ke atas: ganti terencana; temuan pada aset ini dinilai lebih berisiko [L]."
+      },
+      {
+        "title": "Design life rujukan",
+        "text": "Baterai VRLA ESC 150-12: 10 tahun (datasheet); ganti lebih awal bila kapasitas < 80 % (IEEE 1188). Genset diesel Cummins C1250 D5 P: 25 tahun [L] (datasheet tidak menyebut design life; garansi 2 tahun / 5.000 jam). UPS: 15 tahun [L]. PAC/CRAC: 15 tahun [L]. Sensor: 7 tahun [L]."
+      },
+      {
+        "title": "Sumber data",
+        "text": "Data aset EWS ada di n8n/knowledge/assets.json dan disalin ke tiket saat alarm terjadi. Baterai dan genset memakai datasheet publik (ESC 150-12, Cummins C1250 D5 P) atas persetujuan mentor; nameplate unit site dapat berbeda. Merek, nomor seri, dan tanggal aset lain bersifat ilustratif [L]; ganti dengan nameplate dan CMMS site sebelum pilot. Harga satuan dari KHS (KAT-HRG-01); aset tanpa KHS ditandai \"perlu RFQ\" dan harganya diminta lewat penawaran vendor, tidak ditebak."
+      },
+      {
+        "title": "Rujukan",
+        "text": "ISO 55001 (manajemen aset); ISO 14224 (taksonomi dan data peralatan); EN 50600-3-1; IEEE 1188."
+      },
+      {
+        "title": "Kontrol dokumen",
+        "text": "Revisi 0.1, draf tim ALP-18, 9 Des 2026. Pemilik: UMRO Lead. Status: menunggu persetujuan. Review paling lambat 12 bulan [L]."
+      }
+    ]
+  },
+  {
     "id": "PB-C1",
     "type": "SOP",
     "title": "Playbook C1: Hotspot, inlet rak di atas rentang rekomendasi",
@@ -135,15 +217,15 @@
     "sections": [
       {
         "title": "Severity",
-        "text": "WARNING, naik ke CRITICAL"
+        "text": "WARNING (pre-alarm ≥ 26,5 °C), CRITICAL (≥ 27 °C), EMERGENCY (> 32 °C)"
       },
       {
         "title": "Masalah",
-        "text": "Satu atau beberapa rak menunjukkan suhu inlet > 27 °C, sementara suhu ruang rata-rata normal. Ini gejala masalah distribusi udara lokal, bukan kekurangan kapasitas."
+        "text": "Satu atau beberapa rak menunjukkan suhu inlet mendekati atau melewati 27 °C, sementara suhu ruang rata-rata normal. Ini gejala masalah distribusi udara lokal, bukan kekurangan kapasitas."
       },
       {
         "title": "Data & pemicu",
-        "text": "Sensor inlet rak (DCIM). Inlet > 27 °C = WARNING; > 32 °C = CRITICAL (batas allowable A1). Korelasi: status CRAC zona, beban kW rak, posisi tile perforasi."
+        "text": "Sensor inlet rak (DCIM). Pre-alarm ≥ 26,5 °C = WARNING; alarm ≥ 27 °C = CRITICAL; > 32 °C (allowable A1) = EMERGENCY. Korelasi: status CRAC zona, beban kW rak, posisi tile perforasi."
       },
       {
         "title": "Kemungkinan penyebab",
@@ -155,7 +237,7 @@
       },
       {
         "title": "Keputusan preskriptif",
-        "text": "Kaskade biaya terendah: (a) blanking/tile dulu, ukur 30 menit; naik ke (b) naikkan airflow CRAC atau (c) relokasi beban hanya bila inlet tetap > 27 °C. Bila kW rak > 90 % kapasitas cooling rak: capacity hold dan ajukan (d) in-row cooling."
+        "text": "Bertindak saat pre-alarm, sebelum 27 °C. Kaskade biaya terendah: (a) blanking/tile dulu, ukur 30 menit; naik ke (b) naikkan airflow CRAC atau (c) relokasi beban hanya bila inlet tetap ≥ 26,5 °C. Bila kW rak > 90 % kapasitas cooling rak: capacity hold dan ajukan (d) in-row cooling."
       },
       {
         "title": "Langkah",
@@ -263,6 +345,10 @@
         "text": "Laju perubahan suhu (rolling 15 menit) dari minimal 3 sensor; status chiller/CRAC/pompa; daya panel mekanikal. > 5 °C/15 menit = EMERGENCY."
       },
       {
+        "title": "Kondisi pemicu EOP",
+        "text": "Salah satu: suhu inlet > 32 °C di rak mana pun; suhu naik > 5 °C dalam 15 menit di minimal 3 sensor; atau unit pendingin hall tidak lagi N+1 dan suhu inlet ≥ 27 °C."
+      },
+      {
         "title": "Kemungkinan penyebab",
         "text": "Trip massal CRAC/chiller; kehilangan daya ke panel mekanikal; pompa CHW gagal; kesalahan BMS/sequence."
       },
@@ -273,6 +359,14 @@
       {
         "title": "Keputusan preskriptif",
         "text": "Hitung menit menuju 32 °C. Bila kurang dari waktu restart cooling, shed beban sekarang, urut dari SLA terendah."
+      },
+      {
+        "title": "Peran",
+        "text": "Incident Commander: Shift Leader, satu-satunya yang memberi perintah. Pembaca prosedur: membacakan langkah satu per satu dan mencentang. Pelaksana: teknisi berwenang dengan two-person rule (satu melaksanakan, satu memverifikasi). Komunikator: mencatat waktu setiap langkah dan mengirim update. Shift kecil boleh merangkap peran, kecuali pelaksana dan verifikator."
+      },
+      {
+        "title": "Keselamatan",
+        "text": "Batasi waktu kerja di hot aisle dan sediakan air minum. Pekerjaan di panel listrik PAC/CRAC memakai APD sesuai kategori arc flash (NFPA 70E) dan LOTO."
       },
       {
         "title": "Langkah",
@@ -286,6 +380,18 @@
         ]
       },
       {
+        "title": "Komunikasi & eskalasi",
+        "text": "Internal dulu, baru pelanggan. T+0: Shift Leader mengumumkan EOP di grup operasi. T+5 menit: telepon UMRO Lead dan manajer site (bukan hanya chat). T+15 menit: manajemen menerima status awal; NOC/Customer Service menyiapkan notifikasi. Pelanggan terdampak diberi tahu setelah dampak dinilai, sesuai SLA kontrak [L]. Update status tiap 30 menit sampai EOP ditutup."
+      },
+      {
+        "title": "Kriteria selesai",
+        "text": "Semua suhu inlet < 27 °C dan stabil 30 menit; pendingin kembali N+1 atau dikompensasi unit portable. Shift Leader menutup EOP dan menyerahkan perbaikan ke ARP/MOP."
+      },
+      {
+        "title": "Pasca-insiden",
+        "text": "Incident report dalam 24 jam. RCA dalam 72 jam. Catat di CMMS: WO, aset, durasi, dan langkah yang tidak berjalan. Perbarui EOP bila ada langkah yang gagal. Latihan (drill) EOP minimal 2 kali per tahun [L]."
+      },
+      {
         "title": "Output",
         "text": "Incident ticket P1, notifikasi pelanggan sesuai SLA, laporan RCA."
       },
@@ -295,7 +401,11 @@
       },
       {
         "title": "Rujukan",
-        "text": "[D] ASHRAE TC9.9 §2.5 dan catatan f Tabel 2. [R] SOP 3.4 EOP kehilangan pendinginan. Sumber: SOP UMRO v2 (Simulasi_Predictive_Prescriptive_DC_UMRO_v2.pdf) §7-8."
+        "text": "[D] ASHRAE TC9.9 §2.5 dan catatan f Tabel 2. [R] SOP 3.4 EOP kehilangan pendinginan. Sumber: SOP UMRO v2 (Simulasi_Predictive_Prescriptive_DC_UMRO_v2.pdf) §7-8. Kerangka EOP: Uptime Institute Operational Sustainability (prosedur SOP/MOP/EOP terdokumentasi dan dilatih); EN 50600-3-1."
+      },
+      {
+        "title": "Kontrol dokumen",
+        "text": "Revisi 0.1, draf tim ALP-18, 9 Des 2026. Pemilik: UMRO Lead. Status: menunggu persetujuan UMRO Lead dan manajer site; belum boleh dipakai sebagai EOP resmi. Review: setelah setiap insiden dan drill, paling lambat 12 bulan [L]. Drill: minimal 2 kali per tahun [L]. Perubahan dicatat dengan nomor revisi baru."
       }
     ]
   },
@@ -376,7 +486,7 @@
       },
       {
         "title": "Data & pemicu",
-        "text": "Suhu dan RH inlet, dew point (rumus Magnus). DP > 15 °C atau RH > 60 % = WARNING; DP > 17 °C atau RH > 80 % = CRITICAL."
+        "text": "Suhu dan RH inlet, dew point (rumus Magnus). Pre-alarm DP ≥ 14,5 °C atau RH ≥ 58 % = WATCH; DP ≥ 15 °C atau RH ≥ 60 % = WARNING; DP > 17 °C atau RH > 80 % = CRITICAL."
       },
       {
         "title": "Kemungkinan penyebab",
@@ -434,7 +544,7 @@
       },
       {
         "title": "Data & pemicu",
-        "text": "Dew point terhitung; status dan suplai air humidifier. DP < -9 °C = WATCH; DP < -12 °C atau RH < 8 % = CRITICAL."
+        "text": "Dew point terhitung; status dan suplai air humidifier. Pre-alarm DP ≤ -8 °C = WATCH; DP < -9 °C = WARNING; DP < -12 °C atau RH < 8 % = CRITICAL."
       },
       {
         "title": "Kemungkinan penyebab",
@@ -494,6 +604,10 @@
         "text": "Zona leak cable, status pompa kondensat, level drain pan. Data ini belum masuk EWS."
       },
       {
+        "title": "Kondisi pemicu EOP",
+        "text": "Salah satu: leak detection aktif di zona mana pun; air atau kondensasi terlihat dekat peralatan bertegangan; atau titik embun > 17 °C disertai tanda kondensasi."
+      },
+      {
         "title": "Kemungkinan penyebab",
         "text": "Drain pan atau saluran kondensat tersumbat; pompa kondensat gagal; pipa humidifier atau CHW bocor; kondensasi berat (H1)."
       },
@@ -504,6 +618,14 @@
       {
         "title": "Keputusan preskriptif",
         "text": "Air dekat peralatan bertegangan: isolasi unit wajib bila N+1 terjaga; bila N+1 tidak terjaga, wet vac sambil unit tetap jalan dan siapkan unit cadangan, lalu isolasi."
+      },
+      {
+        "title": "Peran",
+        "text": "Incident Commander: Shift Leader, satu-satunya yang memberi perintah. Pembaca prosedur: membacakan langkah satu per satu dan mencentang. Pelaksana: teknisi berwenang dengan two-person rule (satu melaksanakan, satu memverifikasi). Komunikator: mencatat waktu setiap langkah dan mengirim update. Shift kecil boleh merangkap peran, kecuali pelaksana dan verifikator."
+      },
+      {
+        "title": "Keselamatan",
+        "text": "Jangan masuk area basah dekat peralatan bertegangan sebelum teknisi listrik menilai bahaya. Pakai sepatu berinsulasi. LOTO sebelum mengisolasi unit."
       },
       {
         "title": "Langkah",
@@ -517,6 +639,18 @@
         ]
       },
       {
+        "title": "Komunikasi & eskalasi",
+        "text": "Internal dulu, baru pelanggan. T+0: Shift Leader mengumumkan EOP di grup operasi. T+5 menit: telepon UMRO Lead dan manajer site (bukan hanya chat). T+15 menit: manajemen menerima status awal; NOC/Customer Service menyiapkan notifikasi. Pelanggan terdampak diberi tahu setelah dampak dinilai, sesuai SLA kontrak [L]. Update status tiap 30 menit sampai EOP ditutup."
+      },
+      {
+        "title": "Kriteria selesai",
+        "text": "Sumber air terisolasi, area kering, leak cable normal, tidak ada bahaya listrik; unit kembali normal atau diganti unit cadangan."
+      },
+      {
+        "title": "Pasca-insiden",
+        "text": "Incident report dalam 24 jam. RCA dalam 72 jam. Catat di CMMS: WO, aset, durasi, dan langkah yang tidak berjalan. Perbarui EOP bila ada langkah yang gagal. Latihan (drill) EOP minimal 2 kali per tahun [L]."
+      },
+      {
         "title": "Output",
         "text": "Incident ticket P2, WO korektif, RCA."
       },
@@ -526,7 +660,11 @@
       },
       {
         "title": "Rujukan",
-        "text": "[L] praktik operasi DC; [D] ASHRAE TC9.9 rek. 12. Sumber: SOP UMRO v2 (Simulasi_Predictive_Prescriptive_DC_UMRO_v2.pdf) §7-8."
+        "text": "[L] praktik operasi DC; [D] ASHRAE TC9.9 rek. 12. Sumber: SOP UMRO v2 (Simulasi_Predictive_Prescriptive_DC_UMRO_v2.pdf) §7-8. Kerangka EOP: Uptime Institute Operational Sustainability (prosedur SOP/MOP/EOP terdokumentasi dan dilatih); EN 50600-3-1."
+      },
+      {
+        "title": "Kontrol dokumen",
+        "text": "Revisi 0.1, draf tim ALP-18, 9 Des 2026. Pemilik: UMRO Lead. Status: menunggu persetujuan UMRO Lead dan manajer site; belum boleh dipakai sebagai EOP resmi. Review: setelah setiap insiden dan drill, paling lambat 12 bulan [L]. Drill: minimal 2 kali per tahun [L]. Perubahan dicatat dengan nomor revisi baru."
       }
     ]
   },
@@ -713,7 +851,7 @@
     "sections": [
       {
         "title": "Severity",
-        "text": "WARNING, naik ke EMERGENCY"
+        "text": "WARNING (pre-alarm ≥ 27 °C), CRITICAL (> 28 °C), EMERGENCY (> 35 °C)"
       },
       {
         "title": "Masalah",
@@ -721,7 +859,11 @@
       },
       {
         "title": "Data & pemicu",
-        "text": "Suhu blok/ruang baterai, arus float vs baseline, status HVAC ruang baterai. > 28 °C = WARNING; > 35 °C = CRITICAL; arus float > 2× baseline pada > 30 °C = EMERGENCY [L]."
+        "text": "Suhu blok/ruang baterai, arus float vs baseline, status HVAC ruang baterai. Pre-alarm ≥ 27 °C = WARNING; > 28 °C = CRITICAL; > 35 °C atau arus float > 2× baseline pada > 30 °C = EMERGENCY [L]."
+      },
+      {
+        "title": "Kondisi pemicu EOP",
+        "text": "Salah satu: suhu blok atau ruang baterai > 35 °C; arus float > 2 × baseline pada suhu > 30 °C; atau blok menggembung, berbau, atau berasap."
       },
       {
         "title": "Kemungkinan penyebab",
@@ -736,6 +878,14 @@
         "text": "Bandingkan nilai umur baterai yang hilang per tahun dengan biaya perbaikan/tambah HVAC; pilih yang NPV-nya lebih kecil. Tanda runaway langsung EOP tanpa analisis biaya."
       },
       {
+        "title": "Peran",
+        "text": "Incident Commander: Shift Leader, satu-satunya yang memberi perintah. Pembaca prosedur: membacakan langkah satu per satu dan mencentang. Pelaksana: teknisi berwenang dengan two-person rule (satu melaksanakan, satu memverifikasi). Komunikator: mencatat waktu setiap langkah dan mengirim update. Shift kecil boleh merangkap peran, kecuali pelaksana dan verifikator."
+      },
+      {
+        "title": "Keselamatan",
+        "text": "APD: face shield, sarung tangan tahan asam, apron. Tidak ada sumber api atau percikan; pakai perkakas berinsulasi. Pastikan ventilasi dan eye-wash tersedia (IEEE 1188, NFPA 855). Jangan membuka atau memindahkan blok yang menggembung."
+      },
+      {
         "title": "Langkah",
         "steps": [
           "Konfirmasi suhu dengan termometer/IR gun di beberapa blok.",
@@ -747,6 +897,18 @@
         ]
       },
       {
+        "title": "Komunikasi & eskalasi",
+        "text": "Internal dulu, baru pelanggan. T+0: Shift Leader mengumumkan EOP di grup operasi. T+5 menit: telepon UMRO Lead dan manajer site (bukan hanya chat). T+15 menit: manajemen menerima status awal; NOC/Customer Service menyiapkan notifikasi. Pelanggan terdampak diberi tahu setelah dampak dinilai, sesuai SLA kontrak [L]. Update status tiap 30 menit sampai EOP ditutup."
+      },
+      {
+        "title": "Kriteria selesai",
+        "text": "Suhu blok < 28 °C dan stabil, arus float kembali ke baseline, blok rusak terisolasi, HVAC ruang baterai normal."
+      },
+      {
+        "title": "Pasca-insiden",
+        "text": "Incident report dalam 24 jam. RCA dalam 72 jam. Catat di CMMS: WO, aset, durasi, dan langkah yang tidak berjalan. Perbarui EOP bila ada langkah yang gagal. Latihan (drill) EOP minimal 2 kali per tahun [L]."
+      },
+      {
         "title": "Output",
         "text": "Incident ticket; WO HVAC; revisi rencana penggantian baterai; KPI % waktu baterai 22-28 °C."
       },
@@ -756,7 +918,11 @@
       },
       {
         "title": "Rujukan",
-        "text": "[D] ESC 150-12 (25 ± 3 °C); ASHRAE TC9.9 Tabel 5 dan §5. [R] SOP 3.9 baterai & off-gas (NFPA 855). Sumber: SOP UMRO v2 (Simulasi_Predictive_Prescriptive_DC_UMRO_v2.pdf) §7-8."
+        "text": "[D] ESC 150-12 (25 ± 3 °C); ASHRAE TC9.9 Tabel 5 dan §5. [R] SOP 3.9 baterai & off-gas (NFPA 855). Sumber: SOP UMRO v2 (Simulasi_Predictive_Prescriptive_DC_UMRO_v2.pdf) §7-8. Kerangka EOP: Uptime Institute Operational Sustainability (prosedur SOP/MOP/EOP terdokumentasi dan dilatih); EN 50600-3-1."
+      },
+      {
+        "title": "Kontrol dokumen",
+        "text": "Revisi 0.1, draf tim ALP-18, 9 Des 2026. Pemilik: UMRO Lead. Status: menunggu persetujuan UMRO Lead dan manajer site; belum boleh dipakai sebagai EOP resmi. Review: setelah setiap insiden dan drill, paling lambat 12 bulan [L]. Drill: minimal 2 kali per tahun [L]. Perubahan dicatat dengan nomor revisi baru."
       }
     ]
   },
@@ -783,6 +949,10 @@
         "text": "Arus discharge per string; IR terburuk untuk estimasi SOH; tabel arus konstan datasheet (1,75 V/sel): 15 menit 247,1 A; 30 menit 148,8 A; 60 menit 88,1 A; 2 jam 51,6 A. Status ATS/genset. Runtime < 15 menit tanpa genset = EMERGENCY. Data ini belum masuk EWS."
       },
       {
+        "title": "Kondisi pemicu EOP",
+        "text": "Salah satu: UPS berpindah ke baterai karena utility hilang dan genset tidak online dalam 30 detik [L]; atau estimasi runtime baterai < 15 menit tanpa genset."
+      },
+      {
         "title": "Kemungkinan penyebab",
         "text": "Gangguan PLN; ATS gagal transfer; genset gagal start (baterai starter, bahan bakar, block heater); breaker genset trip."
       },
@@ -795,6 +965,14 @@
         "text": "Bila genset belum online pada titik keputusan (contoh simulasi menit ke-23), shed 30 % beban non-kritis; ekspektasi biaya turun sekitar 30 % dibanding menunggu."
       },
       {
+        "title": "Peran",
+        "text": "Incident Commander: Shift Leader, satu-satunya yang memberi perintah. Pembaca prosedur: membacakan langkah satu per satu dan mencentang. Pelaksana: teknisi berwenang dengan two-person rule (satu melaksanakan, satu memverifikasi). Komunikator: mencatat waktu setiap langkah dan mengirim update. Shift kecil boleh merangkap peran, kecuali pelaksana dan verifikator."
+      },
+      {
+        "title": "Keselamatan",
+        "text": "Switching hanya sesuai urutan EOP dan single line diagram terbaru. APD arc flash di panel LV dan ATS. Di area genset: pelindung telinga, waspada bagian berputar dan knalpot panas."
+      },
+      {
         "title": "Langkah",
         "steps": [
           "Catat waktu mulai on-battery dan estimasi runtime dari sistem.",
@@ -803,6 +981,18 @@
           "Setelah utility atau genset pulih: verifikasi transfer, pantau recharge (arus charge ≤ 45 A per string).",
           "RCA kegagalan genset/ATS; masukkan temuan ke program uji NFPA 110 bulanan."
         ]
+      },
+      {
+        "title": "Komunikasi & eskalasi",
+        "text": "Internal dulu, baru pelanggan. T+0: Shift Leader mengumumkan EOP di grup operasi. T+5 menit: telepon UMRO Lead dan manajer site (bukan hanya chat). T+15 menit: manajemen menerima status awal; NOC/Customer Service menyiapkan notifikasi. Pelanggan terdampak diberi tahu setelah dampak dinilai, sesuai SLA kontrak [L]. Update status tiap 30 menit sampai EOP ditutup."
+      },
+      {
+        "title": "Kriteria selesai",
+        "text": "Beban kembali disuplai utility atau genset stabil, UPS keluar dari mode baterai, recharge berjalan normal (arus ≤ 45 A per string)."
+      },
+      {
+        "title": "Pasca-insiden",
+        "text": "Incident report dalam 24 jam. RCA dalam 72 jam. Catat di CMMS: WO, aset, durasi, dan langkah yang tidak berjalan. Perbarui EOP bila ada langkah yang gagal. Latihan (drill) EOP minimal 2 kali per tahun [L]."
       },
       {
         "title": "Output",
@@ -814,7 +1004,11 @@
       },
       {
         "title": "Rujukan",
-        "text": "[D] ESC 150-12 tabel discharge, arus charge maks 45 A. [R] SOP 3.3 (NFPA 110 exercise ≥ 30 menit). Sumber: SOP UMRO v2 (Simulasi_Predictive_Prescriptive_DC_UMRO_v2.pdf) §7-8."
+        "text": "[D] ESC 150-12 tabel discharge, arus charge maks 45 A. [R] SOP 3.3 (NFPA 110 exercise ≥ 30 menit). Sumber: SOP UMRO v2 (Simulasi_Predictive_Prescriptive_DC_UMRO_v2.pdf) §7-8. Kerangka EOP: Uptime Institute Operational Sustainability (prosedur SOP/MOP/EOP terdokumentasi dan dilatih); EN 50600-3-1."
+      },
+      {
+        "title": "Kontrol dokumen",
+        "text": "Revisi 0.1, draf tim ALP-18, 9 Des 2026. Pemilik: UMRO Lead. Status: menunggu persetujuan UMRO Lead dan manajer site; belum boleh dipakai sebagai EOP resmi. Review: setelah setiap insiden dan drill, paling lambat 12 bulan [L]. Drill: minimal 2 kali per tahun [L]. Perubahan dicatat dengan nomor revisi baru."
       }
     ]
   },
@@ -906,6 +1100,16 @@
     "content": "Internal resistance ≤ 4,0 mΩ pada 25 °C charge penuh (nilai awal, bukan ambang ganti). Design life 10 tahun. Float standby 13,4-13,8 V per blok pada 25 °C (target 13,6 V), kompensasi suhu -20 mV per °C. Charge siklik 14,4-14,7 V. Arus charge maksimal 45 A. Suhu operasi normal 25 ± 3 °C. Discharge arus konstan ke 1,75 V/sel: 15 menit 247,1 A; 30 menit 148,8 A; 60 menit 88,1 A; 2 jam 51,6 A. Standar IEC 60896-21/22."
   },
   {
+    "id": "DS-GEN-C1250",
+    "type": "DATASHEET",
+    "title": "Datasheet Cummins C1250 D5 P genset diesel 1.250 kVA prime",
+    "modules": [
+      "genset"
+    ],
+    "status": "summary",
+    "content": "Daya prime 1.250 kVA, PF 0,8 (lag), 415 V, 50 Hz, 3 fasa (ISO 8528; overload 10 % sesuai ISO 3046). Mesin Cummins KTA 50 G3, 16 silinder V, turbocharged-aftercooled, 50,3 L, 1.500 rpm, governor elektronik kelas A1. Konsumsi bahan bakar dengan radiator dan kipas: 190,8 L/jam pada beban 75 %, 251,8 L/jam pada beban 100 % (toleransi +5 %). Alternator Stamford HCK6Z, brushless, PMG, regulasi tegangan ±0,5 %, insulasi kelas H, IP23, THD < 2 %. Kontroler PowerCommand PC 3.3 dengan proteksi over/under voltage dan frequency, fail to start, low oil pressure, high coolant temperature, low fuel level. Tangki 990 L, baterai starter 4 × 12 V. Garansi 2 tahun / 5.000 jam. Standar: ISO 8528, ISO 3046, IEC 60034-1. Sumber: Cummins India, PSBU/020/K50/1250-1500kVA/HD/MP/Revision-4 (04-2022). Datasheet publik sebagai referensi; unit site dapat berbeda."
+  },
+  {
     "id": "STD-IEEE1188",
     "type": "STANDARD",
     "title": "IEEE 1188 Recommended Practice baterai VRLA stasioner (ringkasan tim, cek dokumen asli)",
@@ -948,12 +1152,73 @@
   {
     "id": "EOP-GEN-02",
     "type": "EOP",
-    "title": "EOP genset",
+    "title": "EOP genset: gagal start atau output di luar batas",
     "modules": [
       "genset"
     ],
     "status": "placeholder",
-    "content": "Bila tegangan atau frekuensi genset di luar batas atau genset gagal start, eskalasi ke tim organik dan pastikan redundansi N+1 tersedia. Informasikan risiko ke customer terdampak sesuai matriks komunikasi."
+    "sections": [
+      {
+        "title": "Severity",
+        "text": "CRITICAL (N+1 genset hilang), EMERGENCY (utility hilang dan tidak ada genset online)"
+      },
+      {
+        "title": "Masalah",
+        "text": "Genset adalah sumber cadangan saat PLN hilang. Bila genset gagal start atau output-nya di luar batas, beban IT hanya bertahan selama runtime baterai UPS."
+      },
+      {
+        "title": "Kondisi pemicu EOP",
+        "text": "Salah satu: genset gagal start saat uji atau saat utility hilang; tegangan atau frekuensi output di luar batas ISO 8528-5 saat berbeban; atau hanya satu genset siap (N+1 hilang) saat ada gangguan utility."
+      },
+      {
+        "title": "Aksi segera",
+        "text": "Pastikan genset lain siap menanggung beban (N+1). Bila utility hilang: jalankan PB-U4 (UPS pada baterai) bersamaan dengan EOP ini."
+      },
+      {
+        "title": "Peran",
+        "text": "Incident Commander: Shift Leader, satu-satunya yang memberi perintah. Pembaca prosedur: membacakan langkah satu per satu dan mencentang. Pelaksana: teknisi berwenang dengan two-person rule (satu melaksanakan, satu memverifikasi). Komunikator: mencatat waktu setiap langkah dan mengirim update. Shift kecil boleh merangkap peran, kecuali pelaksana dan verifikator."
+      },
+      {
+        "title": "Keselamatan",
+        "text": "APD arc flash di panel genset dan ATS (NFPA 70E). Pelindung telinga; waspada bagian berputar dan knalpot panas. Tidak ada api terbuka dekat bahan bakar; tumpahan dibersihkan dengan spill kit."
+      },
+      {
+        "title": "Langkah",
+        "steps": [
+          "Catat waktu kejadian, status ATS, dan genset mana yang siap.",
+          "Bila auto-start gagal: start manual dari panel lokal sesuai manual OEM (maksimal 3 percobaan, jeda sesuai OEM).",
+          "Cek penyebab cepat: tegangan baterai starter dan charger, level dan katup bahan bakar, alarm kontroler, breaker output.",
+          "Bila output di luar batas: jangan transfer beban ke genset tersebut; pindahkan beban ke genset yang sehat.",
+          "Hitung sisa waktu bahan bakar: isi tangki dibagi konsumsi (C1250 D5 P: 190,8 L/jam pada 75 %, 251,8 L/jam pada 100 %); pesan BBM bila kurang dari 8 jam [L].",
+          "Bila tidak ada genset yang bisa online sebelum 50 % runtime UPS: koordinasi shutdown terkendali beban prioritas rendah (PB-U4).",
+          "Setelah stabil: uji beban ulang (SOP-GEN-01) sebelum genset dinyatakan siap."
+        ]
+      },
+      {
+        "title": "Komunikasi & eskalasi",
+        "text": "Internal dulu, baru pelanggan. T+0: Shift Leader mengumumkan EOP di grup operasi. T+5 menit: telepon UMRO Lead dan manajer site (bukan hanya chat). T+15 menit: manajemen menerima status awal; NOC/Customer Service menyiapkan notifikasi. Pelanggan terdampak diberi tahu setelah dampak dinilai, sesuai SLA kontrak [L]. Update status tiap 30 menit sampai EOP ditutup."
+      },
+      {
+        "title": "Kriteria selesai",
+        "text": "Minimal N+1 genset siap auto-start dan uji beban ulang lolos (tegangan dan frekuensi dalam batas)."
+      },
+      {
+        "title": "Pasca-insiden",
+        "text": "Incident report dalam 24 jam. RCA dalam 72 jam. Catat di CMMS: WO, aset, durasi, dan langkah yang tidak berjalan. Perbarui EOP bila ada langkah yang gagal. Latihan (drill) EOP minimal 2 kali per tahun [L]."
+      },
+      {
+        "title": "Otonomi & persetujuan",
+        "text": "L1: EOP; keputusan shutdown beban oleh UMRO Lead bersama pelanggan."
+      },
+      {
+        "title": "Rujukan",
+        "text": "ISO 8528-5; DS-GEN-C1250; NFPA 110 (exercise berbeban ≥ 30 menit); SOP-GEN-01; PB-U4. Kerangka EOP: Uptime Institute Operational Sustainability (prosedur SOP/MOP/EOP terdokumentasi dan dilatih); EN 50600-3-1. Draf tim, wajib disetujui UMRO Lead [L]."
+      },
+      {
+        "title": "Kontrol dokumen",
+        "text": "Revisi 0.1, draf tim ALP-18, 9 Des 2026. Pemilik: UMRO Lead. Status: menunggu persetujuan UMRO Lead dan manajer site; belum boleh dipakai sebagai EOP resmi. Review: setelah setiap insiden dan drill, paling lambat 12 bulan [L]. Drill: minimal 2 kali per tahun [L]. Perubahan dicatat dengan nomor revisi baru."
+      }
+    ]
   },
   {
     "id": "KAT-HRG-01",

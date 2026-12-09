@@ -4,6 +4,7 @@ import Card from './Card.vue';
 import Sparkline from './Sparkline.vue';
 import { THRESHOLDS } from '../thresholds.js';
 import { formatNumber } from '../format.js';
+import { t } from '../i18n.js';
 
 // UPS battery blocks from the quarterly service report: voltage, internal resistance (IR) and its trend.
 const props = defineProps({
@@ -12,14 +13,13 @@ const props = defineProps({
 });
 const emit = defineEmits(['select-asset']);
 
-const title = computed(() => (props.blocks[0] ? `Baterai ${props.blocks[0].upsId}` : 'Baterai UPS'));
-const thresholdHint = 'SOP U1: IR dibanding baseline blok (+15 % pantau, +25 % waspada, +50 % kritis). U2: tegangan float vs target terkompensasi suhu, kritis < 13,0 V. Grafik: IR 6 kuartal.';
+const title = computed(() => (props.blocks[0] ? t('batteryPanel.title', { ups: props.blocks[0].upsId }) : t('batteryPanel.titleFallback')));
 </script>
 
 <template>
-  <Card :title="title" :subtitle="blocks[0] ? `Laporan ${blocks[0].quarter}` : ''">
-    <p v-if="!blocks.length" class="secondary">Belum ada laporan servis baterai</p>
-    <div v-else class="grid" :title="thresholdHint">
+  <Card :title="title" :subtitle="blocks[0] ? t('batteryPanel.report', { quarter: blocks[0].quarter }) : ''">
+    <p v-if="!blocks.length" class="secondary">{{ t('batteryPanel.empty') }}</p>
+    <div v-else class="grid" :title="t('batteryPanel.hint')">
       <button
         v-for="block in blocks"
         :key="block.id"
@@ -27,7 +27,7 @@ const thresholdHint = 'SOP U1: IR dibanding baseline blok (+15 % pantau, +25 % w
         :class="['tile', `status-${block.status}`, { 'has-alarm': alarmAssetIds.has(block.id) }]"
         @click="emit('select-asset', block.id)"
       >
-        <span class="name"><span class="status-dot" /> Blok {{ block.blockNo }}</span>
+        <span class="name"><span class="status-dot" /> {{ t('batteryPanel.block', { number: block.blockNo }) }}</span>
         <span :class="['metric', `status-${block.statusByMetric.voltage}`]">{{ formatNumber(block.voltageV, 2) }} V</span>
         <span :class="['metric', `status-${block.statusByMetric.internalResistance}`]">IR {{ formatNumber(block.internalResistanceMohm, 2) }} mΩ</span>
         <Sparkline :class="`status-${block.statusByMetric.internalResistance}`" :values="block.history.map((entry) => entry.internalResistanceMohm)" :references="[block.baselineMohm * (1 + THRESHOLDS.internalResistance.criticalIncreaseRatio)]" :height="20" />

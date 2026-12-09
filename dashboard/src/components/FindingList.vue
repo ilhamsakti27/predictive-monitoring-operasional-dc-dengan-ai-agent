@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import Card from './Card.vue';
 import { SEVERITY_LABEL, SEVERITY_STATUS_CLASS, VERDICT_LABEL, formatDateTime, isSimulated } from '../format.js';
+import { t } from '../i18n.js';
 
 const props = defineProps({
   latestFindings: { type: Array, required: true },
@@ -15,15 +16,15 @@ const visibleFindings = computed(() => (view.value === 'latest' ? props.latestFi
 </script>
 
 <template>
-  <Card title="Alarm">
+  <Card :title="t('findingList.title')">
     <template #actions>
       <div class="segmented">
-        <button type="button" :aria-pressed="view === 'latest'" @click="view = 'latest'">Terkini</button>
-        <button type="button" :aria-pressed="view === 'history'" @click="view = 'history'">Riwayat</button>
+        <button type="button" :aria-pressed="view === 'latest'" @click="view = 'latest'">{{ t('findingList.latest') }}</button>
+        <button type="button" :aria-pressed="view === 'history'" @click="view = 'history'">{{ t('findingList.history') }}</button>
       </div>
     </template>
 
-    <p v-if="!visibleFindings.length" class="empty">Tidak ada alarm</p>
+    <p v-if="!visibleFindings.length" class="empty">{{ t('findingList.empty') }}</p>
     <ul class="list">
       <li v-for="finding in visibleFindings" :key="finding.id">
         <button
@@ -39,8 +40,8 @@ const visibleFindings = computed(() => (view.value === 'latest' ? props.latestFi
           <span class="problem">{{ finding.analysis.problem_name }}</span>
           <span class="meta">
             {{ finding.location }}
-            <template v-if="view === 'history' && isSimulated(finding.data_source)"> · simulasi</template>
-            <template v-if="finding.review_verdict"> · dinilai {{ VERDICT_LABEL[finding.review_verdict] }}</template>
+            <template v-if="view === 'history' && isSimulated(finding.data_source)"> · {{ t('findingList.simulated') }}</template>
+            <template v-if="finding.review_verdict"> · {{ t('findingList.reviewed', { verdict: VERDICT_LABEL[finding.review_verdict] }) }}</template>
           </span>
         </button>
       </li>

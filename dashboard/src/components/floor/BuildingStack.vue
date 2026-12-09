@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { ROOM_TYPES } from '../../data/floorPlan.js';
+import { localized, t } from '../../i18n.js';
 import { boxFaces, byDepth, createProjector, viewBoxFor } from './isometric.js';
 
 // The whole building as stacked floors (exploded view). Click a floor to show its plan.
@@ -27,18 +28,18 @@ const viewBox = computed(() => {
 </script>
 
 <template>
-  <svg :viewBox="viewBox" class="stack" role="img" aria-label="Gedung isometrik per lantai">
+  <svg :viewBox="viewBox" class="stack" role="img" :aria-label="t('floorPlan.building')">
     <g
       v-for="floor in stackedFloors"
       :key="floor.id"
       :class="['floor', { selected: floor.id === selectedFloorId }]"
       tabindex="0"
       role="button"
-      :aria-label="`${floor.name}: ${floor.summary}`"
+      :aria-label="`${localized(floor, 'name')}: ${localized(floor, 'summary')}`"
       @click="emit('select-floor', floor.id)"
       @keydown.enter="emit('select-floor', floor.id)"
     >
-      <title>{{ floor.name }}: {{ floor.summary }}</title>
+      <title>{{ localized(floor, 'name') }}: {{ localized(floor, 'summary') }}</title>
       <g v-for="room in floor.rooms" :key="room.id" :style="{ '--room-color': ROOM_TYPES[room.type].color }">
         <polygon :points="room.faces.south" class="side darker" />
         <polygon :points="room.faces.east" class="side" />

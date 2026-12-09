@@ -1,5 +1,6 @@
 <script setup>
 import { formatTime, isSimulated } from '../format.js';
+import { t } from '../i18n.js';
 
 // One data-source note per page, instead of a label on every panel.
 defineProps({ run: { type: Object, default: null } });
@@ -7,8 +8,8 @@ defineProps({ run: { type: Object, default: null } });
 
 <template>
   <p v-if="run" :class="['note', { simulated: isSimulated(run.source) }]">
-    <span>{{ isSimulated(run.source) ? 'Data simulasi, bukan pembacaan BMS' : 'Data BMS' }}</span>
-    <span class="secondary">Diperbarui {{ formatTime(run.created_at) }}</span>
+    <span>{{ isSimulated(run.source) ? t('dataSource.simulated') : t('dataSource.bms') }}</span>
+    <span class="secondary">{{ t('dataSource.updated', { time: formatTime(run.created_at) }) }}</span>
   </p>
 </template>
 
