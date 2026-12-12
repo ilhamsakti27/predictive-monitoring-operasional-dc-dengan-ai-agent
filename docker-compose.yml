@@ -128,7 +128,8 @@ services:
 
   # WhatsApp HTTP API. Scan the QR code once at http://localhost:3000/dashboard.
   waha:
-    image: devlikeapro/waha:latest
+    # On an ARM server (e.g. Oracle Cloud Ampere), set WAHA_IMAGE=devlikeapro/waha:arm in .env.
+    image: ${WAHA_IMAGE:-devlikeapro/waha:latest}
     restart: unless-stopped
     environment:
       WAHA_API_KEY: ${WAHA_API_KEY}

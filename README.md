@@ -11,7 +11,7 @@ Proyek ALP-18, Kelompok 18, ALP Telkom × NeutraDC.
 2. [Latar belakang](#2-latar-belakang)
 3. [Solusi yang ditawarkan](#3-solusi-yang-ditawarkan)
 4. [Arsitektur](#4-arsitektur)
-5. [Keunggulan dan manfaat](#5-keunggulan-dan-manfaat)
+5. [Keunggulan, manfaat, dan kelemahan](#5-keunggulan-manfaat-dan-kelemahan)
 6. [Teknologi dan fungsi setiap service](#6-teknologi-dan-fungsi-setiap-service)
 7. [Cara menjalankan](#7-cara-menjalankan)
 8. [Cara menjalankan simulasi](#8-cara-menjalankan-simulasi)
@@ -19,6 +19,8 @@ Proyek ALP-18, Kelompok 18, ALP Telkom × NeutraDC.
 10. [Referensi teknis](#10-referensi-teknis)
 11. [Batasan dan pagar keamanan](#11-batasan-dan-pagar-keamanan)
 12. [Rencana pengembangan: fondasi data, prediktif, dan preskriptif](#12-rencana-pengembangan-fondasi-data-prediktif-dan-preskriptif)
+13. [Status fitur dan matriks pengujian](#13-status-fitur-dan-matriks-pengujian)
+14. [Analisis biaya penerapan](#14-analisis-biaya-penerapan)
 
 ---
 
@@ -32,12 +34,15 @@ Sistem ini memantau tiga area operasional data center:
 | Baterai UPS | Tahanan dalam (IR), tegangan blok, dan suhu baterai dari service report per kuartal |
 | Genset | Tegangan 3 fasa, frekuensi, baterai starter, dan kualitas solar dari uji beban bulanan |
 
-Sistem menghasilkan empat keluaran:
+Sistem menghasilkan keluaran berikut:
 
 - **Alarm** dengan severity sesuai SOP UMRO v2: Pantau, Waspada, Kritis, Darurat, atau Cek sensor.
 - **Saran tindakan** dari Claude: aksi segera, keputusan, langkah, penyebab, dan estimasi biaya. Setiap saran menyebut dokumen SOP sumbernya.
-- **Notifikasi** ke WhatsApp teknisi dan email supervisor.
-- **Dashboard web** dengan denah lantai, posisi setiap rak, grafik 7 hari, dan dokumen SOP.
+- **Notifikasi** ke WhatsApp teknisi dan email supervisor, dengan eskalasi L1–L5 bila alarm tidak ditanggapi.
+- **Prediksi** kapan aset mencapai batasnya, **rencana penggantian baterai** dengan biaya terendah, dan **kinerja PAC** per hall.
+- **Respons insiden** di tiket: EOP sebagai checklist, RCA (5-Why, CAPA), dan ekspor data bukti (CSV).
+- **Laporan layanan bulanan** untuk pelanggan colocation (email + PDF).
+- **Dashboard web** dengan denah lantai, posisi setiap rak, grafik riwayat, dan dokumen SOP.
 
 ## 2. Latar belakang
 
@@ -90,11 +95,13 @@ Semua service berjalan di satu host dengan Docker Compose. Panah biru menunjukka
 | Deteksi | `n8n/code/detect-anomalies.js` | Menjalankan rule library SOP UMRO v2 tanpa AI |
 | Analisis | Claude, lewat Messages API | Menyusun saran yang mengikuti kartu playbook |
 | Aturan SOP | `n8n/code/merge-ai-result.js` | Mengisi severity, batas waktu, dan eskalasi dari matriks SOP |
-| Penyimpanan | PostgreSQL | Menyimpan run, inventaris rak, pembacaan 30 hari, alarm, dan penilaian |
+| Prediksi dan preskripsi | `n8n/code/analyze-assets.js` | Menghitung tren (Theil-Sen, Mann-Kendall, backtest), tanggal tembus batas, rencana penggantian baterai, umur aset, dan kinerja PAC. Tanpa AI |
+| Eskalasi | `n8n/code/escalate-findings.js`, jadwal tiap 5 menit | Menaikkan alarm yang belum ditanggapi ke L2–L5 menurut `escalation.json` |
+| Penyimpanan | PostgreSQL | Menyimpan run, inventaris rak, pembacaan sensor, alarm, penilaian, log EOP, eskalasi, RCA, persetujuan dokumen, dan laporan pelanggan |
 | Notifikasi | WAHA dan SMTP | Mengirim pesan dengan link ke detail alarm |
-| Tampilan | Dashboard Vue | Menampilkan denah, monitoring, detail alarm, dan dokumen SOP |
+| Tampilan | Dashboard Vue | Menampilkan denah, monitoring, prediksi, detail alarm, dokumen SOP, dan pelanggan |
 
-## 5. Keunggulan dan manfaat
+## 5. Keunggulan, manfaat, dan kelemahan
 
 ![Keunggulan dan manfaat](docs/images/keunggulan-manfaat.svg)
 
@@ -116,6 +123,22 @@ Semua service berjalan di satu host dengan Docker Compose. Panah biru menunjukka
 | Manajemen UMRO | Manajemen melihat risiko dan estimasi biaya sebelum gangguan terjadi. |
 
 Target KPI MVP: deteksi dini 80 % atau lebih, alarm palsu 5 atau kurang per minggu per hall, dan saran AI tepat 70 % atau lebih.
+
+**Kelemahan**
+
+Kelemahan berikut perlu diketahui sebelum pilot. Status penanganannya ada di [matriks bagian 13](#13-status-fitur-dan-matriks-pengujian).
+
+| Kelemahan | Dampak | Penanganan |
+|---|---|---|
+| Data masih simulasi dan contoh [L]: rak, harga, pelanggan, merek aset | Angka di dashboard belum menggambarkan site nyata | Isi registri aset, rak, dan CRM dari data site (bagian 10, *Yang perlu diubah sebelum pilot*) |
+| Prediksi memakai tren statistik, belum model ML. Akurasinya belum diuji pada data nyata | Tanggal prediksi bisa meleset bila pola kerusakan tidak linear | Jalankan berdampingan dengan alarm SOP (*shadow mode*). Model ML di tahap T1–T3 |
+| Satu server, tanpa cadangan (*high availability*), tanpa backup database otomatis, dan tanpa pemantau dirinya sendiri | Bila server mati, alarm tidak terkirim dan tidak ada yang tahu | Tambahkan backup harian dan *heartbeat* (G7, G8 di matriks) |
+| Data masuk dari ekspor BMS setiap 10 menit, bukan *streaming* | Kejadian yang lebih cepat dari 10 menit tetap bergantung pada alarm BMS | Sistem ini pelengkap BMS, bukan pengganti alarm BMS |
+| WhatsApp lewat WAHA (tidak resmi) | Nomor pengirim bisa diblokir WhatsApp | Pakai nomor khusus. Untuk produksi, pakai WhatsApp Business Platform resmi (G9) |
+| Satu akun login bersama. Nama pelaksana EOP, penanggap, penulis RCA, dan penyetuju diketik | Jejak audit bisa dipalsukan | Hubungkan dengan SSO (G1) |
+| Claude adalah layanan cloud di luar Indonesia | Nilai sensor, nama aset, dan lokasi rak dikirim ke Anthropic. Tanpa internet, saran memakai templat SOP | Tidak ada data pribadi atau data pelanggan di prompt. Minta persetujuan keamanan informasi NeutraDC sebelum pilot |
+| Kinerja PAC dihitung dari suhu inlet rak, bukan titik internal PAC | Diagnosis PAC masih tidak langsung | Hubungkan titik suplai, return, dan kompresor dari BMS (G5) |
+| Aturan C2, C4, H3, H4, U4, U5 belum aktif | Sebagian kartu playbook belum punya pemicu otomatis | Butuh data sensor tambahan (G3) |
 
 ## 6. Teknologi dan fungsi setiap service
 
@@ -541,3 +564,211 @@ Prinsip yang tetap berlaku:
 Buka [docs/mock/prediksi.html](docs/mock/prediksi.html) di browser untuk melihat mock interaktif. Arahkan kursor ke grafik untuk melihat nilai.
 
 > **CATATAN:** semua angka di mock adalah data simulasi. Akurasi model memerlukan data kerusakan nyata dari CMMS. Jalankan model berdampingan dengan alarm SOP (*shadow mode*) sebelum Anda memakai hasilnya untuk keputusan.
+
+## 13. Status fitur dan matriks pengujian
+
+Matriks ini mencatat apa yang sudah dibuat, cara mengujinya, dan apa yang belum. Setiap baris punya ID (A1, C3, G7, ...). Rujuk ID ini di commit, catatan rapat, dan laporan uji.
+
+**Status per 10 Desember 2026**
+
+| Status | Arti |
+|---|---|
+| ✅ Selesai | Fitur berjalan dan langkah uji di bawah memberi hasil yang diharapkan |
+| 🟡 Proses | Fitur sudah ada, tetapi uji akhir atau keputusan pihak lain belum dilakukan |
+| 🔧 Perlu perbaikan | Fitur berjalan, tetapi ada kekurangan yang diketahui |
+| ⬜ Belum | Belum dibuat. Kolom *Cara uji* berisi kriteria terima saat nanti dibuat |
+
+Urgensi: **Tinggi** = sebelum presentasi 12–14 Des 2026 · **Sedang** = sebelum pilot · **Rendah** = Fase 3 atau pengembangan lanjut.
+
+### Persiapan uji
+
+1. Jalankan `docker compose ps`. Semua service berstatus `running` atau `healthy`; `db-migrate` dan `n8n-init` berstatus `exited (0)`.
+2. Buka dashboard di http://localhost:8080 (atau port `DASHBOARD_PORT`).
+3. Jalankan tes otomatis: `node --test "tests/*.test.js"`. Semua tes harus lulus.
+4. Langkah bertanda ⚠️ mengirim WhatsApp atau email ke penerima di `.env`. Untuk uji, isi `WA_CHAT_ID` dengan nomor uji dan pakai Mailpit (`SMTP_HOST=mailpit`, `SMTP_PORT=1025`), lalu jalankan `docker compose up -d`.
+5. Simulasi menimpa data sensor di luar jendela bukti alarm. Jangan jalankan simulasi saat data BMS nyata sedang dipakai.
+
+### A. Data masuk dan deteksi
+
+| ID | Fitur | Status | Cara uji | Hasil yang diharapkan | Tes otomatis |
+|---|---|---|---|---|---|
+| A1 | Simulasi 4 subsistem (81 kombinasi) | ✅ | ⚠️ Monitoring → Simulasi. Pilih Suhu = Kritis, lainnya Normal. Klik **Jalankan** | Run selesai. Satu alarm C1 Kritis untuk satu rak. Rak itu merah di panel rak dan di denah Beranda | `scenarios.test.js` |
+| A2 | Degradasi bertahap 14 hari | ✅ | Pilih **Semua normal**, centang **Degradasi bertahap 14 hari**, klik **Jalankan** | Tidak ada alarm dan tidak ada notifikasi. Halaman Prediksi menampilkan hall H3 dengan status "Dalam … hari" | `analytics.test.js` |
+| A3 | Data bukti alarm tidak ditimpa | ✅ | Buka tiket alarm. Unduh **Data sensor 12 jam sebelum alarm**. Jalankan simulasi lagi, lalu unduh lagi | Kedua file CSV sama | Manual |
+| A4 | Data BMS nyata (JSON dan CSV) | ✅ | Kirim `contoh-data/log_bms_format_panjang.csv` dengan perintah di bagian 10, *Mengirim data nyata* | Run baru tercatat. Label sumber berubah menjadi **Data BMS** | Manual |
+| A5 | Pre-alarm dan severity menurut dampak | ✅ | Simulasi Suhu = Waspada. Bandingkan dengan menu **Standar** | Alarm C1 Waspada pada inlet 26,5–26,9 °C, sesuai tabel di menu Standar | `thresholds.test.js` |
+| A6 | Cek sensor (flatline, nilai di luar rentang fisik) | ✅ | Kirim lewat `ews/ingest` satu sensor dengan nilai sama selama lebih dari 30 menit | Alarm **Cek sensor**, bukan alarm suhu | Manual |
+| A7 | Notifikasi tidak berulang dalam 60 menit | ✅ | ⚠️ Simulasi Baterai = Waspada dua kali dalam 60 menit | Run kedua mencatat alarm, tetapi tidak mengirim WhatsApp lagi untuk aset dan severity yang sama | Manual |
+
+### B. Analisis AI dan notifikasi
+
+| ID | Fitur | Status | Cara uji | Hasil yang diharapkan | Tes otomatis |
+|---|---|---|---|---|---|
+| B1 | Saran Claude dengan rujukan SOP | ✅ | Buka tiket alarm dari A1 | Tiket memuat aksi segera, langkah, penyebab, biaya, dan ID dokumen sumber. Label sumber: Claude | Manual (memakai API berbayar) |
+| B2 | Templat SOP bila Claude gagal | ✅ | Kosongkan `ANTHROPIC_API_KEY`, jalankan `docker compose up -d`, lalu jalankan A1 | Alarm tetap tercatat dan terkirim. Saran berlabel **templat SOP** | Manual |
+| B3 | WhatsApp ke beberapa tujuan | ✅ | ⚠️ Isi `WA_CHAT_ID` dengan dua tujuan, lalu jalankan A1 | Setiap tujuan menerima satu pesan, berjarak sekitar 2 detik | `assets.test.js` (isi pesan) |
+| B4 | Email untuk Kritis dan Darurat | ✅ | ⚠️ Jalankan A1, lalu buka Mailpit (http://localhost:8025) atau inbox Gmail | Satu email berisi ringkasan, langkah, EOP, dan link ke tiket | `assets.test.js` (isi email) |
+| B5 | Penilaian teknisi Tepat atau Keliru | ✅ | Di tiket, klik **Tepat** dan isi catatan | Tiket menampilkan "Dinilai tepat". Angka **Saran tepat** di ringkasan ikut berubah | Manual |
+
+### C. Respons insiden
+
+| ID | Fitur | Status | Cara uji | Hasil yang diharapkan | Tes otomatis |
+|---|---|---|---|---|---|
+| C1 | Detail aset di tiket | ✅ | Buka tiket alarm baterai | Tiket menampilkan model, umur terhadap design life, PM, harga KHS atau "perlu RFQ", dan datasheet | `assets.test.js` |
+| C2 | EOP otomatis sebagai checklist | ✅ | Di tiket Kritis, klik **Mulai EOP**. Centang setiap langkah dengan pelaksana dan verifikator. Klik **Tutup EOP** | Setiap langkah tercatat dengan jam. Setelah ditutup, tidak ada langkah yang bisa ditambah (API menjawab 409) | `assets.test.js` (pemilihan EOP) |
+| C3 | Eskalasi L1–L5 | ✅ | Jalankan A1 dan biarkan alarm tanpa tanggapan selama 20 menit. Lalu klik **Tanggapi alarm** | Tangga eskalasi menampilkan L2 "Dieskalasi". Setelah ditanggapi, level berikutnya berstatus "Tidak perlu, sudah ditanggapi". Tanggapan kedua ditolak (409). Pesan hanya terkirim bila `ESCALATION_NOTIFY=on` | `escalation.test.js` |
+| C4 | RCA (5-Why, CAPA) | ✅ | Di tiket, isi RCA lalu klik **Simpan draf**. Lengkapi tindakan korektif dan preventif, centang **Final, tidak bisa diubah lagi**, klik **Finalkan RCA** | RCA tersimpan dengan revisi dan penulis. RCA final tidak bisa diubah (409). Finalisasi tanpa CAPA ditolak (400) | Manual (API) |
+| C5 | Penanda insiden berulang | ✅ | Jalankan Baterai = Waspada dua kali, lalu buka tiket kedua | Tiket menampilkan "Berulang: 1 alarm lain di aset ini dalam 90 hari" | Manual |
+| C6 | Ekspor CSV | ✅ | Monitoring → **Ekspor data (CSV)**. Pilih **Alarm, respons, dan RCA** dan rentang 7 hari, klik **Unduh CSV**, lalu buka di Excel | Kolom terbaca rapi dan waktu dalam WIB. Rentang lebih dari 31 hari ditolak | `escalation.test.js` (ekspor CSV) |
+
+### D. Prediksi dan preskripsi
+
+| ID | Fitur | Status | Cara uji | Hasil yang diharapkan | Tes otomatis |
+|---|---|---|---|---|---|
+| D1 | Prediksi tanggal tembus batas | ✅ | Setelah A2, buka **Prediksi** dan klik hall H3 | Detail menampilkan grafik dengan rentang 95 %, tanggal perkiraan, p-value Mann-Kendall, galat backtest, dan tindakan paling lambat | `analytics.test.js` |
+| D2 | Tidak ada prediksi bila tren tidak signifikan | ✅ | Lihat aset tanpa degradasi di halaman Prediksi | Status "Tidak ada tren menuju batas", tanpa tanggal | `analytics.test.js` |
+| D3 | Rencana penggantian baterai (biaya terendah) | ✅ | Jalankan Baterai = Waspada dengan degradasi aktif, lalu buka **Rencana penggantian baterai UPS** | Rencana tidak lebih mahal dari "ganti per blok" dan "ganti semua sekarang". Maksimal 4 blok per kunjungan. Tanggal pesan tidak lebih awal dari hari ini dan tidak melewati batas lead time | `analytics.test.js` |
+| D4 | Umur aset terhadap design life | ✅ | Prediksi → **Umur aset**, pilih **Semua aset** | Setiap aset menampilkan persentase umur dan tanggal 70 % dan 90 % | `analytics.test.js` |
+| D5 | Kinerja PAC per hall | ✅ | Monitoring → **Kinerja PAC per hall** setelah A2 | H3 ditandai dengan alasan (tren naik, PM terlambat) dan PAC yang perlu dicek | `analytics.test.js` |
+
+### E. Dokumen dan pelanggan
+
+| ID | Fitur | Status | Cara uji | Hasil yang diharapkan | Tes otomatis |
+|---|---|---|---|---|---|
+| E1 | Menu Standar dan Dokumen | ✅ | Buka `/standards?topic=battery&lang=en` dan `/documents?id=PB-U1` | Halaman terbuka langsung pada parameter atau dokumen itu, dalam bahasa yang diminta | `i18n.test.js` |
+| E2 | Persetujuan revisi EOP | 🟡 Sedang | Dokumen → buka EOP → **Setujui revisi ini**. Isi nama dan jabatan, centang konfirmasi, klik **Setujui** | Status menjadi "Disetujui · revisi x.y". Tiket tidak lagi menandai EOP sebagai draf. Persetujuan kedua untuk revisi yang sama ditolak (409). *Fitur selesai; persetujuan oleh UMRO Lead belum dilakukan* | `escalation.test.js` (persetujuan dokumen) |
+| E3 | CRM pelanggan dan kapasitas | ✅ | Buka **Pelanggan**, lalu klik satu pelanggan | Ringkasan site, okupansi per hall, kontrak, rak, dan daya tampil | Manual |
+| E4 | Pratinjau laporan bulanan (PDF 8 halaman) | ✅ | Di detail pelanggan, klik **Buat pratinjau**, lalu **Unduh PDF** | PDF A4 8 halaman. Tidak memuat biaya, eskalasi, saran AI, atau kode prosedur | `customer-report.test.js` |
+| E5 | Kirim laporan (email + lampiran PDF) | 🟡 Tinggi | ⚠️ Di pratinjau, isi nama pemeriksa, centang konfirmasi, klik **Kirim uji ke …** | Email di `EMAIL_TO` dengan subjek `[UJI, untuk …]` dan lampiran PDF. Status menjadi **Terkirim**. Kirim ulang ditolak (409). *Belum diuji ujung-ke-ujung lewat Gmail* | `customer-report.test.js` (isi) |
+| E6 | Draf laporan bulanan otomatis | ✅ | Di editor n8n, jalankan workflow `ews-dashboard-api` dari node **Monthly: draft customer reports** | Draf bulan lalu muncul untuk setiap pelanggan. Tidak ada email yang terkirim | Manual |
+| E7 | Sampul netral di mode live | 🟡 Sedang | Isi `CUSTOMER_REPORT_MODE=live` tanpa `CUSTOMER_REPORT_BRANDING`, lalu buat pratinjau. **Jangan klik Kirim** | Sampul tanpa logo dan foto NeutraDC. *Izin komunikasi korporat untuk logo dan foto belum ada* | `customer-report.test.js` |
+
+### F. Platform dan keamanan
+
+| ID | Fitur | Status | Cara uji | Hasil yang diharapkan | Tes otomatis |
+|---|---|---|---|---|---|
+| F1 | Bahasa Indonesia dan Inggris | ✅ | Klik **ID \| EN** di kanan atas | Semua teks antarmuka berganti bahasa. Pilihan tetap setelah halaman dimuat ulang | `i18n.test.js` |
+| F2 | Mode terang dan gelap | ✅ | Ganti tema di kanan atas | Semua halaman terbaca jelas di kedua mode | Manual |
+| F3 | Login dashboard | ✅ | Isi `DASHBOARD_PASSWORD`, jalankan `docker compose up -d --build dashboard`, lalu jalankan `curl -I http://localhost:8080/api/dashboard` | Browser meminta login. `curl` tanpa login menjawab 401 | Manual |
+| F4 | Port internal hanya dari mesin ini | ✅ | Dari perangkat lain di jaringan yang sama, buka `http://<ip-host>:5678` dan `http://<ip-host>:8080` | Port 5678 tidak bisa dibuka. Dashboard bisa dibuka | Manual |
+| F5 | Batas laju tombol Simulasi | ✅ | Jalankan 4 kali dengan cepat: `curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8080/api/simulate` (GET tidak menjalankan simulasi) | Permintaan keempat menjawab 429 | Manual |
+| F6 | Header keamanan | ✅ | `curl -I http://localhost:8080` | Ada `X-Content-Type-Options`, `X-Frame-Options`, dan `Referrer-Policy` | Manual |
+| F7 | Tes otomatis | ✅ | `node --test "tests/*.test.js"` | 158 tes lulus | Semua file di `tests/` |
+
+### G. Belum dikerjakan atau perlu perbaikan
+
+| ID | Item | Status | Urgensi | Kriteria terima (cara uji saat selesai) |
+|---|---|---|---|---|
+| G1 | Identitas lewat SSO untuk EOP, tanggapan, RCA, dan persetujuan | 🔧 | Rendah | Nama terisi otomatis dari login dan tidak bisa diubah di formulir |
+| G2 | Draf laporan pelanggan lama (id 6, 8, 9, 10) | 🔧 | Rendah | Draf dihapus atau dibuat ulang. Daftar laporan hanya berisi draf yang masih relevan |
+| G3 | Aturan C2, C4, H3, H4, U3 Darurat, U4, U5 | ⬜ | Rendah | Data sensornya terhubung. Setiap aturan punya tes ambang di `thresholds.test.js` |
+| G4 | Merek dan model PAC, UPS, dan sensor | ⬜ | Rendah | Tiket menampilkan merek dan model dari nameplate atau CMMS, bukan "Merek belum tercatat" |
+| G5 | Titik internal PAC, ITSM, NMS, access control, meter PUE | ⬜ | Rendah | Kinerja PAC memakai suhu suplai dan return. Laporan pelanggan tidak lagi menandai indikator "belum terukur" |
+| G6 | Model ML T1–T4 dan optimasi jadwal WO | ⬜ | Rendah | Galat backtest model lebih kecil dari Theil-Sen pada data nyata. Lihat target SMART di bagian 12 |
+| G7 | Backup harian database `ews` | ⬜ | Sedang | File backup terbentuk setiap hari. Restore ke database kosong berhasil dan jumlah alarm sama |
+| G8 | Heartbeat: memberi tahu bila sistem sendiri berhenti | ⬜ | Sedang | Bila n8n atau data BMS berhenti lebih dari 30 menit, Shift Leader menerima pesan |
+| G9 | WhatsApp Business Platform resmi | ⬜ | Sedang | Pesan terkirim lewat template yang disetujui Meta. Tidak ada risiko blokir nomor |
+| G10 | Hosting agar dashboard bisa diakses dari internet | ⬜ | Sedang | Dashboard terbuka lewat HTTPS dengan login. n8n, WAHA, dan database tetap tertutup dari internet |
+
+### Cara memperbarui matriks
+
+1. Saat fitur berubah, jalankan kembali langkah uji pada baris ID itu dan tes otomatisnya.
+2. Ubah kolom **Status**. Untuk fitur baru, tambahkan baris dengan ID berikutnya di kelompok yang sesuai.
+3. Saat item G selesai, pindahkan ke kelompok A–F dan tulis langkah uji yang sebenarnya.
+4. Catat hasilnya di tabel di bawah.
+
+**Riwayat verifikasi**
+
+| Tanggal | ID | Hasil |
+|---|---|---|
+| 10 Des 2026 | F7 | 158 tes lulus, tiga kali berturut-turut |
+| 10 Des 2026 | C3 | Jadwal eskalasi berjalan. Alarm Kritis dicatat sampai L4 dan alarm Waspada sampai L3, tanpa pesan terkirim (`ESCALATION_NOTIFY=off`) |
+| 10 Des 2026 | C2, C4, C6, E2 | API menolak masukan salah (400), alarm yang tidak ada (404), dan perubahan setelah final (409). Data uji dihapus setelahnya |
+| 10 Des 2026 | D1, D5, E2 | Halaman Prediksi, panel Kinerja PAC, dan formulir persetujuan dokumen diperiksa lewat tangkapan layar |
+| 10 Des 2026 | F5, F6 | Permintaan keempat ke `/api/simulate` menjawab 429. Ketiga header keamanan ada |
+| 10 Des 2026 | E5 | Belum diuji. Menunggu kiriman uji lewat Gmail |
+
+## 14. Analisis biaya penerapan
+
+Bagian ini menghitung biaya bulanan bila sistem dipakai di satu site. Asumsi:
+
+- Kurs Rp16.500 per USD dan Rp19.000 per EUR. Harga belum termasuk pajak.
+- Harga vendor diperiksa pada 10 Desember 2026. Periksa ulang sebelum anggaran disusun.
+- Angka bertanda [L] adalah asumsi tim. Ganti dengan data NeutraDC.
+
+### Komponen biaya
+
+| Komponen | Yang dipakai sekarang | Model biaya |
+|---|---|---|
+| Lisensi perangkat lunak | n8n Community (self-host), PostgreSQL, Vue, nginx, WAHA Core, Gotenberg, Mailpit, Adminer | Rp0. Lisensi n8n (*Sustainable Use License*) mengizinkan pemakaian internal perusahaan |
+| Analisis AI | Claude API (`claude-opus-5-5`, effort `low`) | Per token, dibayar per alarm |
+| Server | Satu host Docker | Per bulan, atau biaya internal bila memakai VM NeutraDC |
+| WhatsApp | WAHA dengan nomor khusus | Rp0 (tidak resmi). Versi resmi dibayar per pesan |
+| Email | Gmail SMTP | Rp0. Untuk produksi, SMTP korporat |
+| Perangkat keras | Tidak ada. Sistem membaca ekspor BMS dan service report | Rp0. Sensor getaran (T4) perlu anggaran terpisah |
+| Tenaga | Admin sistem dan kalibrasi ambang | Waktu staf internal, sekitar 4 jam per minggu [L] |
+
+### Biaya Claude per alarm
+
+Pemakaian token diukur dari 34 alarm yang tersimpan di tabel `findings` (kolom `token_usage`): rata-rata **8.628 token input** dan **2.522 token output** per alarm. Laporan pelanggan, prediksi, dan eskalasi tidak memakai Claude.
+
+| Model | Harga per 1 juta token (input / output) | Biaya per alarm |
+|---|---|---|
+| Claude Opus 5.5 (sekarang) | US$4 / US$20 | US$0,085 ≈ **Rp1.400** |
+| Claude Sonnet 5.5 | US$2 / US$10 | US$0,042 ≈ Rp700 |
+| Claude Haiku 5.5 | US$0,10 / US$0,50 | US$0,002 ≈ Rp35 |
+
+| Alarm per bulan [L] | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 |
+|---|---|---|---|
+| 100 | Rp140 rb | Rp70 rb | Rp3,5 rb |
+| 300 | Rp420 rb | Rp210 rb | Rp10,5 rb |
+| 1.000 | Rp1,40 jt | Rp700 rb | Rp35 rb |
+
+- 300 alarm per bulan dipakai sebagai skenario tengah. Target KPI alarm palsu (≤ 5 per minggu per hall, 8 hall) saja sudah sekitar 170 alarm per bulan.
+- Pindah ke model yang lebih murah boleh dilakukan hanya bila penilaian teknisi tetap ≥ 70 % **Tepat**. Uji dulu pada alarm yang sama sebelum mengganti `CLAUDE_MODEL`.
+- *Prompt caching* hanya menghemat bila alarm datang berdekatan, karena cache bertahan 5 menit sampai 1 jam. *Batch API* (diskon 50 %) tidak cocok, karena saran dibutuhkan saat itu juga.
+
+### Server
+
+Pemakaian terukur saat semua service berjalan: memori sekitar **2,4 GB** (WAHA 1,2 GB, n8n 0,5 GB, PostgreSQL 0,5 GB, Gotenberg 0,2 GB). Database berukuran 80 MB untuk data 14 hari dari 136 sensor. Minimum server: 2 vCPU, 4 GB RAM, 40 GB SSD. Disarankan 4 vCPU, 8 GB RAM.
+
+| Pilihan | Spesifikasi | Biaya per bulan | Lokasi data | Catatan |
+|---|---|---|---|---|
+| **VM di DC NeutraDC sendiri** (disarankan untuk pilot dan produksi) | 4 vCPU, 8 GB, 100 GB | Biaya internal | Indonesia, satu jaringan dengan BMS | Tidak perlu membuka BMS ke internet. Paling mudah lolos kebijakan keamanan |
+| VPS lokal, contoh Biznet Gio NEO Lite MS 4.2 | 2 vCPU, 4 GB, 60 GB | Rp139–209 rb (harga di situs berbeda) | Jakarta | Memenuhi spesifikasi minimum, sisa memori kecil |
+| VPS luar negeri, contoh Hetzner CX23 | 2 vCPU, 4 GB, 40 GB | €5,99 ≈ Rp114 rb (dengan IPv4) | Jerman atau Finlandia | Murah, tetapi data di luar Indonesia. Stok sering habis |
+| Oracle Cloud Always Free (ARM) | 2 OCPU, 12 GB (dilaporkan sejak Juni 2026) | Rp0 | Region pilihan, mis. Singapura | Tanpa SLA. Instance yang lama menganggur bisa diambil kembali. Cocok untuk demo, bukan produksi |
+
+### Notifikasi
+
+| Saluran | Biaya | Catatan |
+|---|---|---|
+| WAHA (sekarang) | Rp0 + nomor khusus | Tidak resmi, nomor bisa diblokir |
+| WhatsApp Business Platform resmi | ± US$0,025 ≈ Rp410 per pesan *utility* di Indonesia | 300 alarm × 3 penerima ≈ Rp370 rb per bulan. Penyedia BSP bisa menambah biaya |
+| Gmail | Rp0 | Batas pengiriman harian akun Gmail. Untuk produksi pakai SMTP korporat |
+
+### Total per bulan
+
+| Skenario | Susunan | Biaya per bulan | Per tahun |
+|---|---|---|---|
+| Demo dan uji coba | Oracle Always Free, Claude Opus 100 alarm, WAHA, Gmail, domain (± US$11 per tahun) | ± Rp155 rb | ± Rp1,9 jt |
+| **Pilot satu site (disarankan)** | VM NeutraDC, Claude Opus 300 alarm, WAHA dengan nomor khusus, SMTP korporat | ± **Rp420 rb** + biaya internal VM | ± **Rp5 jt** |
+| Produksi dengan WhatsApp resmi | VM NeutraDC, Claude Opus 1.000 alarm, WhatsApp resmi 3 penerima, SMTP korporat | ± Rp2,6 jt + biaya internal VM | ± Rp32 jt |
+
+### Biaya satu kali sebelum pilot
+
+Pekerjaan berikut memakai waktu tim internal, tanpa pembelian lisensi atau perangkat. Perkiraan hari kerja adalah asumsi tim [L].
+
+| Pekerjaan | Perkiraan |
+|---|---|
+| Jadwal ekspor BMS ke `ews/ingest` | 3–5 hari |
+| Registri aset, rak, dan pelanggan dari data site | 3–5 hari |
+| SSO, backup harian, dan heartbeat (G1, G7, G8) | 5–8 hari |
+| Validasi ambang [L] dengan OEM dan site | 1–2 workshop |
+| Pelatihan teknisi dan Shift Leader | 1 hari |
+
+### Perbandingan dengan manfaat
+
+- Pada simulasi, rencana penggantian baterai satu UPS lebih hemat **Rp27,4 jt** dibanding mengganti blok satu per satu. Penghematan itu menutup sekitar 5 tahun biaya pilot (Rp5 jt per tahun). Angka ini berasal dari data simulasi dan harga [L].
+- Biaya Claude sekitar Rp1.400 per alarm. Sebagai pembanding, satu alarm yang terlambat ditangani di hall colocation bisa melanggar SLA pelanggan. Nilai penalti SLA tergantung kontrak, jadi NeutraDC yang menghitungnya.
+- Sumber harga: [harga Claude API](https://platform.claude.com/docs/en/about-claude/pricing), [Biznet Gio NEO Lite](https://www.biznetgio.com/product/neo-lite), [Hetzner Cloud](https://www.hetzner.com/cloud), [Oracle Always Free](https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm), dan [tarif WhatsApp Business Platform](https://developers.facebook.com/docs/whatsapp/pricing).
