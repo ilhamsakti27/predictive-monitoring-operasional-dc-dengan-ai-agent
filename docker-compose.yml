@@ -35,6 +35,9 @@ x-n8n-env: &n8n-env
   ESCALATION_EMAIL_L4: ${ESCALATION_EMAIL_L4:-}
   ESCALATION_EMAIL_L5: ${ESCALATION_EMAIL_L5:-}
   DASHBOARD_URL: ${DASHBOARD_URL:-http://localhost:8080}
+  # AI agent: "on" (default) investigates each alarm with the ews-agent service; "off" uses one Claude call per alarm.
+  AGENT_ENABLED: ${AGENT_ENABLED:-on}
+  AGENT_URL: http://ews-agent:8000
 
 services:
   postgres:
@@ -56,7 +59,7 @@ services:
       # For desktop database tools (DBeaver/pgAdmin). Not 5432, to avoid clashing with a local PostgreSQL.
       - "127.0.0.1:15432:5432"
 
-  # One-off: applies the `ews` database schema (idempotent).
+  # One-off: applies the `ews` database schema (idempotent), then the read-only views and role of the AI agent.
   db-migrate:
     image: postgres:17-alpine
     environment:
@@ -64,9 +67,14 @@ services:
       PGUSER: ${POSTGRES_USER}
       PGPASSWORD: ${POSTGRES_PASSWORD}
       PGDATABASE: ews
+      AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD:-}
     volumes:
       - ./db/schema.sql:/schema.sql:ro
-    command: ["psql", "-v", "ON_ERROR_STOP=1", "-q", "-f", "/schema.sql"]
+      - ./db/agent.sql:/agent.sql:ro
+    command:
+      - sh
+      - -c
+      - psql -v ON_ERROR_STOP=1 -q -f /schema.sql && psql -v ON_ERROR_STOP=1 -q -v agent_password="$$AGENT_DB_PASSWORD" -f /agent.sql
     depends_on:
       postgres:
         condition: service_healthy
@@ -112,6 +120,31 @@ services:
       - n8n_data:/home/node/.n8n
     depends_on:
       n8n-init:
+        condition: service_completed_successfully
+
+  # AI agent (Investigator Agent per alarm + Ops Copilot chat): Claude with read-only tools. It reads the database as
+  # role ews_agent (SELECT on the views of db/agent.sql only) and never writes, sends messages or controls equipment.
+  # Internal only: n8n calls /investigate, nginx exposes /api/agent/copilot and /api/agent/trace/<id> behind the login.
+  ews-agent:
+    build: ./agent
+    restart: unless-stopped
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AGENT_ENABLED: ${AGENT_ENABLED:-on}
+      CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-opus-5-5}
+      CLAUDE_EFFORT: ${CLAUDE_EFFORT:-low}
+      AGENT_MODEL: ${AGENT_MODEL:-}
+      AGENT_EFFORT: ${AGENT_EFFORT:-}
+      COPILOT_EFFORT: ${COPILOT_EFFORT:-}
+      AGENT_MAX_STEPS: ${AGENT_MAX_STEPS:-8}
+      AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD:-}
+      PGHOST: postgres
+      PGDATABASE: ews
+      TZ: Asia/Jakarta
+    volumes:
+      - ./n8n:/ews/n8n:ro
+    depends_on:
+      db-migrate:
         condition: service_completed_successfully
 
   # Vue 3 dashboard (multi-stage build served by nginx; /api is proxied to the n8n webhooks).

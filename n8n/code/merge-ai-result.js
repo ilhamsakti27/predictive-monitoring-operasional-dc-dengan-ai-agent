@@ -1,9 +1,20 @@
-// Reads Claude's JSON answer. If it is unavailable (no API key, timeout, refusal, invalid JSON), falls back to the
-// playbook card of SOP UMRO v2 that the rule engine named, so notifications are still sent.
+// Reads the recommendation, in this order of preference:
+//   1. the Investigator Agent (service ews-agent): Claude investigated the alarm with read-only tools;
+//   2. one Claude call (single-call path, used when the agent is off or failed);
+//   3. the playbook card of SOP UMRO v2 that the rule engine named (no API key, timeout, refusal, invalid JSON),
+// so notifications are always sent.
 // Severity, response time and escalation always come from the SOP severity matrix (SOP-SEV-01), never from the AI.
-const finding = $('Build Claude request').item.json;
+/** Output of an earlier node for this item, or undefined when that node did not run for it. */
+const nodeJson = (name) => {
+  try { return $(name).item.json; } catch { return undefined; }
+};
+const finding = nodeJson('Attach asset & procedures') || nodeJson('Build Claude request');
 const response = $json;
 const DOCUMENTS = /* @json:documents.json */ [];
+// Result of the agent for this finding: the input itself on the agent path, else what "Agent: investigate" returned
+// before the pipeline fell back to the single-call path (undefined when the agent is off).
+const agentResult = response && typeof response === 'object' && 'ok' in response ? response : nodeJson('Agent: investigate');
+const agentRan = Boolean(agentResult && typeof agentResult === 'object' && ('ok' in agentResult || 'error' in agentResult));
 
 // SOP UMRO v2 §3. SENSOR_CHECK (sensor fault, §4) is not in the matrix: the team verifies it within one shift window.
 const SEVERITY_MATRIX = {
@@ -89,20 +100,65 @@ function withSopMatrix(analysis) {
   };
 }
 
-let analysis;
-let aiNote = '';
-try {
-  analysis = parseClaudeAnalysis();
-} catch (error) {
-  aiNote = `Analisis AI tidak tersedia (${String(error.message).slice(0, 120)}). Memakai templat playbook SOP.`;
-  analysis = templateAnalysis();
+/** The agent's answer, checked like Claude's: a complete recommendation or nothing. */
+function agentAnalysis() {
+  const analysis = agentResult.analysis;
+  if (!analysis?.problem_name || !Array.isArray(analysis.action_steps) || !analysis.immediate_action) throw new Error('jawaban agent tidak lengkap');
+  return analysis;
 }
+
+/** Investigation trail for agent_traces: steps with inputs and one-line summaries, never the raw tool results. */
+function agentTrace() {
+  if (!agentRan) return null;
+  const trace = agentResult.trace || {};
+  const ok = agentResult.ok === true;
+  const httpError = agentResult.error && typeof agentResult.error === 'object' ? (agentResult.error.message || 'HTTP error') : agentResult.error;
+  return {
+    started_at: trace.started_at || null, model: trace.model_used || trace.model || null,
+    outcome: ok ? 'completed' : 'failed', error: ok ? null : String(httpError || trace.error || 'agent gagal').slice(0, 300),
+    tool_calls: trace.tool_calls ?? null, duration_ms: trace.duration_ms ?? null, usage: trace.usage || null,
+    steps: (trace.steps || []).map(({ step, tool, input, ok: stepOk, ms, summary, skipped }) => ({ step, tool, input, ok: stepOk, ms, summary, skipped })),
+  };
+}
+
+let analysis;
+let source;
+let aiNote = '';
+const notes = [];
+if (agentRan && agentResult.ok === true) {
+  try {
+    analysis = agentAnalysis();
+    source = 'agent';
+  } catch (error) {
+    notes.push(`AI agent: ${error.message}`);
+  }
+} else if (agentRan) {
+  const reason = agentResult.error && typeof agentResult.error === 'object' ? agentResult.error.message : agentResult.error;
+  notes.push(`AI agent tidak tersedia (${String(reason || 'tanpa keterangan').slice(0, 120)})`);
+}
+if (!analysis) {
+  try {
+    analysis = parseClaudeAnalysis();
+    source = 'claude';
+  } catch (error) {
+    notes.push(`Analisis AI tidak tersedia (${String(error.message).slice(0, 120)})`);
+    analysis = templateAnalysis();
+    source = 'template';
+  }
+}
+if (notes.length) aiNote = `${notes.join('. ')}. ${source === 'claude' ? 'Memakai analisis satu panggilan Claude.' : 'Memakai templat playbook SOP.'}`;
+
+const trace = agentTrace();
+const usage = source === 'agent'
+  ? { ...(trace.usage || {}), tool_calls: trace.tool_calls, model: trace.model }
+  : (response.usage ? { ...response.usage, ...(trace?.usage ? { agent_usage: trace.usage } : {}) } : (trace?.usage ? { agent_usage: trace.usage } : null));
 
 const { request_body: requestBody, ...findingFields } = finding;
 return { json: {
   ...findingFields,
   analysis: withSopMatrix(analysis),
-  analysis_source: aiNote ? 'template' : 'claude',
+  analysis_source: source,
   ai_note: aiNote,
-  token_usage: response.usage || null,
+  token_usage: usage,
+  agent_trace: trace,
 } };

@@ -1,0 +1,18 @@
+{
+  "name": "ews-agent",
+  "private": true,
+  "version": "1.0.0",
+  "description": "EWS NeutraDC AI agent: Investigator Agent (one alarm) and Ops Copilot (chat) with read-only tools.",
+  "type": "commonjs",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "pg": "^8.23.1"
+  }
+}

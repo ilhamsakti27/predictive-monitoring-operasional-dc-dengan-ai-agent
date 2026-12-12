@@ -82,7 +82,12 @@ const documentText = (document) => document.content
     ? `${section.title}: ${section.steps.map((step, index) => `${index + 1}. ${step}`).join(' ')}`
     : `${section.title}: ${section.text}`)).join('\n');
 
-const finding = $json;
+// The input is the finding itself (AI agent off), or the answer of "Agent: investigate" when the agent failed and the
+// pipeline falls back to this single call: then the finding comes from "Attach asset & procedures".
+const attachedFinding = () => {
+  try { return $('Attach asset & procedures').item.json; } catch { return undefined; }
+};
+const finding = $json.module ? $json : (attachedFinding() || $json);
 const context = DOCUMENTS
   .filter((document) => document.modules.includes(finding.module))
   .map((document) => `[${document.id}] ${document.title}${document.status === 'placeholder' ? ' (dummy)' : ''}\n${documentText(document)}`)

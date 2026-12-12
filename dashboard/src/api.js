@@ -58,5 +58,14 @@ export const saveRca = (rca) => request('/rca', { method: 'POST', body: JSON.str
 /** Approves the current revision of a controlled document. approval: { document_id, revision, approver, role, note, confirmed } */
 export const approveDocument = (approval) => request('/document-approval', { method: 'POST', body: JSON.stringify(approval) });
 
+/**
+ * Ops Copilot (AI agent with read-only tools). messages: [{ role: 'user' | 'assistant', content }], the last from the user.
+ * Returns { reply, tools_used: [{ tool, input, summary, ok }], usage }.
+ */
+export const askCopilot = (messages) => request('/agent/copilot', { method: 'POST', body: JSON.stringify({ messages }) });
+
+/** Investigation trail(s) of the AI agent for one finding: { traces: [{ outcome, steps, tool_calls, duration_ms, usage, ... }] }. */
+export const fetchAgentTrace = (findingId) => request(`/agent/trace/${Number(findingId)}`);
+
 /** Download link of a CSV export. params: { dataset, from, to (YYYY-MM-DD, site time), hall?, sensor_id? } */
 export const exportUrl = (params) => `/api/export?${new URLSearchParams(Object.fromEntries(Object.entries(params).filter(([, value]) => value)))}`;

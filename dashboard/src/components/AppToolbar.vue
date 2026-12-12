@@ -13,6 +13,7 @@ const NAVIGATION = [
   { to: '/standards', key: 'standards' },
   { to: '/documents', key: 'documents' },
   { to: '/customers', key: 'customers' },
+  { to: '/copilot', key: 'copilot' },
 ];
 const THEME_OPTIONS = ['system', 'light', 'dark'];
 const theme = useTheme();

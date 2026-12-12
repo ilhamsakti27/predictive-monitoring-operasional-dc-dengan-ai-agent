@@ -6,6 +6,7 @@ import AssetProfile from './AssetProfile.vue';
 import ProcedureRun from './ProcedureRun.vue';
 import EscalationPanel from './EscalationPanel.vue';
 import RcaForm from './RcaForm.vue';
+import AgentInvestigation from './AgentInvestigation.vue';
 import { useDocuments } from '../composables/useDocuments.js';
 import {
   AUTONOMY_LABEL, CONFIDENCE_LABEL, SEVERITY_LABEL, SEVERITY_STATUS_CLASS, formatFullDateTime, formatLongDate, formatTime, formatTimeLeft, isSimulated,
@@ -26,7 +27,8 @@ const emit = defineEmits(['close', 'review', 'select-asset']);
 
 const analysis = computed(() => props.finding.analysis);
 const statusClass = computed(() => SEVERITY_STATUS_CLASS[props.finding.severity]);
-const isFromClaude = computed(() => props.finding.analysis_source === 'claude');
+// Who wrote the recommendation: the AI agent (investigated with read-only tools), one Claude call, or the SOP template.
+const originKey = computed(() => ({ agent: 'fromAgent', claude: 'fromClaude' }[props.finding.analysis_source] || 'fromTemplate'));
 const facts = computed(() => Object.entries(props.finding.facts || {})
   .map(([key, value]) => {
     const label = t(`findingSheet.facts.${key}`);
@@ -147,6 +149,11 @@ const approvalOf = (procedureId) => findDocument(procedureId)?.control || null;
       <p class="panel description">{{ analysis.description }}</p>
     </section>
 
+    <section v-if="analysis.investigation" class="group" aria-labelledby="investigation-title">
+      <h3 id="investigation-title">{{ t('findingSheet.investigation') }}</h3>
+      <AgentInvestigation :finding="finding" />
+    </section>
+
     <section v-if="analysis.decision" class="group" aria-labelledby="decision-title">
       <h3 id="decision-title">{{ t('findingSheet.decision') }}</h3>
       <div class="panel rows">
@@ -244,7 +251,7 @@ const approvalOf = (procedureId) => findDocument(procedureId)?.control || null;
         <ReviewForm :key="finding.id" :finding="finding" @submit="(verdict, note) => emit('review', finding.id, verdict, note)" />
       </div>
       <p class="footnote">
-        {{ t('findingSheet.footnote', { origin: isFromClaude ? t('findingSheet.fromClaude') : t('findingSheet.fromTemplate'), confidence: CONFIDENCE_LABEL[analysis.confidence] || analysis.confidence }) }}
+        {{ t('findingSheet.footnote', { origin: t(`findingSheet.${originKey}`), confidence: CONFIDENCE_LABEL[analysis.confidence] || analysis.confidence }) }}
         <template v-if="isSimulated(finding.data_source)">{{ t('findingSheet.simulatedData') }}</template>
         {{ t('findingSheet.sampleDocuments') }}
         <template v-if="locale !== 'id'">{{ t('findingSheet.contentLanguage') }}</template>

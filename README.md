@@ -37,7 +37,8 @@ Sistem ini memantau tiga area operasional data center:
 Sistem menghasilkan keluaran berikut:
 
 - **Alarm** dengan severity sesuai SOP UMRO v2: Pantau, Waspada, Kritis, Darurat, atau Cek sensor.
-- **Saran tindakan** dari Claude: aksi segera, keputusan, langkah, penyebab, dan estimasi biaya. Setiap saran menyebut dokumen SOP sumbernya.
+- **Investigasi AI agent dan saran tindakan.** Untuk setiap alarm, AI agent (Claude dengan tools hanya-baca) memeriksa riwayat sensor, rak atau blok tetangga, redundansi, prediksi tren, kasus serupa, dan SOP. Lalu agent menulis aksi segera, keputusan, langkah, penyebab, dan estimasi biaya. Setiap saran menyebut bukti dan dokumen SOP sumbernya.
+- **Ops Copilot.** Tim on-shift bertanya kondisi site dalam bahasa sehari-hari di menu **Copilot**. Agent mencari jawabannya di data EWS dan menyebut sumbernya.
 - **Notifikasi** ke WhatsApp teknisi dan email supervisor, dengan eskalasi L1–L5 bila alarm tidak ditanggapi.
 - **Prediksi** kapan aset mencapai batasnya, **rencana penggantian baterai** dengan biaya terendah, dan **kinerja PAC** per hall.
 - **Respons insiden** di tiket: EOP sebagai checklist, RCA (5-Why, CAPA), dan ekspor data bukti (CSV).
@@ -62,17 +63,18 @@ Mentor memberi arahan berikut: pilih 1 sampai 3 parameter sederhana, ambil amban
 Sistem EWS bekerja dalam dua lapis:
 
 - **Lapis 1, mesin aturan (tanpa AI).** Sistem membandingkan data dengan rule library SOP UMRO v2. Sistem membaca nilai sekarang, durasi, laju kenaikan, dan tren. Setiap alarm menyebut aturan dan standar sumbernya.
-- **Lapis 2, analisis Claude.** Claude membaca alarm dan kartu playbook SOP yang sesuai. Claude menyusun saran dalam format JSON yang tetap. Bila Claude gagal, sistem memakai templat dari kartu playbook.
+- **Lapis 2, AI agent (Investigator Agent).** Service `ews-agent` menerima alarm dari n8n. Claude memilih sendiri tools hanya-baca yang dibutuhkan (riwayat sensor, tetangga, aset, prediksi, redundansi, kasus serupa, dokumen SOP), mengamati hasilnya, dan mengulang sampai buktinya cukup (paling banyak 8 langkah). Setelah itu Claude menyusun saran dalam format JSON yang tetap, ditambah hasil investigasi. Bila agent mati atau gagal, sistem memakai satu panggilan Claude seperti sebelumnya. Bila Claude juga gagal, sistem memakai templat kartu playbook.
+- **Ops Copilot.** Agent yang sama menjawab pertanyaan tim on-shift dari dashboard, dengan tools yang sama ditambah daftar alarm dan ringkasan risiko. Copilot tidak dapat mengubah apa pun.
 
-Matriks severity SOP menentukan batas waktu tindakan, eskalasi, dan saluran notifikasi. Claude tidak dapat mengubah nilai ini.
+Matriks severity SOP menentukan batas waktu tindakan, eskalasi, dan saluran notifikasi. AI agent tidak dapat mengubah nilai ini.
 
 ![Matriks severity dan notifikasi](docs/images/matriks-severity.svg)
 
 ## 4. Arsitektur
 
-![Arsitektur sistem](docs/images/arsitektur.svg)
+![Arsitektur sistem dengan AI agent](docs/images/arsitektur-ai-agent.png)
 
-Semua service berjalan di satu host dengan Docker Compose. Panah biru menunjukkan data dan API. Panah oranye menunjukkan permintaan analisis ke Claude. Panah hijau menunjukkan notifikasi. Panah ungu menunjukkan alur laporan pelanggan. Titik ungu menandai komponen baru: registri aset, prosedur EOP dan log-nya, CRM pelanggan, laporan bulanan, dan Gotenberg. Versi PNG: `docs/images/arsitektur.png`.
+Semua service berjalan di satu host dengan Docker Compose. Panah biru menunjukkan data dan API. Panah oranye menunjukkan AI (agent dan Claude). Panah hijau menunjukkan notifikasi. Panah ungu menunjukkan alur laporan pelanggan. Label **BARU** dan teks oranye menandai komponen AI agent. Versi SVG: `docs/images/arsitektur-ai-agent.svg` (dibuat oleh `docs/tools/figure-ai-agent.js`). Arsitektur sebelum AI agent: `docs/images/arsitektur.png`.
 
 ### Alur kerja satu run
 
@@ -81,9 +83,9 @@ Semua service berjalan di satu host dengan Docker Compose. Panah biru menunjukka
 1. **Terima data.** Webhook `ews/ingest` menerima data BMS. Tombol Simulasi memanggil webhook `ews/simulate`.
 2. **Simpan run.** n8n menyimpan run dan semua pembacaan ke PostgreSQL.
 3. **Deteksi anomali.** Mesin aturan memeriksa data 12 jam terakhir. Bila tidak ada alarm, run selesai.
-4. **Analisis AI.** n8n mengirim setiap alarm dan dokumen SOP terkait ke Claude.
+4. **Investigasi AI agent.** n8n mengirim setiap alarm ke service `ews-agent`. Agent memanggil tools hanya-baca (paling banyak 8 langkah), lalu menulis saran beserta buktinya. Bila agent mati atau gagal, n8n memakai satu panggilan Claude, lalu templat SOP.
 5. **Matriks severity.** Sistem mengisi severity, batas waktu, dan eskalasi dari matriks SOP.
-6. **Simpan alarm.** n8n menyimpan alarm, saran, dan bukti sensor ke tabel `findings`.
+6. **Simpan alarm.** n8n menyimpan alarm, saran, dan bukti sensor ke tabel `findings`, serta jejak investigasi agent ke tabel `agent_traces`.
 7. **Kirim notifikasi.** WhatsApp untuk Waspada ke atas dan Cek sensor. Email untuk Kritis dan Darurat.
 8. **Penilaian teknisi.** Teknisi menilai saran **Tepat** atau **Keliru** di dashboard.
 
@@ -93,13 +95,14 @@ Semua service berjalan di satu host dengan Docker Compose. Panah biru menunjukka
 |---|---|---|
 | Masukan | Webhook `ews/ingest` dan `ews/simulate` | Menerima pembacaan rak, laporan baterai, dan uji genset |
 | Deteksi | `n8n/code/detect-anomalies.js` | Menjalankan rule library SOP UMRO v2 tanpa AI |
-| Analisis | Claude, lewat Messages API | Menyusun saran yang mengikuti kartu playbook |
+| AI agent | `agent/` (service `ews-agent`): Claude Messages API dengan tool use | Investigator Agent per alarm dan Ops Copilot. 9 tools hanya-baca (`agent/src/tools.js`) lewat role database `ews_agent` |
+| Analisis cadangan | `n8n/code/build-claude-request.js` | Satu panggilan Claude bila agent mati atau gagal, lalu templat kartu playbook |
 | Aturan SOP | `n8n/code/merge-ai-result.js` | Mengisi severity, batas waktu, dan eskalasi dari matriks SOP |
 | Prediksi dan preskripsi | `n8n/code/analyze-assets.js` | Menghitung tren (Theil-Sen, Mann-Kendall, backtest), tanggal tembus batas, rencana penggantian baterai, umur aset, dan kinerja PAC. Tanpa AI |
 | Eskalasi | `n8n/code/escalate-findings.js`, jadwal tiap 5 menit | Menaikkan alarm yang belum ditanggapi ke L2–L5 menurut `escalation.json` |
 | Penyimpanan | PostgreSQL | Menyimpan run, inventaris rak, pembacaan sensor, alarm, penilaian, log EOP, eskalasi, RCA, persetujuan dokumen, dan laporan pelanggan |
 | Notifikasi | WAHA dan SMTP | Mengirim pesan dengan link ke detail alarm |
-| Tampilan | Dashboard Vue | Menampilkan denah, monitoring, prediksi, detail alarm, dokumen SOP, dan pelanggan |
+| Tampilan | Dashboard Vue | Menampilkan denah, monitoring, prediksi, detail alarm (dengan investigasi agent), dokumen SOP, pelanggan, dan Ops Copilot |
 
 ## 5. Keunggulan, manfaat, dan kelemahan
 
@@ -108,8 +111,9 @@ Semua service berjalan di satu host dengan Docker Compose. Panah biru menunjukka
 **Keunggulan**
 
 - **Peringatan dini.** Sistem membaca tren. Teknisi mendapat alarm sebelum nilai mencapai batas kritis.
-- **Saran siap pakai.** Setiap alarm berisi aksi segera, langkah, dan biaya. Setiap saran menyebut dokumen sumber.
-- **Tetap berjalan tanpa AI.** Bila Claude gagal, sistem memakai templat kartu playbook. Notifikasi tetap terkirim.
+- **AI agent yang menyelidiki dulu.** Sebelum memberi saran, agent memeriksa data seperti teknisi senior: riwayat sensor, rak tetangga, redundansi, tren, dan kasus lama. Dugaan sensor rusak ditandai, sehingga alarm palsu lebih cepat dikenali. Setiap langkahnya tercatat.
+- **Saran siap pakai.** Setiap alarm berisi aksi segera, langkah, dan biaya. Setiap saran menyebut bukti dan dokumen sumber.
+- **Tetap berjalan tanpa AI.** Bila agent gagal, sistem memakai satu panggilan Claude. Bila Claude gagal, sistem memakai templat kartu playbook. Notifikasi tetap terkirim.
 - **Aman.** Sistem hanya membaca data. Sistem tidak mengirim perintah ke BMS, UPS, atau peralatan.
 - **Sesuai SOP UMRO v2.** Ambang, severity, dan eskalasi mengikuti dokumen SOP.
 - **Belajar dari teknisi.** Penilaian Tepat atau Keliru membantu tim mengkalibrasi ambang.
@@ -137,6 +141,8 @@ Kelemahan berikut perlu diketahui sebelum pilot. Status penanganannya ada di [ma
 | WhatsApp lewat WAHA (tidak resmi) | Nomor pengirim bisa diblokir WhatsApp | Pakai nomor khusus. Untuk produksi, pakai WhatsApp Business Platform resmi (G9) |
 | Satu akun login bersama. Nama pelaksana EOP, penanggap, penulis RCA, dan penyetuju diketik | Jejak audit bisa dipalsukan | Hubungkan dengan SSO (G1) |
 | Claude adalah layanan cloud di luar Indonesia | Nilai sensor, nama aset, dan lokasi rak dikirim ke Anthropic. Tanpa internet, saran memakai templat SOP | Tidak ada data pribadi atau data pelanggan di prompt. Minta persetujuan keamanan informasi NeutraDC sebelum pilot |
+| AI agent memanggil Claude beberapa kali per alarm | Biaya dan waktu analisis per alarm naik (sekitar 3–5 kali token satu panggilan; lihat bagian 14) | Batas 8 langkah, prompt caching, model dan effort bisa diatur, `AGENT_ENABLED=off` kembali ke satu panggilan |
+| AI agent belum diuji dengan Claude sungguhan pada data nyata | Kualitas investigasi baru terbukti dengan tes otomatis (Claude dan database tiruan) | Uji H6–H8 di matriks bagian 13, lalu ukur ketepatan dengan penilaian teknisi |
 | Kinerja PAC dihitung dari suhu inlet rak, bukan titik internal PAC | Diagnosis PAC masih tidak langsung | Hubungkan titik suplai, return, dan kompresor dari BMS (G5) |
 | Aturan C2, C4, H3, H4, U4, U5 belum aktif | Sebagian kartu playbook belum punya pemicu otomatis | Butuh data sensor tambahan (G3) |
 
@@ -145,7 +151,8 @@ Kelemahan berikut perlu diketahui sebelum pilot. Status penanganannya ada di [ma
 | | Service / teknologi | Versi | Fungsi | URL lokal |
 |---|---|---|---|---|
 | <img src="docs/images/logos/n8n.svg" width="22"> | **n8n** (`n8n`) | 2.50.6 | Mengatur workflow, menyediakan webhook API, dan menjalankan kode deteksi | http://localhost:5678 |
-| <img src="docs/images/logos/claude.svg" width="22"> | **Claude** (Anthropic API) | `CLAUDE_MODEL` di `.env` | Menyusun saran preskriptif dalam JSON terstruktur dengan sitasi SOP | layanan cloud |
+| <img src="docs/images/logos/claude.svg" width="22"> | **Claude** (Anthropic API) | `CLAUDE_MODEL` / `AGENT_MODEL` di `.env` | Otak AI agent (tool use) dan jalur cadangan satu panggilan. Menyusun saran dalam JSON terstruktur dengan sitasi SOP | layanan cloud |
+|  | **AI agent** (`ews-agent`) | Node.js 24 + Anthropic SDK 1.20 | Investigator Agent dan Ops Copilot: loop tool use Claude dengan tools hanya-baca. Membaca database sebagai role `ews_agent` | Internal saja (dashboard: `/api/agent/copilot`, `/api/agent/trace/<id>`) |
 | <img src="docs/images/logos/postgresql.svg" width="22"> | **PostgreSQL** (`postgres`) | 17 | Menyimpan data n8n dan database aplikasi `ews` | `localhost:15432` |
 | <img src="docs/images/logos/vuedotjs.svg" width="22"> | **Vue 3 + Vue Router** (`dashboard`) | 3.5 / 4.6 | Menampilkan dashboard. Grafik dan denah memakai SVG tanpa library chart | http://localhost:8080 |
 | <img src="docs/images/logos/vite.svg" width="22"> | **Vite** | 7 | Membangun dashboard untuk produksi dan menjalankan dev server | - |
@@ -156,7 +163,7 @@ Kelemahan berikut perlu diketahui sebelum pilot. Status penanganannya ada di [ma
 |  | **Gotenberg** (`gotenberg`) | 8 | Mengubah HTML laporan pelanggan menjadi PDF (Chromium) | Internal saja |
 | <img src="docs/images/logos/adminer.svg" width="22"> | **Adminer** (`adminer`) | latest | Menampilkan isi database di browser (server `postgres`, DB `ews`) | http://localhost:8081 |
 | <img src="docs/images/logos/docker.svg" width="22"> | **Docker Compose** | - | Menjalankan semua service, volume data, dan health check | - |
-| | `db-migrate` | - | Memasang atau mengubah skema `db/schema.sql` setiap start. Service ini berhenti setelah selesai | - |
+| | `db-migrate` | - | Memasang atau mengubah skema `db/schema.sql`, lalu view dan role hanya-baca agent `db/agent.sql`, setiap start. Service ini berhenti setelah selesai | - |
 | | `n8n-init` | - | Mengimpor kredensial dan workflow dari repo, lalu mempublikasikannya. Service ini berhenti setelah selesai | - |
 
 **Acuan desain dan standar**
@@ -177,7 +184,7 @@ Kelemahan berikut perlu diketahui sebelum pilot. Status penanganannya ada di [ma
    ```bash
    cp .env.example .env
    ```
-3. Isi nilai berikut di `.env`: `POSTGRES_PASSWORD`, `N8N_ENCRYPTION_KEY`, `WAHA_API_KEY`, dan `ANTHROPIC_API_KEY`.
+3. Isi nilai berikut di `.env`: `POSTGRES_PASSWORD`, `N8N_ENCRYPTION_KEY`, `WAHA_API_KEY`, `ANTHROPIC_API_KEY`, dan `AGENT_DB_PASSWORD` (password role database hanya-baca untuk AI agent, buat sekali, mis. `openssl rand -hex 16`).
 4. Jalankan semua service:
    ```bash
    docker compose up -d --build
@@ -186,6 +193,8 @@ Kelemahan berikut perlu diketahui sebelum pilot. Status penanganannya ada di [ma
 6. Buka http://localhost:8080. Pastikan dashboard tampil.
 
 > **CATATAN:** tanpa `ANTHROPIC_API_KEY`, sistem tetap berjalan. Saran memakai templat SOP. Dashboard memberi label "templat SOP" pada saran ini.
+
+> **CATATAN:** tanpa `AGENT_DB_PASSWORD`, AI agent tidak dapat membaca database. Setiap alarm otomatis memakai satu panggilan Claude, dan halaman Copilot menampilkan pesan bahwa agent belum siap. Status agent: `docker compose logs ews-agent` atau http://localhost:8080/api/agent/health.
 
 > **CATATAN:** setelah Anda mengubah `.env` atau file di folder `n8n/`, jalankan `docker compose up -d` lagi. Service `n8n-init` mengimpor ulang workflow. Webhook tidak tersedia selama sekitar 10 detik.
 
@@ -279,6 +288,39 @@ Alarm yang belum ditanggapi naik ke level berikutnya setelah satu waktu respons 
 - Hanya level tertinggi yang dikirimi pesan. Eskalasi yang jatuh tempo lebih dari 30 menit lalu, misalnya setelah n8n mati, hanya dicatat.
 - Hanya alarm terbaru dari satu aset yang dieskalasi, dan hanya alarm 24 jam terakhir.
 
+### AI agent (Investigator Agent dan Ops Copilot)
+
+Service `ews-agent` (folder `agent/`) menjalankan loop *tool use* Claude: Claude memilih tool, membaca hasilnya, dan mengulang sampai buktinya cukup. Semua tool hanya membaca. Database dibaca sebagai role `ews_agent`, yang hanya boleh `SELECT` dari view di skema `agent` (`db/agent.sql`) dengan transaksi read-only. Data pelanggan, log EOP, dan n8n tidak terlihat oleh agent.
+
+| Variabel `.env` | Bawaan | Fungsi |
+|---|---|---|
+| `AGENT_ENABLED` | `on` | `off` = satu panggilan Claude per alarm seperti sebelumnya. Halaman Copilot menampilkan bahwa agent mati |
+| `AGENT_DB_PASSWORD` | kosong | Password role `ews_agent`. **Wajib** untuk agent. Kosong = setiap alarm memakai satu panggilan Claude |
+| `AGENT_MODEL` | `CLAUDE_MODEL` | Model Claude untuk agent dan Copilot |
+| `AGENT_EFFORT`, `COPILOT_EFFORT` | `CLAUDE_EFFORT` | Kedalaman berpikir untuk investigasi dan Copilot (`low`, `medium`, `high`) |
+| `AGENT_MAX_STEPS` | `8` | Batas panggilan tool per alarm atau per pertanyaan (1–15) |
+
+| Tool | Isi | Dipakai oleh |
+|---|---|---|
+| `get_sensor_history` | Riwayat suhu dan RH rak (rata-rata per jam, lonjakan terbesar, nilai datar), IR baterai per kuartal, atau uji beban genset | Investigator, Copilot |
+| `get_zone_neighbors` | Rak lain di hall yang sama (pola *isolated* atau *zone_wide*), blok lain dalam satu string, atau genset lain | Investigator, Copilot |
+| `get_asset_profile` | Registri aset: umur terhadap design life, status PM, garansi, harga, lead time | Investigator, Copilot |
+| `run_forecast` | Prediksi dari `analyze-assets.js` (Theil-Sen, Mann-Kendall, backtest), rencana ganti baterai, kinerja PAC | Investigator, Copilot |
+| `check_redundancy` | Desain N+1, unit cadangan, alarmnya, dan PM terlambat. Penilaian: `intact`, `attention`, `at_risk` | Investigator, Copilot |
+| `find_similar_cases` | Alarm aset atau playbook yang sama dalam 180 hari, penilaian teknisi, dan akar masalah dari RCA | Investigator, Copilot |
+| `search_sop` | Teks lengkap dokumen SOP UMRO v2 menurut ID, atau pencarian kata kunci | Investigator, Copilot |
+| `list_findings` | Alarm N jam terakhir, status tanggapan, dan level eskalasi | Copilot |
+| `get_risk_overview` | Aset terdekat ke batasnya, rencana baterai, umur aset, hall dengan pendinginan yang perlu perhatian | Copilot |
+
+Hasil agent tampil di tiga tempat:
+- **Detail alarm:** bagian **Investigasi AI agent** berisi kesimpulan, bukti beserta sumbernya, dugaan sensor rusak, dan status redundansi. **Lihat langkah investigasi** menampilkan setiap panggilan tool dari tabel `agent_traces`.
+- **WhatsApp dan email:** bagian **HASIL INVESTIGASI AI AGENT**.
+- **Menu Copilot:** tanya jawab. Setiap jawaban menampilkan daftar **Data yang diperiksa**.
+
+Status agent: `docker compose logs ews-agent` atau `/api/agent/health` di dashboard. Untuk server yang sudah berjalan (mis. VM GCP), tambahkan `AGENT_DB_PASSWORD` ke `.env`, lalu jalankan `docker compose up -d --build`.
+
+> **CATATAN:** agent tidak pernah menurunkan atau menaikkan severity. Severity, batas waktu, dan eskalasi tetap dari matriks SOP (`merge-ai-result.js`). Bila investigasi gagal (timeout, penolakan, jawaban tidak lengkap), n8n memakai satu panggilan Claude, lalu templat SOP. Alasannya tercatat di `ai_note` dan di `agent_traces`.
+
 ### Laporan layanan pelanggan bulanan (email + PDF)
 
 Menu **Pelanggan** membuat laporan layanan bulanan untuk setiap pelanggan colocation. Satu laporan terdiri dari dua bagian:
@@ -311,10 +353,11 @@ Setiap tanggal 1 pukul 08.00 WIB, jadwal n8n membuat draf bulan lalu untuk semua
 | Halaman | Isi |
 |---|---|
 | **Beranda** (`/`) | Denah isometrik gedung per lantai dengan status run terakhir. Anda dapat klik setiap rak untuk melihat lantai, ruang, baris, posisi, sensor, nilai terkini, dan alarm. `?rack=H3-A-05` membuka rak secara langsung. |
-| **Monitoring** (`/monitoring`) | Panel simulasi, ekspor data (CSV), panel rak per hall, **kinerja PAC per hall**, baterai, genset, dan daftar alarm. Tiket memuat **respons dan eskalasi L1–L5** (tombol Tanggapi alarm) dan **analisis akar masalah (RCA)**. `?asset=<id>` membuka grafik aset. `?finding=<id>` membuka detail alarm. |
+| **Monitoring** (`/monitoring`) | Panel simulasi, ekspor data (CSV), panel rak per hall, **kinerja PAC per hall**, baterai, genset, dan daftar alarm. Tiket memuat **investigasi AI agent** (bukti dan langkah), **respons dan eskalasi L1–L5** (tombol Tanggapi alarm), dan **analisis akar masalah (RCA)**. `?asset=<id>` membuka grafik aset. `?finding=<id>` membuka detail alarm. |
 | **Standar** (`/standards`) | Standar dan ambang per parameter (suhu, kelembapan, baterai UPS, genset, kualitas data) serta respons dan eskalasi. Halaman ini hanya rujukan, tanpa data monitoring. Setiap parameter menampilkan sumbu ambang proporsional, tabel "kapan sistem bertindak", dan dasar rujukan. Tersedia dalam bahasa Indonesia dan Inggris. `?topic=battery&lang=en` membuka satu parameter dalam bahasa tertentu. |
 | **Dokumen** (`/documents`) | Dokumen SOP, playbook, standar, dan katalog harga. Prosedur yang berada di bawah kontrol dokumen menampilkan status revisinya (draf atau disetujui) dan formulir persetujuan. `?id=PB-U1` membuka satu dokumen secara langsung. |
 | **Prediksi** (`/predictions`) | Kapan setiap aset diperkirakan mencapai batasnya: suhu inlet per hall (dan rak tercepat), IR per blok baterai, serta tegangan genset dan baterai starter. Setiap prediksi memuat tanggal, rentang 95 %, uji signifikansi, galat backtest, dan tindakan paling lambat. Ada juga **rencana penggantian baterai** dengan biaya terendah (dibanding ganti per blok dan ganti semua sekarang) dan **umur aset** terhadap design life. `?id=battery:UPS-03-S1-B5` membuka satu prediksi. |
+| **Copilot** (`/copilot`) | Tanya jawab dengan AI agent tentang kondisi site: alarm terbuka, aset paling berisiko, kondisi satu hall atau aset, draf serah terima shift atau WO. Agent hanya membaca data dan menyebut sumbernya. Percakapan hilang saat tab ditutup. |
 | **Pelanggan** (`/customers`) | Tampilan CRM dan DCIM: ringkasan site (kapasitas IT, okupansi rak, daya terjual, beban IT terukur, kontrak yang segera berakhir, alarm di rak pelanggan), okupansi per data hall, dan daftar pelanggan dengan layanan, rak, daya, masa kontrak, durasi, dan status perpanjangan. Klik pelanggan untuk detail kontrak, rak dan daya, kondisi rak, dan laporan bulanan (email + PDF). `?customer=CUST-01` membuka satu pelanggan. |
 
 Bahasa antarmuka (Indonesia atau Inggris) dipilih lewat tombol **ID | EN** di kanan atas, di sebelah pemilih tema. Pilihan berlaku untuk semua halaman dan tersimpan di browser. Tautan dengan `?lang=en` membuka halaman dalam bahasa Inggris. Teks yang ditulis sistem (saran Claude, teks aturan, dokumen SOP) tetap berbahasa Indonesia. Teks antarmuka ada di `dashboard/src/locales/id.js` dan `en.js`; `tests/i18n.test.js` memastikan keduanya lengkap.
@@ -364,13 +407,29 @@ jq -Rs '{csv_rack_readings: .}' contoh-data/log_bms_format_panjang.csv \
 
 Dashboard memanggil endpoint yang sama lewat `/api/...`.
 
+Endpoint AI agent (service `ews-agent`, port 8000, tidak dibuka ke host):
+
+| Endpoint | Fungsi |
+|---|---|
+| `POST /investigate` | Dipanggil n8n untuk setiap alarm: `{ "finding" }` → `{ "ok", "analysis", "trace" }`. Tidak diteruskan oleh nginx, jadi tidak bisa dipanggil dari luar |
+| `POST /api/agent/copilot` (lewat dashboard) | Ops Copilot: `{ "messages": [{ "role": "user" \| "assistant", "content" }] }` → `{ "reply", "tools_used" }`. Paling banyak 10 per menit per klien |
+| `GET /api/agent/trace/<finding id>` (lewat dashboard) | Jejak investigasi satu alarm dari tabel `agent_traces` |
+| `GET /api/agent/health` (lewat dashboard) | Status agent: aktif, siap, model, effort, batas langkah (tanpa rahasia) |
+
 ### Struktur folder
 
 ```
 docker-compose.yml        semua service
 .env.example              contoh konfigurasi dan rahasia (salin ke .env)
 db/init.sql               membuat database ews (volume baru)
-db/schema.sql             tabel runs, racks, rack_readings, findings (db-migrate memasangnya setiap start)
+db/schema.sql             tabel runs, racks, rack_readings, findings, agent_traces (db-migrate memasangnya setiap start)
+db/agent.sql              view hanya-baca skema agent dan role ews_agent untuk AI agent
+agent/                    AI agent (Node.js + Anthropic SDK): Investigator Agent dan Ops Copilot
+  src/tools.js            9 tools hanya-baca
+  src/agent-loop.js       loop tool use dengan batas langkah dan jejak
+  src/investigate.js      prompt dan skema jawaban Investigator Agent
+  src/copilot.js          prompt Ops Copilot
+  src/server.js           HTTP /investigate, /copilot, /trace/<id>, /health
 n8n/
   workflows/*.json        workflow ews-pipeline dan ews-dashboard-api
   code/*.js               kode Code node: simulasi, aturan EWS, prompt Claude, matriks SOP, pesan
@@ -380,7 +439,8 @@ n8n/
   knowledge/escalation.json tangga eskalasi L1-L5 per severity (salinan di dashboard/src/data/escalation.js)
   bootstrap/build.js      merakit kredensial dan workflow sebelum impor
 dashboard/                Vue 3 + Vite; Dockerfile multi-stage ke nginx
-docs/images/              infografis README
+docs/images/              infografis README (arsitektur-ai-agent.png: arsitektur dengan AI agent)
+docs/tools/               skrip pembuat infografis
 contoh-data/              contoh log BMS untuk uji webhook
 ```
 
@@ -452,6 +512,7 @@ node --test "tests/*.test.js"
 | `tests/analytics.test.js` | Prediksi: tren signifikan dengan rentang 95 % dan backtest, tanpa prediksi bila tren tidak signifikan, hari parsial diabaikan, RUL baterai, rencana penggantian (tidak lebih mahal dari alternatif, maksimal 4 blok per kunjungan, tidak melewati tenggat), genset, kinerja PAC, umur aset, serta degradasi simulasi tanpa alarm |
 | `tests/escalation.test.js` | Eskalasi: kebijakan dashboard sama dengan n8n, waktu jatuh tempo per level, level tertinggi per severity, satu pesan setelah jeda panjang, mode off bawaan, eskalasi basi tidak dikirim, penerima per level. Juga ekspor CSV, persetujuan dokumen, dan daftar dokumen dengan status persetujuan |
 | `tests/assets.test.js` | Registri aset (model, datasheet, induk), struktur minimal EOP, pemilihan prosedur per severity, dan isi pesan WhatsApp dan email |
+| `tests/agent.test.js` | AI agent dengan Claude dan database tiruan: skema tool *strict*, hasil setiap tool (lonjakan dan nilai datar, pola *isolated*/*zone_wide*, baterai per string, redundansi, kasus serupa, SOP, prediksi), loop tool use (hasil paralel dalam satu pesan, error tool, batas langkah, penolakan, error API), permintaan Investigator Agent, penggabungan di n8n (severity tetap dari SOP, cadangan satu panggilan, templat), isi WhatsApp dan email, input Copilot, alur workflow, dan pagar keamanan (`agent.sql`, nginx) |
 
 > **PERHATIAN:** jalankan tes setiap kali Anda mengubah `THRESHOLDS` atau generator simulasi. Ubah `dashboard/src/thresholds.js` bersama `n8n/code/detect-anomalies.js`, supaya warna dashboard sama dengan alarm.
 
@@ -465,6 +526,9 @@ Kode, nama variabel, kolom database, dan kunci JSON memakai bahasa Inggris. Teks
 
 - Mesin aturan mendeteksi alarm tanpa AI. Setiap alarm menyebut aturan dan standar sumbernya.
 - Claude hanya memberi saran. Claude harus menyebut ID dokumen sumber.
+- AI agent hanya membaca: role database `ews_agent` hanya boleh `SELECT` dari view `agent.*`, transaksi read-only, batas waktu query 15 detik. Tidak ada tool yang menulis, mengirim pesan, atau menyentuh peralatan.
+- AI agent dibatasi `AGENT_MAX_STEPS` panggilan tool dan 150 detik per alarm. Setiap langkah tercatat di `agent_traces`. Hasil tool dianggap data, bukan perintah.
+- Severity, batas waktu, dan eskalasi tidak bisa diubah oleh agent. Dugaan sensor rusak hanya ditandai; teknisi yang memverifikasi.
 - Tidak ada node yang menulis ke BMS atau peralatan.
 - Batas waktu tindakan = waktu terdeteksi + waktu respons dari matriks SOP. Dashboard, WhatsApp, dan email memakai nilai yang sama (`analysis.action_due_at`).
 - Teknisi menilai setiap saran. Tabel `findings` menyimpan penilaian di kolom `review_verdict`.
@@ -481,6 +545,7 @@ Kode, nama variabel, kolom database, dan kunci JSON memakai bahasa Inggris. Teks
 - Login dashboard: isi `DASHBOARD_USER` dan `DASHBOARD_PASSWORD` di `.env`. nginx meminta login untuk seluruh dashboard, termasuk API, dan menyimpan sandi dalam bentuk hash (apr1). Tanpa sandi, dashboard terbuka; log dashboard menampilkan PERINGATAN.
 - BMS dari mesin lain mengirim data ke `http://<host>:<DASHBOARD_PORT>/api/ingest` dengan login yang sama.
 - Tombol Simulasi dibatasi 6 permintaan per menit per klien, karena setiap run memanggil Claude dan bisa mengirim notifikasi.
+- Ops Copilot dibatasi 10 pertanyaan per menit per klien. Endpoint `/investigate` milik agent tidak dibuka lewat nginx.
 - Header keamanan aktif: `X-Content-Type-Options`, `X-Frame-Options`, dan `Referrer-Policy`.
 
 > **PERHATIAN:** sebelum Anda membuka dashboard ke jaringan, isi `DASHBOARD_PASSWORD` dan ganti semua kunci di `.env`.
@@ -569,7 +634,7 @@ Buka [docs/mock/prediksi.html](docs/mock/prediksi.html) di browser untuk melihat
 
 Matriks ini mencatat apa yang sudah dibuat, cara mengujinya, dan apa yang belum. Setiap baris punya ID (A1, C3, G7, ...). Rujuk ID ini di commit, catatan rapat, dan laporan uji.
 
-**Status per 10 Desember 2026**
+**Status per 12 Desember 2026**
 
 | Status | Arti |
 |---|---|
@@ -604,7 +669,7 @@ Urgensi: **Tinggi** = sebelum presentasi 12–14 Des 2026 · **Sedang** = sebelu
 
 | ID | Fitur | Status | Cara uji | Hasil yang diharapkan | Tes otomatis |
 |---|---|---|---|---|---|
-| B1 | Saran Claude dengan rujukan SOP | ✅ | Buka tiket alarm dari A1 | Tiket memuat aksi segera, langkah, penyebab, biaya, dan ID dokumen sumber. Label sumber: Claude | Manual (memakai API berbayar) |
+| B1 | Saran Claude dengan rujukan SOP | ✅ | Buka tiket alarm dari A1 | Tiket memuat aksi segera, langkah, penyebab, biaya, dan ID dokumen sumber. Label sumber: AI agent (atau Claude bila `AGENT_ENABLED=off`) | Manual (memakai API berbayar) |
 | B2 | Templat SOP bila Claude gagal | ✅ | Kosongkan `ANTHROPIC_API_KEY`, jalankan `docker compose up -d`, lalu jalankan A1 | Alarm tetap tercatat dan terkirim. Saran berlabel **templat SOP** | Manual |
 | B3 | WhatsApp ke beberapa tujuan | ✅ | ⚠️ Isi `WA_CHAT_ID` dengan dua tujuan, lalu jalankan A1 | Setiap tujuan menerima satu pesan, berjarak sekitar 2 detik | `assets.test.js` (isi pesan) |
 | B4 | Email untuk Kritis dan Darurat | ✅ | ⚠️ Jalankan A1, lalu buka Mailpit (http://localhost:8025) atau inbox Gmail | Satu email berisi ringkasan, langkah, EOP, dan link ke tiket | `assets.test.js` (isi email) |
@@ -655,6 +720,19 @@ Urgensi: **Tinggi** = sebelum presentasi 12–14 Des 2026 · **Sedang** = sebelu
 | F6 | Header keamanan | ✅ | `curl -I http://localhost:8080` | Ada `X-Content-Type-Options`, `X-Frame-Options`, dan `Referrer-Policy` | Manual |
 | F7 | Tes otomatis | ✅ | `node --test "tests/*.test.js"` | 158 tes lulus | Semua file di `tests/` |
 
+### H. AI agent
+
+| ID | Fitur | Status | Cara uji | Hasil yang diharapkan | Tes otomatis |
+|---|---|---|---|---|---|
+| H1 | Investigator Agent per alarm | 🟡 | ⚠️ Isi `AGENT_DB_PASSWORD`, jalankan `docker compose up -d --build`, lalu A1 (Suhu = Kritis). Buka tiket | Bagian **Investigasi AI agent** tampil: kesimpulan, 2–5 bukti dengan sumber tool, status redundansi. Catatan kaki: "disusun AI agent setelah memeriksa data" | `agent.test.js` (Claude tiruan) |
+| H2 | Jejak investigasi (audit) | 🟡 | Di tiket H1, klik **Lihat langkah investigasi**. Atau buka Adminer → tabel `agent_traces` | Setiap panggilan tool tampil dengan input, ringkasan hasil, dan durasi. Jumlah tool ≤ `AGENT_MAX_STEPS` | `agent.test.js` |
+| H3 | Dugaan sensor rusak | 🟡 | Kirim lewat `ews/ingest` satu rak yang naik 15 °C dalam 10 menit, sementara rak tetangga tetap normal | Investigasi menandai **Dugaan sensor bermasalah** dan aksi segera = verifikasi dengan alat ukur terkalibrasi. Severity tetap dari rule engine | `agent.test.js` (pola *isolated*, merge) |
+| H4 | Cadangan bila agent mati atau gagal | 🟡 | Isi `AGENT_ENABLED=off` (atau `docker compose stop ews-agent`), lalu jalankan A1 | Alarm tetap terkirim dengan saran "disusun Claude" atau templat SOP. `ai_note` menyebut alasan agent tidak tersedia | `agent.test.js` |
+| H5 | Ops Copilot | 🟡 | Buka menu **Copilot**, klik contoh "Alarm apa saja yang belum ditanggapi dalam 24 jam terakhir?" | Jawaban berbahasa Indonesia dengan sumber, mis. [list_findings]. Daftar **Data yang diperiksa** tampil | `agent.test.js` (input) |
+| H6 | WhatsApp dan email memuat hasil investigasi | 🟡 | ⚠️ Jalankan H1 | Pesan punya bagian **HASIL INVESTIGASI AI AGENT** dengan bukti dan status redundansi | `agent.test.js` |
+| H7 | Akses database hanya baca | ✅ | `docker compose exec postgres psql -U <POSTGRES_USER> -d ews -c "SET ROLE ews_agent; SELECT * FROM public.customers;"` | `permission denied`. Role `ews_agent` hanya membaca view `agent.*` | `agent.test.js` + uji database (riwayat 12 Des) |
+| H8 | Batas pertanyaan Copilot | 🟡 | Kirim lebih dari 13 pertanyaan dalam satu menit | nginx menjawab 429. Halaman menampilkan "Terlalu banyak pertanyaan" | Manual |
+
 ### G. Belum dikerjakan atau perlu perbaikan
 
 | ID | Item | Status | Urgensi | Kriteria terima (cara uji saat selesai) |
@@ -674,7 +752,7 @@ Urgensi: **Tinggi** = sebelum presentasi 12–14 Des 2026 · **Sedang** = sebelu
 
 1. Saat fitur berubah, jalankan kembali langkah uji pada baris ID itu dan tes otomatisnya.
 2. Ubah kolom **Status**. Untuk fitur baru, tambahkan baris dengan ID berikutnya di kelompok yang sesuai.
-3. Saat item G selesai, pindahkan ke kelompok A–F dan tulis langkah uji yang sebenarnya.
+3. Saat item G selesai, pindahkan ke kelompok A–F atau H dan tulis langkah uji yang sebenarnya.
 4. Catat hasilnya di tabel di bawah.
 
 **Riwayat verifikasi**
@@ -687,6 +765,9 @@ Urgensi: **Tinggi** = sebelum presentasi 12–14 Des 2026 · **Sedang** = sebelu
 | 10 Des 2026 | D1, D5, E2 | Halaman Prediksi, panel Kinerja PAC, dan formulir persetujuan dokumen diperiksa lewat tangkapan layar |
 | 10 Des 2026 | F5, F6 | Permintaan keempat ke `/api/simulate` menjawab 429. Ketiga header keamanan ada |
 | 10 Des 2026 | E5 | Belum diuji. Menunggu kiriman uji lewat Gmail |
+| 12 Des 2026 | F7, H1–H6 | 184 tes lulus, termasuk 26 tes AI agent dengan Claude dan database tiruan. Belum diuji dengan Claude sungguhan |
+| 12 Des 2026 | H7 | Database uji sementara: `schema.sql` dan `agent.sql` dipasang dua kali tanpa error. Kesembilan tool berjalan sebagai `ews_agent`. Membaca `public.customers` dan `public.findings`, `INSERT`, dan `CREATE TABLE` ditolak. *Save finding* menyimpan satu jejak untuk alarm agent dan tidak ada jejak untuk alarm lain |
+| 12 Des 2026 | H1, H4, H8 | Image `ews-agent` berhasil dibangun. Tanpa API key, `/health` melapor belum siap dan `/investigate` menjawab `ok: false` (n8n beralih ke satu panggilan). `nginx -t` lulus. Build dashboard berhasil |
 
 ## 14. Analisis biaya penerapan
 
@@ -727,6 +808,25 @@ Pemakaian token diukur dari 34 alarm yang tersimpan di tabel `findings` (kolom `
 - 300 alarm per bulan dipakai sebagai skenario tengah. Target KPI alarm palsu (≤ 5 per minggu per hall, 8 hall) saja sudah sekitar 170 alarm per bulan.
 - Pindah ke model yang lebih murah boleh dilakukan hanya bila penilaian teknisi tetap ≥ 70 % **Tepat**. Uji dulu pada alarm yang sama sebelum mengganti `CLAUDE_MODEL`.
 - *Prompt caching* hanya menghemat bila alarm datang berdekatan, karena cache bertahan 5 menit sampai 1 jam. *Batch API* (diskon 50 %) tidak cocok, karena saran dibutuhkan saat itu juga.
+
+### Biaya AI agent per alarm
+
+AI agent memanggil Claude beberapa kali per alarm (biasanya 3–5 putaran, paling banyak 8 panggilan tool). Setiap putaran mengirim ulang percakapan, tetapi *prompt caching* membuat bagian yang sama (prompt sistem, definisi tool, langkah sebelumnya) dibaca dari cache dengan harga sekitar 5 % input. Perkiraan per alarm, **belum diukur** pada Claude sungguhan:
+
+| Model | Satu panggilan (sebelumnya) | AI agent (perkiraan) | 300 alarm per bulan |
+|---|---|---|---|
+| Claude Opus 5.5 (bawaan) | ≈ Rp1.400 | ≈ Rp2.500–5.000 | ≈ Rp0,75–1,5 jt |
+| Claude Sonnet 5.5 | ≈ Rp700 | ≈ Rp1.200–2.500 | ≈ Rp360–750 rb |
+| Claude Haiku 5.5 | ≈ Rp35 | ≈ Rp70–150 | ≈ Rp20–45 rb |
+
+- Satu pertanyaan Copilot kira-kira sama dengan satu investigasi. Batas 10 pertanyaan per menit mencegah pemakaian berlebihan.
+- Setelah agent berjalan, ukur biaya nyata dari tabel `agent_traces`:
+  ```sql
+  SELECT count(*), avg((usage->>'input_tokens')::int) AS input, avg((usage->>'cache_read_input_tokens')::int) AS cache_read,
+         avg((usage->>'output_tokens')::int) AS output, avg(tool_calls) AS tools, avg(duration_ms) / 1000 AS seconds
+  FROM agent_traces WHERE outcome = 'completed';
+  ```
+- Untuk menekan biaya: turunkan `AGENT_MAX_STEPS`, pakai `AGENT_MODEL=claude-sonnet-5-5` setelah penilaian teknisi tetap ≥ 70 % **Tepat**, atau kembali ke satu panggilan dengan `AGENT_ENABLED=off`.
 
 ### Server
 

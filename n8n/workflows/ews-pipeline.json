@@ -277,7 +277,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO findings (created_at, run_id, rule_finding_id, module, risk, asset, location, data_time, severity, risk_score,\n                      rules, facts, analysis, data_source, analysis_source, ai_note, token_usage, asset_profile, procedures)\nSELECT COALESCE(finding.detected_at, now()), finding.run_id, finding.rule_finding_id, finding.module, finding.risk, finding.asset, finding.location, finding.data_time,\n       finding.analysis->>'severity', finding.risk_score, finding.rules, finding.facts, finding.analysis,\n       finding.run_summary->>'source', finding.analysis_source, finding.ai_note, finding.token_usage, finding.asset_profile, finding.procedures\nFROM jsonb_to_record($1::jsonb) AS finding(detected_at timestamptz, run_id text, rule_finding_id text, module text, risk text, asset text, location text,\n     data_time text, risk_score numeric, rules jsonb, facts jsonb, analysis jsonb, run_summary jsonb, analysis_source text,\n     ai_note text, token_usage jsonb, asset_profile jsonb, procedures jsonb)\nRETURNING *;",
+        "query": "-- Saves the finding and, when the AI agent ran, its investigation trail (agent_traces) in one statement.\nWITH finding AS (\n  SELECT * FROM jsonb_to_record($1::jsonb) AS finding(detected_at timestamptz, run_id text, rule_finding_id text, module text, risk text, asset text,\n       location text, data_time text, risk_score numeric, rules jsonb, facts jsonb, analysis jsonb, run_summary jsonb, analysis_source text,\n       ai_note text, token_usage jsonb, asset_profile jsonb, procedures jsonb, agent_trace jsonb)\n), saved AS (\n  INSERT INTO findings (created_at, run_id, rule_finding_id, module, risk, asset, location, data_time, severity, risk_score,\n                        rules, facts, analysis, data_source, analysis_source, ai_note, token_usage, asset_profile, procedures)\n  SELECT COALESCE(finding.detected_at, now()), finding.run_id, finding.rule_finding_id, finding.module, finding.risk, finding.asset, finding.location, finding.data_time,\n         finding.analysis->>'severity', finding.risk_score, finding.rules, finding.facts, finding.analysis,\n         finding.run_summary->>'source', finding.analysis_source, finding.ai_note, finding.token_usage, finding.asset_profile, finding.procedures\n  FROM finding\n  RETURNING *\n), trail AS (\n  INSERT INTO agent_traces (finding_id, started_at, model, outcome, error, tool_calls, duration_ms, usage, steps)\n  SELECT saved.id, (trace->>'started_at')::timestamptz, trace->>'model', trace->>'outcome', trace->>'error',\n         (trace->>'tool_calls')::int, (trace->>'duration_ms')::int, trace->'usage', COALESCE(trace->'steps', '[]'::jsonb)\n  FROM saved, (SELECT agent_trace AS trace FROM finding) AS agent\n  WHERE jsonb_typeof(trace) = 'object' AND trace->>'outcome' IN ('completed', 'failed')\n  RETURNING 1\n)\nSELECT * FROM saved;",
         "options": {
           "queryReplacement": "={{ JSON.stringify({ ...$json, run_id: $execution.id }) }}"
         }
@@ -504,7 +504,7 @@
     },
     {
       "parameters": {
-        "content": "## 3. Asset context, Claude analysis and storage\n`Attach asset & procedures` adds the asset record (assets.json: model, age vs design life, PM, unit price) and the procedures (playbook card, EOP on standby or to run now).\nClaude writes problem, causes, SOP steps, owner and cost, each citing a document id.\nIf the API fails, the SOP template is used. Results go to the `findings` table.",
+        "content": "## 3. Asset context, AI agent and storage\n`Attach asset & procedures` adds the asset record (assets.json) and the procedures (playbook card, EOP on standby or to run now).\n**Investigator Agent** (service `ews-agent`, `AGENT_ENABLED=on`): Claude investigates the alarm with read-only tools (sensor history, neighbours, redundancy, forecast, similar cases, SOP) in at most `AGENT_MAX_STEPS` steps, then writes the recommendation with its evidence.\nIf the agent is off or fails: one Claude call (`Build Claude request`), then the SOP template. Severity always comes from the SOP matrix.\nResults go to `findings`, the investigation trail to `agent_traces`.",
         "height": 640,
         "width": 1160,
         "color": 6
@@ -546,6 +546,93 @@
       "position": [
         1440,
         120
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c6",
+              "leftValue": "={{ String($env.AGENT_ENABLED || 'on').toLowerCase() !== 'off' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a0000000-0000-4000-8000-000000000027",
+      "name": "Agent enabled?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.AGENT_URL || 'http://ews-agent:8000') + '/investigate' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ finding: $json }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "a0000000-0000-4000-8000-000000000028",
+      "name": "Agent: investigate",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1780,
+        -100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c7",
+              "leftValue": "={{ $json.ok === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a0000000-0000-4000-8000-000000000029",
+      "name": "Agent succeeded?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        -100
       ]
     }
   ],
@@ -756,6 +843,53 @@
     },
     "Attach asset & procedures": {
       "main": [
+        [
+          {
+            "node": "Agent enabled?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent enabled?": {
+      "main": [
+        [
+          {
+            "node": "Agent: investigate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Claude request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent: investigate": {
+      "main": [
+        [
+          {
+            "node": "Agent succeeded?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent succeeded?": {
+      "main": [
+        [
+          {
+            "node": "Merge AI result",
+            "type": "main",
+            "index": 0
+          }
+        ],
         [
           {
             "node": "Build Claude request",

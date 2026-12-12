@@ -73,7 +73,7 @@ CREATE TABLE IF NOT EXISTS findings (
     facts           JSONB,                                          -- supporting sensor values
     analysis        JSONB       NOT NULL,                           -- recommendation (see build-claude-request.js schema)
     data_source     TEXT,                                           -- simulation | webhook
-    analysis_source TEXT        NOT NULL CHECK (analysis_source IN ('claude', 'template')),
+    analysis_source TEXT        NOT NULL CHECK (analysis_source IN ('agent', 'claude', 'template')),
     ai_note         TEXT,                                           -- why the template was used, if it was
     token_usage     JSONB,
     review_verdict  TEXT        CHECK (review_verdict IN ('correct', 'incorrect')),
@@ -279,3 +279,25 @@ CREATE TABLE IF NOT EXISTS document_approvals (
 -- Evidence of a finding is not overwritten by a later upload or simulation (see "Save run"): readings of the
 -- finding's sensor from 12 hours before to 10 minutes after detection. This index keeps that check fast.
 CREATE INDEX IF NOT EXISTS findings_asset_created_idx ON findings (asset, created_at);
+
+-- ---------------------------------------------------------------- AI agent
+-- analysis_source 'agent': the recommendation came from the Investigator Agent (Claude with read-only tools).
+ALTER TABLE findings DROP CONSTRAINT IF EXISTS findings_analysis_source_check;
+ALTER TABLE findings ADD CONSTRAINT findings_analysis_source_check CHECK (analysis_source IN ('agent', 'claude', 'template'));
+
+-- Investigation trail of the Investigator Agent (append-only, audit of SOP-AI-01): every tool it called, with the
+-- input and a one-line summary of the result. 'failed' rows record why the pipeline fell back to the single-call path.
+CREATE TABLE IF NOT EXISTS agent_traces (
+    id          BIGSERIAL   PRIMARY KEY,
+    finding_id  BIGINT      NOT NULL REFERENCES findings (id) ON DELETE CASCADE,
+    started_at  TIMESTAMPTZ,
+    recorded_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    model       TEXT,
+    outcome     TEXT        NOT NULL CHECK (outcome IN ('completed', 'failed')),
+    error       TEXT,
+    tool_calls  INT,
+    duration_ms INT,
+    usage       JSONB,                                              -- tokens of all turns together
+    steps       JSONB       NOT NULL DEFAULT '[]'                  -- [{ step, tool, input, ok, ms, summary }]
+);
+CREATE INDEX IF NOT EXISTS agent_traces_finding_idx ON agent_traces (finding_id, recorded_at);

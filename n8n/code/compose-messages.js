@@ -16,7 +16,16 @@ const formatSiteTime = (value) => `${new Date(value).toLocaleString('id-ID', {
 }).replace(' pukul', '')} WIB`;
 const detectedAt = formatSiteTime(finding.created_at);
 const deadline = analysis.action_due_at ? `${formatSiteTime(analysis.action_due_at)} · ${analysis.action_deadline}` : analysis.action_deadline;
-const recommendationSource = finding.analysis_source === 'claude' ? 'AI (Claude)' : 'templat SOP';
+// Investigation of the AI agent (analysis_source 'agent'): conclusion and the evidence it checked.
+const investigation = finding.analysis_source === 'agent' ? analysis.investigation : null;
+const REDUNDANCY_LABEL = { intact: 'utuh', attention: 'perlu perhatian', at_risk: 'BERISIKO', unknown: 'belum diperiksa' };
+const recommendationSource = { agent: 'AI agent (Claude, investigasi dengan data hanya-baca)', claude: 'AI (Claude)' }[finding.analysis_source] || 'templat SOP';
+const investigationLines = investigation ? [
+  investigation.summary,
+  ...(investigation.sensor_fault_suspected ? ['⚠ _Dugaan sensor bermasalah: verifikasi dengan alat ukur terkalibrasi. Severity tetap dari rule engine._'] : []),
+  ...(investigation.evidence || []).slice(0, 4).map((item) => `- ${item.text} _(${item.source})_`),
+  `_Redundansi: ${REDUNDANCY_LABEL[investigation.redundancy] || investigation.redundancy}_`,
+] : [];
 
 // ---------- WhatsApp
 // Scannable on a phone: urgent facts first, one titled block per section, WhatsApp markup only
@@ -76,6 +85,7 @@ const whatsappText = [
   ...section('AKSI SEGERA', analysis.immediate_action ? [`> ${analysis.immediate_action.text}`] : []),
   ...section('PROSEDUR', procedureLines),
   ...section('RINGKASAN', analysis.description ? [analysis.description] : []),
+  ...section('HASIL INVESTIGASI AI AGENT', investigationLines),
   ...section('KEPUTUSAN', analysis.decision?.recommendation ? [analysis.decision.recommendation] : []),
   ...section('LANGKAH SOP', analysis.action_steps.flatMap((step) => [`${step.order}. ${step.text}`, `    _${step.performer}_`])),
   ...section('BUKTI SENSOR', finding.rules.map((rule) => `- ${rule.text} _(${rule.id})_`)),
@@ -96,6 +106,7 @@ const emailHtml = `<div style="font-family:-apple-system,Segoe UI,Arial,sans-ser
 ${immediateAction ? `<p><b>Aksi segera:</b> ${escapeHtml(immediateAction)}</p>` : ''}
 ${procedures.length ? `<h3>Prosedur</h3>${htmlList(procedures.map((procedure) => `<b>${escapeHtml(ROLE_LABEL[procedure.role])}:</b> <a href="${dashboardUrl}/documents?id=${encodeURIComponent(procedure.id)}">${escapeHtml(procedure.id)}</a> ${escapeHtml(shortTitle(procedure))}${procedure.trigger ? `<br><small>Jalankan bila: ${escapeHtml(procedure.trigger)}</small>` : ''}`))}` : ''}
 <p>${escapeHtml(analysis.description)}</p>
+${investigation ? `<h3>Hasil investigasi AI agent</h3><p>${escapeHtml(investigation.summary)}</p>${investigation.sensor_fault_suspected ? '<p><b>Dugaan sensor bermasalah:</b> verifikasi dengan alat ukur terkalibrasi. Severity tetap dari rule engine.</p>' : ''}${htmlList((investigation.evidence || []).slice(0, 5).map((item) => `${escapeHtml(item.text)} <small>[${escapeHtml(item.source)}]</small>`))}<p><small>Redundansi: ${escapeHtml(REDUNDANCY_LABEL[investigation.redundancy] || investigation.redundancy)}</small></p>` : ''}
 ${decision ? `<p><b>Keputusan:</b> ${escapeHtml(decision)}</p>` : ''}
 <h3>Langkah</h3><ol>${analysis.action_steps.map((step) => `<li>${escapeHtml(step.text)} (${escapeHtml(step.performer)}) <small>[${escapeHtml(step.source)}]</small></li>`).join('')}</ol>
 ${assetItems.length ? `<h3>Aset</h3>${htmlList(assetItems.map((item) => `<b>${escapeHtml(ROLE_LABEL[item.role] || item.role)}: ${escapeHtml(item.tag)}</b> · ${escapeHtml([item.manufacturer, item.model, item.serial && `SN ${item.serial}`].filter(Boolean).join(' '))}<br><small>${escapeHtml(assetFacts(item))}${item.data_status === 'illustrative' ? ' · data ilustratif [L]' : ''}</small>`))}` : ''}

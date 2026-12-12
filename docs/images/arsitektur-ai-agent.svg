@@ -1,0 +1,261 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="1290" viewBox="0 0 1720 1290">
+<defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#000" flood-opacity=".07"/></filter><marker id="a0071E3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#0071E3"/></marker><marker id="aD97757" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#D97757"/></marker><marker id="a248A3D" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#248A3D"/></marker><marker id="a8E44AD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8E44AD"/></marker><marker id="a8E8E93" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8E8E93"/></marker></defs>
+<rect width="1720" height="1290" fill="#FBFBFD"/>
+<text x="40" y="56" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="29" font-weight="700" fill="#1D1D1F" text-anchor="start">Arsitektur sistem EWS NeutraDC dengan AI Agent</text>
+<text x="40" y="86" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="14.5" font-weight="400" fill="#6E6E73" text-anchor="start">Investigator Agent menyelidiki setiap alarm memakai tools hanya-baca. Ops Copilot menjawab pertanyaan operator. Deteksi, severity, dan eskalasi tetap milik rule engine dan matriks SOP.</text>
+<line x1="40" y1="106" x2="1680" y2="106" stroke="#D2D2D7"/>
+<text x="40" y="138" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#6E6E73" text-anchor="start">PENGGUNA, DATA &amp; NOTIFIKASI</text>
+<text x="345" y="138" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#6E6E73" text-anchor="start">DOCKER COMPOSE · SATU HOST (VM GCP ATAU LAPTOP)</text>
+<text x="1390" y="138" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#6E6E73" text-anchor="start">LAYANAN LUAR (INTERNET)</text>
+<rect x="40" y="160" width="270" height="140" rx="14" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1" filter="url(#sh)"/>
+<rect x="40" y="172" width="4" height="116" rx="2" fill="#0071E3"/>
+<text x="64" y="191" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#1D1D1F" text-anchor="start">Teknisi &amp; supervisor</text>
+<text x="64" y="212" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">Browser desktop / HP</text>
+<text x="64" y="238" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Pantau, nilai saran AI, jalankan EOP</text>
+<circle cx="67" cy="254.5" r="3.2" fill="#D97757"/>
+<text x="76" y="259" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5"><tspan fill="#B4471B" font-weight="600">Lihat jejak investigasi agent</tspan></text>
+<circle cx="67" cy="275.5" r="3.2" fill="#D97757"/>
+<text x="76" y="280" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5"><tspan fill="#B4471B" font-weight="600">Tanya Ops Copilot (chat)</tspan></text>
+<rect x="40" y="320" width="270" height="120" rx="14" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1" filter="url(#sh)"/>
+<rect x="40" y="332" width="4" height="96" rx="2" fill="#8E44AD"/>
+<text x="64" y="351" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#1D1D1F" text-anchor="start">Tim Service Delivery</text>
+<text x="64" y="372" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">Account manager &amp; reviewer</text>
+<text x="64" y="398" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Periksa draf laporan bulanan</text>
+<text x="64" y="419" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">sebelum dikirim ke pelanggan</text>
+<rect x="40" y="470" width="270" height="120" rx="14" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1" filter="url(#sh)"/>
+<rect x="40" y="482" width="4" height="96" rx="2" fill="#0071E3"/>
+<text x="64" y="501" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#1D1D1F" text-anchor="start">BMS NeutraDC</text>
+<text x="64" y="522" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">Ekspor CSV / JSON</text>
+<text x="64" y="548" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Suhu &amp; RH rak, baterai UPS,</text>
+<text x="64" y="569" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">uji genset · tiap 10 menit</text>
+<rect x="40" y="620" width="270" height="130" rx="14" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1" filter="url(#sh)"/>
+<rect x="40" y="632" width="4" height="106" rx="2" fill="#248A3D"/>
+<text x="64" y="651" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#1D1D1F" text-anchor="start">Gmail SMTP</text>
+<text x="64" y="672" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">Inbox supervisor &amp; tim</text>
+<text x="64" y="698" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Alarm Kritis &amp; Darurat</text>
+<text x="64" y="719" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Laporan bulanan + lampiran PDF</text>
+<rect x="40" y="790" width="270" height="120" rx="14" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1" filter="url(#sh)"/>
+<rect x="40" y="802" width="4" height="96" rx="2" fill="#8E44AD"/>
+<text x="64" y="821" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#1D1D1F" text-anchor="start">Pelanggan colocation</text>
+<text x="64" y="842" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">Kontak di tabel customers</text>
+<text x="64" y="868" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Laporan bulanan email + PDF</text>
+<text x="64" y="889" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">hanya bila mode live</text>
+<rect x="40" y="950" width="270" height="140" rx="14" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1" filter="url(#sh)"/>
+<rect x="40" y="962" width="4" height="116" rx="2" fill="#248A3D"/>
+<text x="64" y="981" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#1D1D1F" text-anchor="start">WhatsApp</text>
+<text x="64" y="1002" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">Teknisi on-shift / grup</text>
+<text x="64" y="1028" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Waspada ke atas + Cek sensor</text>
+<circle cx="67" cy="1044.5" r="3.2" fill="#D97757"/>
+<text x="76" y="1049" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5"><tspan fill="#B4471B" font-weight="600">Hasil investigasi agent</tspan></text>
+<rect x="345" y="152" width="1000" height="1023" rx="22" fill="none" stroke="#C7C7CC" stroke-width="1" stroke-dasharray="6 6"/>
+<rect x="365" y="170" width="470" height="150" rx="14" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1" filter="url(#sh)"/>
+<rect x="365" y="182" width="4" height="126" rx="2" fill="#0071E3"/>
+<text x="389" y="201" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#1D1D1F" text-anchor="start">Dashboard</text>
+<text x="389" y="222" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">Vue 3 + nginx · login · ID/EN</text>
+<text x="389" y="252" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Beranda · Monitoring · Prediksi · Tiket · Pelanggan</text>
+<circle cx="392" cy="270.5" r="3.2" fill="#D97757"/>
+<text x="401" y="275" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5"><tspan fill="#B4471B" font-weight="600">Halaman Ops Copilot (chat dengan agent)</tspan></text>
+<circle cx="392" cy="293.5" r="3.2" fill="#D97757"/>
+<text x="401" y="298" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5"><tspan fill="#B4471B" font-weight="600">Panel investigasi + jejak di detail alarm</tspan></text>
+<rect x="855" y="170" width="470" height="150" rx="14" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1" filter="url(#sh)"/>
+<rect x="855" y="182" width="4" height="126" rx="2" fill="#8E8E93"/>
+<text x="879" y="201" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#1D1D1F" text-anchor="start">Basis pengetahuan (repo)</text>
+<text x="879" y="222" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">Diinline ke n8n (n8n-init) · dibaca ews-agent (read-only)</text>
+<text x="879" y="252" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">documents.json · SOP, playbook, EOP, katalog harga</text>
+<text x="879" y="275" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">assets.json · escalation.json · report-assets.json</text>
+<circle cx="882" cy="293.5" r="3.2" fill="#D97757"/>
+<text x="891" y="298" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5"><tspan fill="#B4471B" font-weight="600">Logika aset &amp; prediksi dipakai ulang oleh tools</tspan></text>
+<rect x="365" y="350" width="440" height="580" rx="16" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1" filter="url(#sh)"/>
+<rect x="365" y="362" width="4" height="556" rx="2" fill="#0071E3"/>
+<text x="389" y="382" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="18" font-weight="700" fill="#1D1D1F" text-anchor="start">n8n 2.50.6</text>
+<text x="492" y="382" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">Workflow · port 5678 (localhost)</text>
+<rect x="380" y="398" width="410" height="377" rx="12" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1"/>
+<text x="400" y="426" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="16" font-weight="700" fill="#1D1D1F" text-anchor="start">ews-pipeline</text>
+<text x="505" y="426" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#6E6E73" text-anchor="start">POST /ews/ingest · /ews/simulate</text>
+<circle cx="412" cy="456" r="11" fill="#EAF2FD"/>
+<text x="412" y="460.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="700" fill="#0071E3" text-anchor="middle">1</text>
+<text x="433" y="461" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5"><tspan fill="#1D1D1F" font-weight="400">Normalisasi data (JSON / CSV BMS)</tspan></text>
+<circle cx="412" cy="489" r="11" fill="#EAF2FD"/>
+<text x="412" y="493.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="700" fill="#0071E3" text-anchor="middle">2</text>
+<text x="433" y="494" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5"><tspan fill="#1D1D1F" font-weight="400">Simpan run (bukti alarm dikunci)</tspan></text>
+<circle cx="412" cy="522" r="11" fill="#EAF2FD"/>
+<text x="412" y="526.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="700" fill="#0071E3" text-anchor="middle">3</text>
+<text x="433" y="527" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5"><tspan fill="#1D1D1F" font-weight="400">Mesin aturan SOP UMRO v2 (deteksi)</tspan></text>
+<circle cx="412" cy="555" r="11" fill="#EAF2FD"/>
+<text x="412" y="559.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="700" fill="#0071E3" text-anchor="middle">4</text>
+<text x="433" y="560" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5"><tspan fill="#1D1D1F" font-weight="400">Lampirkan aset &amp; prosedur (ARP / EOP)</tspan></text>
+<circle cx="412" cy="588" r="11" fill="#D97757"/>
+<text x="412" y="592.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="433" y="593" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5"><tspan fill="#B4471B" font-weight="700">Investigator Agent (ews-agent)</tspan></text>
+<circle cx="412" cy="621" r="11" fill="#EAF2FD"/>
+<text x="412" y="625.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="700" fill="#0071E3" text-anchor="middle">6</text>
+<text x="433" y="626" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5"><tspan fill="#1D1D1F" font-weight="400">Matriks severity: batas waktu &amp; eskalasi</tspan></text>
+<circle cx="412" cy="654" r="11" fill="#EAF2FD"/>
+<text x="412" y="658.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="700" fill="#0071E3" text-anchor="middle">7</text>
+<text x="433" y="659" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5"><tspan fill="#1D1D1F" font-weight="400">Simpan temuan</tspan><tspan fill="#B4471B" font-weight="600"> + jejak investigasi</tspan></text>
+<circle cx="412" cy="687" r="11" fill="#EAF2FD"/>
+<text x="412" y="691.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="700" fill="#0071E3" text-anchor="middle">8</text>
+<text x="433" y="692" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5"><tspan fill="#1D1D1F" font-weight="400">Notifikasi WA &amp; email</tspan><tspan fill="#B4471B" font-weight="600"> + hasil investigasi</tspan></text>
+<rect x="398" y="718" width="374" height="46" rx="10" fill="#FFF5EF" stroke="#D97757" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="412" y="737" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5"><tspan fill="#B4471B" font-weight="600">Bila agent mati / gagal / timeout:</tspan></text>
+<text x="412" y="755" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1D1D1F" text-anchor="start">1x Claude (jalur lama) → templat playbook</text>
+<rect x="380" y="792" width="410" height="118" rx="12" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1"/>
+<text x="400" y="819" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#1D1D1F" text-anchor="start">ews-dashboard-api</text>
+<text x="548" y="819" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#6E6E73" text-anchor="start">GET/POST /ews/*</text>
+<text x="400" y="845" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13" font-weight="400" fill="#1D1D1F" text-anchor="start">Dashboard, prediksi, tiket, RCA, ekspor, laporan</text>
+<text x="400" y="867" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13" font-weight="400" fill="#1D1D1F" text-anchor="start">Jadwal: eskalasi L1–L5 tiap 5 mnt, laporan bulanan</text>
+<circle cx="403" cy="884.5" r="3.2" fill="#D97757"/>
+<text x="412" y="889" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13"><tspan fill="#B4471B" font-weight="600">AGENT_ENABLED=off → kembali ke jalur lama</tspan></text>
+<rect x="820" y="350" width="505" height="580" rx="16" fill="#FFFBF8" stroke="#D97757" stroke-width="1.5" filter="url(#sh)"/>
+<rect x="820" y="362" width="4" height="556" rx="2" fill="#D97757"/>
+<text x="844" y="382" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="18" font-weight="700" fill="#1D1D1F" text-anchor="start">ews-agent</text>
+<text x="936" y="382" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">Node.js + Claude SDK · port 8000 (internal)</text>
+<rect x="1265.4" y="366" width="45.6" height="20" rx="10" fill="#D97757"/>
+<text x="1288.2" y="380" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">BARU</text>
+<rect x="835" y="398" width="475" height="377" rx="14" fill="#FFF5EF" stroke="#D97757" stroke-width="1.2" filter="url(#sh)"/>
+<rect x="835" y="410" width="4" height="353" rx="2" fill="#D97757"/>
+<text x="859" y="429" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#1D1D1F" text-anchor="start">Investigator Agent</text>
+<text x="859" y="450" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">POST /investigate · Claude · maks 8 langkah · fallback model</text>
+<rect x="859" y="467" width="94" height="28" rx="14" fill="#FFFFFF" stroke="#D97757"/>
+<text x="906" y="485.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#B4471B" text-anchor="middle">Tujuan</text>
+<path d="M954 481 L970 481" fill="none" stroke="#D97757" stroke-width="1.6" marker-end="url(#aD97757)"/>
+<rect x="971" y="467" width="94" height="28" rx="14" fill="#FFFFFF" stroke="#D97757"/>
+<text x="1018" y="485.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#B4471B" text-anchor="middle">Pilih tool</text>
+<path d="M1066 481 L1082 481" fill="none" stroke="#D97757" stroke-width="1.6" marker-end="url(#aD97757)"/>
+<rect x="1083" y="467" width="94" height="28" rx="14" fill="#FFFFFF" stroke="#D97757"/>
+<text x="1130" y="485.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#B4471B" text-anchor="middle">Amati hasil</text>
+<path d="M1178 481 L1194 481" fill="none" stroke="#D97757" stroke-width="1.6" marker-end="url(#aD97757)"/>
+<rect x="1195" y="467" width="94" height="28" rx="14" fill="#FFFFFF" stroke="#D97757"/>
+<text x="1242" y="485.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#B4471B" text-anchor="middle">Simpulkan</text>
+<path d="M1130 496 L1130 510 L1018 510 L1018 497" fill="none" stroke="#D97757" stroke-width="1.6" marker-end="url(#aD97757)"/>
+<text x="1074" y="526" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#B4471B" text-anchor="middle">ulangi sampai bukti cukup</text>
+<text x="859" y="552" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#6E6E73" text-anchor="start">TOOLS (HANYA BACA)</text>
+<text x="859" y="577" font-family="Consolas, 'SF Mono', Menlo, monospace" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="start">get_sensor_history</text>
+<text x="1018" y="577" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">riwayat sensor / IR baterai / uji genset</text>
+<text x="859" y="600" font-family="Consolas, 'SF Mono', Menlo, monospace" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="start">get_zone_neighbors</text>
+<text x="1018" y="600" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">rak tetangga, blok satu string</text>
+<text x="859" y="623" font-family="Consolas, 'SF Mono', Menlo, monospace" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="start">get_asset_profile</text>
+<text x="1018" y="623" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">umur, status PM, harga, lead time</text>
+<text x="859" y="646" font-family="Consolas, 'SF Mono', Menlo, monospace" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="start">run_forecast</text>
+<text x="1018" y="646" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">tren Theil-Sen / Mann-Kendall</text>
+<text x="859" y="669" font-family="Consolas, 'SF Mono', Menlo, monospace" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="start">check_redundancy</text>
+<text x="1018" y="669" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">status N+1 (poka-yoke)</text>
+<text x="859" y="692" font-family="Consolas, 'SF Mono', Menlo, monospace" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="start">find_similar_cases</text>
+<text x="1018" y="692" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">alarm &amp; RCA serupa 180 hari</text>
+<text x="859" y="715" font-family="Consolas, 'SF Mono', Menlo, monospace" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="start">search_sop</text>
+<text x="1018" y="715" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">playbook, SOP, katalog harga</text>
+<text x="859" y="760" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13"><tspan fill="#1D1D1F" font-weight="600">Keluaran: </tspan><tspan fill="#1D1D1F" font-weight="400">JSON format lama + investigasi + jejak</tspan></text>
+<rect x="835" y="792" width="475" height="118" rx="14" fill="#FFF5EF" stroke="#D97757" stroke-width="1.2" filter="url(#sh)"/>
+<rect x="835" y="804" width="4" height="94" rx="2" fill="#D97757"/>
+<text x="859" y="823" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#1D1D1F" text-anchor="start">Ops Copilot</text>
+<text x="859" y="844" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">POST /copilot ← dashboard /api/agent/copilot · Claude</text>
+<text x="859" y="869" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Tanya jawab: alarm terbuka, aset paling berisiko,</text>
+<text x="859" y="890" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">+ list_findings, get_risk_overview · hanya baca</text>
+<path d="M790 588 L833 588" fill="none" stroke="#D97757" stroke-width="2" marker-end="url(#aD97757)"/>
+<path d="M835 621 L792 621" fill="none" stroke="#D97757" stroke-width="2" marker-end="url(#aD97757)"/>
+<rect x="365" y="960" width="215" height="92" rx="14" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1" filter="url(#sh)"/>
+<rect x="365" y="972" width="4" height="68" rx="2" fill="#248A3D"/>
+<text x="389" y="991" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#1D1D1F" text-anchor="start">WAHA</text>
+<text x="389" y="1012" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">WhatsApp API · 3000 (localhost)</text>
+<text x="389" y="1036" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Alarm + eskalasi</text>
+<rect x="590" y="960" width="215" height="92" rx="14" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1" filter="url(#sh)"/>
+<rect x="590" y="972" width="4" height="68" rx="2" fill="#8E44AD"/>
+<text x="614" y="991" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#1D1D1F" text-anchor="start">Gotenberg 8</text>
+<text x="614" y="1012" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">HTML → PDF (Chromium)</text>
+<text x="614" y="1036" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Laporan A4 pelanggan</text>
+<rect x="365" y="1063" width="215" height="92" rx="14" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1" filter="url(#sh)"/>
+<rect x="365" y="1075" width="4" height="68" rx="2" fill="#8E8E93"/>
+<text x="389" y="1094" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#1D1D1F" text-anchor="start">Mailpit</text>
+<text x="389" y="1115" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">Email uji · port 8025</text>
+<text x="389" y="1139" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Pengganti Gmail saat uji</text>
+<rect x="590" y="1063" width="215" height="92" rx="14" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1" filter="url(#sh)"/>
+<rect x="590" y="1075" width="4" height="68" rx="2" fill="#0071E3"/>
+<text x="614" y="1094" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#1D1D1F" text-anchor="start">Adminer</text>
+<text x="614" y="1115" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">Lihat isi DB · port 8081</text>
+<text x="614" y="1139" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Audit data &amp; jejak agent</text>
+<rect x="820" y="960" width="505" height="195" rx="14" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1" filter="url(#sh)"/>
+<rect x="820" y="972" width="4" height="171" rx="2" fill="#0071E3"/>
+<text x="844" y="991" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#1D1D1F" text-anchor="start">PostgreSQL 17</text>
+<text x="844" y="1012" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">DB ews · pembacaan 30 hari</text>
+<text x="844" y="1040" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">runs · racks · rack_readings · findings</text>
+<text x="844" y="1062" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">finding_events · rca_reports · procedure_logs · customers</text>
+<text x="844" y="1084" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">customer_reports · document_approvals</text>
+<circle cx="847" cy="1101.5" r="3.2" fill="#D97757"/>
+<text x="856" y="1106" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5"><tspan fill="#B4471B" font-weight="600">agent_traces: langkah &amp; tool tiap investigasi</tspan></text>
+<circle cx="847" cy="1123.5" r="3.2" fill="#D97757"/>
+<text x="856" y="1128" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5"><tspan fill="#B4471B" font-weight="600">view agent.* + role ews_agent: hanya SELECT, read-only</tspan></text>
+<rect x="1424.7" y="400" width="220.6" height="20" rx="10" fill="#FBFBFD" stroke="#D97757" stroke-opacity=".45"/>
+<text x="1535" y="414.2" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#D97757" text-anchor="middle">HTTPS · Messages API (tool use)</text>
+<rect x="1390" y="430" width="290" height="170" rx="14" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1" filter="url(#sh)"/>
+<rect x="1390" y="442" width="4" height="146" rx="2" fill="#D97757"/>
+<text x="1414" y="461" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#1D1D1F" text-anchor="start">Claude (Anthropic API)</text>
+<text x="1414" y="482" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">Messages API · JSON terstruktur</text>
+<circle cx="1417" cy="507.5" r="3.2" fill="#D97757"/>
+<text x="1426" y="512" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5"><tspan fill="#B4471B" font-weight="600">Agent: loop tool use</tspan></text>
+<text x="1414" y="535" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Fallback: 1x panggilan (n8n)</text>
+<text x="1414" y="558" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Wajib sitasi dokumen SOP</text>
+<rect x="1390" y="640" width="290" height="262" rx="14" fill="#FFF5EF" stroke="#F1C9B5" stroke-width="1" filter="url(#sh)"/>
+<rect x="1390" y="652" width="4" height="238" rx="2" fill="#D97757"/>
+<text x="1414" y="671" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#1D1D1F" text-anchor="start">Pagar AI agent</text>
+<text x="1414" y="692" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">Sesuai SOP-AI-01 · otonomi L1/L2</text>
+<text x="1414" y="722" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Tools hanya baca (SELECT)</text>
+<text x="1414" y="744" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Severity tetap dari matriks SOP</text>
+<text x="1414" y="766" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Tanpa perintah ke BMS / peralatan</text>
+<text x="1414" y="788" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Maks 8 langkah + batas waktu</text>
+<text x="1414" y="810" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Gagal → jalur lama → templat SOP</text>
+<text x="1414" y="832" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Setiap langkah tercatat (audit)</text>
+<text x="1414" y="854" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">AGENT_ENABLED=off: sistem lama</text>
+<text x="1414" y="876" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Keputusan akhir tetap di teknisi</text>
+<path d="M310 232 L363 232" fill="none" stroke="#0071E3" stroke-width="2" marker-end="url(#a0071E3)"/>
+<rect x="314.8" y="222" width="42.4" height="20" rx="10" fill="#FBFBFD" stroke="#0071E3" stroke-opacity=".45"/>
+<text x="336" y="236.2" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0071E3" text-anchor="middle">HTTP</text>
+<path d="M310 380 L328 380 L328 292 L363 292" fill="none" stroke="#8E44AD" stroke-width="2" marker-end="url(#a8E44AD)"/>
+<path d="M310 530 L378 530" fill="none" stroke="#0071E3" stroke-width="2" marker-end="url(#a0071E3)"/>
+<rect x="312.2" y="520" width="55.599999999999994" height="20" rx="10" fill="#FBFBFD" stroke="#0071E3" stroke-opacity=".45"/>
+<text x="340" y="534.2" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0071E3" text-anchor="middle">ingest</text>
+<path d="M600 320 L600 348" fill="none" stroke="#0071E3" stroke-width="2" marker-end="url(#a0071E3)"/>
+<rect x="610.8" y="324" width="42.4" height="20" rx="10" fill="#FBFBFD" stroke="#0071E3" stroke-opacity=".45"/>
+<text x="632" y="338.2" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0071E3" text-anchor="middle">/api</text>
+<path d="M828 320 L828 348" fill="none" stroke="#D97757" stroke-width="2" marker-end="url(#aD97757)"/>
+<rect x="857.4" y="324" width="95.19999999999999" height="20" rx="10" fill="#FBFBFD" stroke="#D97757" stroke-opacity=".45"/>
+<text x="905" y="338.2" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#D97757" text-anchor="middle">/api/agent/*</text>
+<path d="M1090 320 L1090 348" fill="none" stroke="#8E8E93" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a8E8E93)"/>
+<rect x="1102.6" y="324" width="134.8" height="20" rx="10" fill="#FBFBFD" stroke="#8E8E93" stroke-opacity=".45"/>
+<text x="1170" y="338.2" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#8E8E93" text-anchor="middle">@code · @json (ro)</text>
+<path d="M1312 480 L1388 480" fill="none" stroke="#D97757" stroke-width="2" marker-end="url(#aD97757)" marker-start="url(#aD97757)"/>
+<path d="M472 930 L472 958" fill="none" stroke="#248A3D" stroke-width="2" marker-end="url(#a248A3D)"/>
+<rect x="485.4" y="935" width="29.2" height="20" rx="10" fill="#FBFBFD" stroke="#248A3D" stroke-opacity=".45"/>
+<text x="500" y="949.2" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#248A3D" text-anchor="middle">WA</text>
+<path d="M697 930 L697 958" fill="none" stroke="#8E44AD" stroke-width="2" marker-end="url(#a8E44AD)"/>
+<rect x="604" y="935" width="82" height="20" rx="10" fill="#FBFBFD" stroke="#8E44AD" stroke-opacity=".45"/>
+<text x="645" y="949.2" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#8E44AD" text-anchor="middle">HTML → PDF</text>
+<path d="M795 930 L795 944 L850 944 L850 958" fill="none" stroke="#0071E3" stroke-width="2" marker-end="url(#a0071E3)" marker-start="url(#a0071E3)"/>
+<rect x="872.1" y="934" width="35.8" height="20" rx="10" fill="#FBFBFD" stroke="#0071E3" stroke-opacity=".45"/>
+<text x="890" y="948.2" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0071E3" text-anchor="middle">SQL</text>
+<path d="M1100 930 L1100 958" fill="none" stroke="#D97757" stroke-width="2" marker-end="url(#aD97757)"/>
+<rect x="1122.6" y="934" width="134.8" height="20" rx="10" fill="#FBFBFD" stroke="#D97757" stroke-opacity=".45"/>
+<text x="1190" y="948.2" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#D97757" text-anchor="middle">SELECT · ews_agent</text>
+<path d="M365 685 L312 685" fill="none" stroke="#248A3D" stroke-width="2" marker-end="url(#a248A3D)"/>
+<rect x="316.8" y="675" width="42.4" height="20" rx="10" fill="#FBFBFD" stroke="#248A3D" stroke-opacity=".45"/>
+<text x="338" y="689.2" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#248A3D" text-anchor="middle">SMTP</text>
+<path d="M175 750 L175 788" fill="none" stroke="#8E44AD" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a8E44AD)"/>
+<rect x="194.3" y="759" width="75.4" height="20" rx="10" fill="#FBFBFD" stroke="#8E44AD" stroke-opacity=".45"/>
+<text x="232" y="773.2" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#8E44AD" text-anchor="middle">mode live</text>
+<path d="M365 1006 L312 1006" fill="none" stroke="#248A3D" stroke-width="2" marker-end="url(#a248A3D)"/>
+<line x1="40" y1="1208" x2="70" y2="1208" stroke="#0071E3" stroke-width="2.5"/>
+<text x="80" y="1212" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13" font-weight="400" fill="#6E6E73" text-anchor="start">Data &amp; API</text>
+<line x1="180" y1="1208" x2="210" y2="1208" stroke="#D97757" stroke-width="2.5"/>
+<text x="220" y="1212" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13" font-weight="400" fill="#6E6E73" text-anchor="start">Analisis AI (Claude / agent)</text>
+<line x1="420" y1="1208" x2="450" y2="1208" stroke="#248A3D" stroke-width="2.5"/>
+<text x="460" y="1212" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13" font-weight="400" fill="#6E6E73" text-anchor="start">Notifikasi</text>
+<line x1="555" y1="1208" x2="585" y2="1208" stroke="#8E44AD" stroke-width="2.5"/>
+<text x="595" y="1212" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13" font-weight="400" fill="#6E6E73" text-anchor="start">Laporan pelanggan</text>
+<line x1="735" y1="1208" x2="765" y2="1208" stroke="#8E8E93" stroke-width="2.5" stroke-dasharray="5 4"/>
+<text x="775" y="1212" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13" font-weight="400" fill="#6E6E73" text-anchor="start">Impor saat build</text>
+<rect x="914.4" y="1194" width="45.6" height="20" rx="10" fill="#D97757"/>
+<text x="937.2" y="1208" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">BARU</text>
+<text x="968" y="1212" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13" font-weight="400" fill="#6E6E73" text-anchor="start">Komponen baru</text>
+<circle cx="1100" cy="1207.5" r="3.2" fill="#D97757"/>
+<text x="1110" y="1212" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13"><tspan fill="#B4471B" font-weight="600">Teks oranye</tspan><tspan fill="#6E6E73" font-weight="400"> = baru / diubah untuk AI agent</tspan></text>
+<text x="40" y="1252" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif" font-size="13.5"><tspan fill="#1D1D1F" font-weight="700">Sistem tetap hanya membaca data. </tspan><tspan fill="#1D1D1F" font-weight="400">Agent menyelidiki dan memberi saran berbukti (L1/L2); rule engine menentukan alarm dan severity; keputusan tetap di teknisi.</tspan></text>
+</svg>

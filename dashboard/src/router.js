@@ -6,6 +6,7 @@ import DocumentsView from './views/DocumentsView.vue';
 import StandardsView from './views/StandardsView.vue';
 import CustomersView from './views/CustomersView.vue';
 import PredictionsView from './views/PredictionsView.vue';
+import CopilotView from './views/CopilotView.vue';
 
 const router = createRouter({
   history: createWebHistory(),
@@ -16,6 +17,7 @@ const router = createRouter({
     { path: '/standards', name: 'standards', component: StandardsView },
     { path: '/customers', name: 'customers', component: CustomersView },
     { path: '/predictions', name: 'predictions', component: PredictionsView },
+    { path: '/copilot', name: 'copilot', component: CopilotView },
     { path: '/prediksi', redirect: '/predictions' },
     { path: '/pelanggan', redirect: '/customers' },
     { path: '/reports', redirect: (to) => ({ path: '/customers', query: to.query }) },
