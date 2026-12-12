@@ -3,6 +3,7 @@ import Card from './Card.vue';
 import Sparkline from './Sparkline.vue';
 import { THRESHOLDS } from '../thresholds.js';
 import { STATUS_LABEL, formatNumber } from '../format.js';
+import { t } from '../i18n.js';
 
 // Generators from the monthly load tests: phase voltages, frequency, starter battery, fuel cetane.
 defineProps({
@@ -13,13 +14,12 @@ const emit = defineEmits(['select-asset']);
 
 const limits = THRESHOLDS.genset;
 const voltageReferences = [limits.nominalVoltageV * (1 - limits.voltageTolerance), limits.nominalVoltageV * (1 - limits.maxRegulationDeviation)];
-const thresholdHint = 'Tegangan 230 V ±10 %, frekuensi 50 Hz ±1 % (EN 50160), baterai starter ≥ 25,2 V, cetane ≥ 40. Grafik: tegangan rata-rata 12 uji terakhir.';
 </script>
 
 <template>
-  <Card title="Genset" subtitle="Uji beban bulanan">
-    <p v-if="!gensets.length" class="secondary">Belum ada laporan uji genset</p>
-    <div v-else class="grid" :title="thresholdHint">
+  <Card :title="t('gensetPanel.title')" :subtitle="t('gensetPanel.subtitle')">
+    <p v-if="!gensets.length" class="secondary">{{ t('gensetPanel.empty') }}</p>
+    <div v-else class="grid" :title="t('gensetPanel.hint')">
       <button
         v-for="genset in gensets"
         :key="genset.id"
@@ -29,10 +29,10 @@ const thresholdHint = 'Tegangan 230 V ±10 %, frekuensi 50 Hz ±1 % (EN 50160), 
       >
         <span class="heading"><span class="name"><span class="status-dot" /> {{ genset.id }}</span><span class="status-text">{{ STATUS_LABEL[genset.status] }}</span></span>
         <dl>
-          <dt>Tegangan rata-rata</dt><dd class="tabular">{{ formatNumber(genset.averageVoltage, 0) }} V</dd>
-          <dt>Frekuensi</dt><dd class="tabular">{{ formatNumber(genset.frequencyHz) }} Hz</dd>
-          <dt>Baterai starter</dt><dd class="tabular">{{ formatNumber(genset.starterVoltageV) }} V</dd>
-          <dt>Cetane</dt><dd class="tabular">{{ formatNumber(genset.fuelCetane, 0) }}</dd>
+          <dt>{{ t('gensetPanel.averageVoltage') }}</dt><dd class="tabular">{{ formatNumber(genset.averageVoltage, 0) }} V</dd>
+          <dt>{{ t('gensetPanel.frequency') }}</dt><dd class="tabular">{{ formatNumber(genset.frequencyHz) }} Hz</dd>
+          <dt>{{ t('gensetPanel.starter') }}</dt><dd class="tabular">{{ formatNumber(genset.starterVoltageV) }} V</dd>
+          <dt>{{ t('gensetPanel.cetane') }}</dt><dd class="tabular">{{ formatNumber(genset.fuelCetane, 0) }}</dd>
         </dl>
         <Sparkline :values="genset.history.map((test) => test.averageVoltage)" :references="voltageReferences" :height="22" />
       </button>

@@ -6,6 +6,8 @@ import FindingSummary from '../components/FindingSummary.vue';
 import RackPanel from '../components/RackPanel.vue';
 import BatteryPanel from '../components/BatteryPanel.vue';
 import GensetPanel from '../components/GensetPanel.vue';
+import PacPanel from '../components/PacPanel.vue';
+import ExportCard from '../components/ExportCard.vue';
 import FindingList from '../components/FindingList.vue';
 import FindingSheet from '../components/FindingSheet.vue';
 import DataSourceNote from '../components/DataSourceNote.vue';
@@ -13,8 +15,9 @@ import RackDetail from '../components/details/RackDetail.vue';
 import BatteryDetail from '../components/details/BatteryDetail.vue';
 import GensetDetail from '../components/details/GensetDetail.vue';
 import { siteStatus } from '../assets.js';
+import { t } from '../i18n.js';
 
-const { run, racks, batteryBlocks, gensets, findings, latestFindings, phase, pendingSimulation, simulate, review } = inject('dashboard');
+const { run, racks, batteryBlocks, gensets, findings, latestFindings, phase, pendingSimulation, simulate, review, recordProcedureEvent, acknowledge, saveRootCause } = inject('dashboard');
 const showToast = inject('showToast');
 const route = useRoute();
 const router = useRouter();
@@ -38,18 +41,47 @@ const closeSheet = () => router.replace({ query: {} });
 async function startSimulation(scenario) {
   try {
     await simulate(scenario);
-    showToast('Simulasi dimulai');
+    showToast(t('monitoring.simulationStarted'));
   } catch (error) {
-    showToast(`Simulasi gagal: ${error.message}`);
+    showToast(t('monitoring.simulationFailed', { message: error.message }));
+  }
+}
+
+async function saveProcedureEvent(entry) {
+  try {
+    await recordProcedureEvent(entry);
+  } catch (error) {
+    showToast(t('monitoring.procedureFailed', { message: error.message }));
+  }
+}
+
+// Both are awaited by the forms in the sheet; errors are shown there and as a toast.
+async function acknowledgeFinding(findingId, actor, note) {
+  try {
+    await acknowledge(findingId, actor, note);
+    showToast(t('monitoring.acknowledged'));
+  } catch (error) {
+    showToast(t('monitoring.acknowledgeFailed', { message: error.message }));
+    throw error;
+  }
+}
+
+async function saveRca(rca) {
+  try {
+    await saveRootCause(rca);
+    showToast(rca.status === 'final' ? t('monitoring.rcaFinal') : t('monitoring.rcaSaved'));
+  } catch (error) {
+    showToast(t('monitoring.rcaFailed', { message: error.message }));
+    throw error;
   }
 }
 
 async function saveReview(findingId, verdict, note) {
   try {
     await review(findingId, verdict, note);
-    showToast('Penilaian disimpan');
+    showToast(t('monitoring.reviewSaved'));
   } catch (error) {
-    showToast(`Gagal menyimpan: ${error.message}`);
+    showToast(t('monitoring.reviewFailed', { message: error.message }));
   }
 }
 </script>
@@ -58,12 +90,14 @@ async function saveReview(findingId, verdict, note) {
   <main class="layout">
     <aside class="sidebar">
       <SimulationPanel :run="run" :phase="phase" :analyzed-count="latestFindings.length" :is-running="Boolean(pendingSimulation)" @start="startSimulation" />
+      <ExportCard />
     </aside>
 
     <section class="content">
       <DataSourceNote :run="run" />
       <FindingSummary :latest-findings="latestFindings" :findings="findings" />
       <RackPanel :racks="racks" :asset-status="status.assets" :alarm-asset-ids="alarmAssetIds" @select-asset="openAsset" />
+      <PacPanel />
       <div class="two-columns">
         <BatteryPanel :blocks="batteryBlocks" :alarm-asset-ids="alarmAssetIds" @select-asset="openAsset" />
         <GensetPanel :gensets="gensets" :alarm-asset-ids="alarmAssetIds" @select-asset="openAsset" />
@@ -75,7 +109,8 @@ async function saveReview(findingId, verdict, note) {
     </aside>
   </main>
 
-  <FindingSheet v-if="selectedFinding" :finding="selectedFinding" @close="closeSheet" @review="saveReview" @select-asset="openAsset" />
+  <FindingSheet v-if="selectedFinding" :finding="selectedFinding" @close="closeSheet" @review="saveReview" @record-procedure="saveProcedureEvent"
+    @acknowledge="acknowledgeFinding" @save-rca="saveRca" @select-asset="openAsset" />
   <RackDetail v-else-if="selectedRack" :rack="selectedRack" :findings="assetFindings" @close="closeSheet" @select-finding="openFinding" />
   <BatteryDetail v-else-if="selectedBlock" :block="selectedBlock" :findings="assetFindings" @close="closeSheet" @select-finding="openFinding" />
   <GensetDetail v-else-if="selectedGenset" :genset="selectedGenset" :findings="assetFindings" @close="closeSheet" @select-finding="openFinding" />
@@ -86,6 +121,7 @@ async function saveReview(findingId, verdict, note) {
 .content { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .two-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .sidebar, .findings { position: sticky; top: 76px; }
+.sidebar { display: flex; flex-direction: column; gap: 16px; }
 @media (max-width: 1400px) {
   .layout { grid-template-columns: 290px minmax(0, 1fr); }
   .findings { grid-column: 1 / -1; position: static; }

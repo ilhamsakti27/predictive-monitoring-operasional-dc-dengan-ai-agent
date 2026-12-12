@@ -5,6 +5,7 @@ import { FLOORS, ROOM_TYPES, SITE_PROFILE, findHallRoom } from '../data/floorPla
 import { groupStatus, siteStatus } from '../assets.js';
 import { statusRank } from '../thresholds.js';
 import { STATUS_LABEL } from '../format.js';
+import { localized, t } from '../i18n.js';
 import Card from '../components/Card.vue';
 import SourceLabel from '../components/SourceLabel.vue';
 import DataSourceNote from '../components/DataSourceNote.vue';
@@ -62,11 +63,13 @@ const selectedRackFinding = computed(() => latestFindings.value.find((finding) =
 
 const HALL_COUNT = FLOORS.flatMap((floor) => floor.rooms).filter((room) => room.hall).length;
 const SUBSYSTEMS = [
-  { module: 'temperature', name: 'Suhu dan kelembapan', floorId: 'L3', roomId: 'L3-H3' },
-  { module: 'battery', name: 'Baterai UPS-03', location: 'Lantai 3', floorId: 'L3', roomId: 'L3-UPS' },
-  { module: 'genset', name: 'Genset', location: 'Power house, lantai 1', floorId: 'L1', roomId: 'L1-GEN' },
+  { module: 'temperature', floorId: 'L3', roomId: 'L3-H3' },
+  { module: 'battery', floorId: 'L3', roomId: 'L3-UPS' },
+  { module: 'genset', floorId: 'L1', roomId: 'L1-GEN' },
 ];
-const subsystemLocation = (subsystem) => subsystem.location ?? `${racks.value.length} rak di ${HALL_COUNT} data hall`;
+const subsystemLocation = (subsystem) => (subsystem.module === 'temperature'
+  ? t('home.locations.racks', { racks: racks.value.length, halls: HALL_COUNT })
+  : t(`home.locations.${subsystem.module}`));
 function focusSubsystem(subsystem) {
   if (subsystem.module === 'temperature') {
     // Go to the hall that needs attention most.
@@ -84,7 +87,7 @@ function focusSubsystem(subsystem) {
 const roomAssets = computed(() => {
   const module = selectedRoom.value?.monitoredModule;
   const assetsByModule = {
-    battery: batteryBlocks.value.map((block) => ({ key: `B${block.blockNo}`, label: `Blok ${block.blockNo}`, assetId: block.id })),
+    battery: batteryBlocks.value.map((block) => ({ key: `B${block.blockNo}`, label: t('home.block', { number: block.blockNo }), assetId: block.id })),
     genset: gensets.value.map((genset) => ({ key: genset.id, label: genset.id, assetId: genset.id })),
   };
   return (assetsByModule[module] || []).map((asset) => ({ ...asset, status: status.value.assets.get(asset.key) }));
@@ -99,13 +102,13 @@ const legend = computed(() => [...new Set(selectedFloor.value.rooms.map((room) =
     <header class="page-header">
       <h1>{{ SITE_PROFILE.name }}</h1>
       <dl class="facts">
-        <div v-for="fact in SITE_PROFILE.facts" :key="fact.label"><dt>{{ fact.label }}</dt><dd>{{ fact.value }}</dd></div>
+        <div v-for="fact in SITE_PROFILE.facts" :key="fact.label"><dt>{{ localized(fact, 'label') }}</dt><dd>{{ localized(fact, 'value') }}</dd></div>
       </dl>
     </header>
 
     <DataSourceNote :run="run" />
 
-    <section class="subsystems card" aria-label="Status subsistem">
+    <section class="subsystems card" :aria-label="t('home.subsystemsLabel')">
       <button
         v-for="subsystem in SUBSYSTEMS"
         :key="subsystem.module"
@@ -114,24 +117,24 @@ const legend = computed(() => [...new Set(selectedFloor.value.rooms.map((room) =
         @click="focusSubsystem(subsystem)"
       >
         <span class="status-dot" />
-        <span class="subsystem-name">{{ subsystem.name }}<small>{{ subsystemLocation(subsystem) }}</small></span>
-        <span class="subsystem-status">{{ status.modules[subsystem.module] ? STATUS_LABEL[status.modules[subsystem.module]] : 'Tidak ada data' }}</span>
+        <span class="subsystem-name">{{ t(`home.subsystems.${subsystem.module}`) }}<small>{{ subsystemLocation(subsystem) }}</small></span>
+        <span class="subsystem-status">{{ status.modules[subsystem.module] ? STATUS_LABEL[status.modules[subsystem.module]] : t('common.noData') }}</span>
       </button>
     </section>
 
     <section class="map">
-      <Card title="Lantai">
+      <Card :title="t('home.floors')">
         <BuildingStack :floors="FLOORS" :selected-floor-id="selectedFloorId" :room-status="roomStatus" @select-floor="selectFloor" />
         <ul class="floor-list">
           <li v-for="floor in [...FLOORS].reverse()" :key="floor.id">
             <button type="button" :aria-pressed="floor.id === selectedFloorId" @click="selectFloor(floor.id)">
-              <b>{{ floor.name }}</b><span>{{ floor.summary }}</span>
+              <b>{{ localized(floor, 'name') }}</b><span>{{ localized(floor, 'summary') }}</span>
             </button>
           </li>
         </ul>
       </Card>
 
-      <Card :title="selectedFloor.name" :subtitle="selectedFloor.summary">
+      <Card :title="localized(selectedFloor, 'name')" :subtitle="localized(selectedFloor, 'summary')">
         <div class="plan-layout">
           <FloorPlan
             :floor="selectedFloor"
@@ -155,10 +158,10 @@ const legend = computed(() => [...new Set(selectedFloor.value.rooms.map((room) =
               @back="selectedRackId = null"
             />
             <template v-else-if="selectedRoom">
-              <span class="room-type">{{ ROOM_TYPES[selectedRoom.type].label }}</span>
-              <h3>{{ selectedRoom.name }}</h3>
+              <span class="room-type">{{ localized(ROOM_TYPES[selectedRoom.type], 'label') }}</span>
+              <h3>{{ localized(selectedRoom, 'name') }}</h3>
               <SourceLabel v-if="selectedRoom.source === 'assumption'" kind="assumption" />
-              <p v-if="selectedRoom.note" class="note">{{ selectedRoom.note }}</p>
+              <p v-if="selectedRoom.note" class="note">{{ localized(selectedRoom, 'note') }}</p>
               <template v-if="selectedRoom.hall || selectedRoom.monitoredModule">
                 <p :class="['room-status', `status-${roomStatus(selectedRoom) || 'none'}`]">
                   <span class="status-dot" /> {{ STATUS_LABEL[roomStatus(selectedRoom) || 'none'] }}
@@ -178,12 +181,12 @@ const legend = computed(() => [...new Set(selectedFloor.value.rooms.map((room) =
                 </ul>
               </template>
             </template>
-            <p v-else class="note">Pilih ruang atau rak pada denah.</p>
+            <p v-else class="note">{{ t('home.pickRoom') }}</p>
           </aside>
         </div>
 
         <ul class="legend">
-          <li v-for="entry in legend" :key="entry.type"><span class="swatch" :style="{ background: entry.color }" /> {{ entry.label }}</li>
+          <li v-for="entry in legend" :key="entry.type"><span class="swatch" :style="{ background: entry.color }" /> {{ localized(entry, 'label') }}</li>
         </ul>
       </Card>
     </section>

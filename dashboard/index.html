@@ -8,7 +8,8 @@
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
   <title>EWS NeutraDC Serpong</title>
   <script>
-    // Apply the saved theme before the first paint (no flash).
+    // Apply the saved theme and language before the first paint (no flash).
+    try { const savedLocale = localStorage.getItem('ews-locale'); if (savedLocale === 'id' || savedLocale === 'en') document.documentElement.lang = savedLocale; } catch {}
     try { const savedTheme = localStorage.getItem('ews-theme'); if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.dataset.theme = savedTheme; } catch {}
   </script>
 </head>

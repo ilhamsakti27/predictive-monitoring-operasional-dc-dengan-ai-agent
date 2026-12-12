@@ -4,8 +4,10 @@ import SideSheet from '../SideSheet.vue';
 import StatRow from '../StatRow.vue';
 import TimeSeriesChart from '../TimeSeriesChart.vue';
 import RelatedFindings from '../RelatedFindings.vue';
+import AssetSection from '../AssetSection.vue';
 import { THRESHOLDS } from '../../thresholds.js';
-import { STATUS_LABEL, formatDate, formatNumber } from '../../format.js';
+import { STATUS_LABEL, formatDate, formatMonth, formatNumber } from '../../format.js';
+import { t } from '../../i18n.js';
 
 // Generator detail: the last 12 monthly load tests, one small chart per measure (never two scales on one chart).
 const props = defineProps({
@@ -15,38 +17,39 @@ const props = defineProps({
 const emit = defineEmits(['close', 'select-finding']);
 
 const limits = THRESHOLDS.genset;
-const monthLabel = (date) => new Date(date).toLocaleDateString('id-ID', { month: 'short', year: '2-digit' });
-const testTicks = computed(() => props.genset.history.map((test, index) => ({ value: index, label: monthLabel(test.testDate) })));
-const formatTest = (index) => `Uji ${formatDate(props.genset.history[index]?.testDate)}`;
+const testTicks = computed(() => props.genset.history.map((test, index) => ({ value: index, label: formatMonth(test.testDate) })));
+const formatTest = (index) => t('gensetDetail.test', { date: formatDate(props.genset.history[index]?.testDate) });
+const critical = (value) => t('gensetDetail.references.critical', { value });
+const warning = (value) => t('gensetDetail.references.warning', { value });
 const seriesOf = (selectValue) => props.genset.history.map((test, index) => ({ x: index, y: selectValue(test) }));
 
 const charts = computed(() => [
   {
-    title: 'Tegangan rata-rata 3 fasa', unit: 'V', decimals: 1, points: seriesOf((test) => test.averageVoltage),
+    title: t('gensetDetail.charts.voltage'), unit: 'V', decimals: 1, points: seriesOf((test) => test.averageVoltage),
     references: [
-      { value: limits.nominalVoltageV * (1 - limits.voltageTolerance), label: 'Kritis 207 V', status: 'critical' },
-      { value: limits.nominalVoltageV * (1 - limits.maxRegulationDeviation), label: 'Waspada 224 V', status: 'warning' },
+      { value: limits.nominalVoltageV * (1 - limits.voltageTolerance), label: critical(`${formatNumber(limits.nominalVoltageV * (1 - limits.voltageTolerance), 0)} V`), status: 'critical' },
+      { value: limits.nominalVoltageV * (1 - limits.maxRegulationDeviation), label: warning(`${formatNumber(limits.nominalVoltageV * (1 - limits.maxRegulationDeviation), 0)} V`), status: 'warning' },
     ],
   },
   {
-    title: 'Frekuensi', unit: 'Hz', decimals: 1, points: seriesOf((test) => test.frequencyHz),
-    references: [{ value: limits.nominalFrequencyHz * (1 - limits.frequencyTolerance), label: 'Kritis 49,5 Hz', status: 'critical' }],
+    title: t('gensetDetail.charts.frequency'), unit: 'Hz', decimals: 1, points: seriesOf((test) => test.frequencyHz),
+    references: [{ value: limits.nominalFrequencyHz * (1 - limits.frequencyTolerance), label: critical(`${formatNumber(limits.nominalFrequencyHz * (1 - limits.frequencyTolerance))} Hz`), status: 'critical' }],
   },
   {
-    title: 'Baterai starter', unit: 'V', decimals: 1, points: seriesOf((test) => test.starterVoltageV),
-    references: [{ value: limits.minStarterVoltageV, label: 'Waspada 25,2 V', status: 'warning' }],
+    title: t('gensetDetail.charts.starter'), unit: 'V', decimals: 1, points: seriesOf((test) => test.starterVoltageV),
+    references: [{ value: limits.minStarterVoltageV, label: warning(`${formatNumber(limits.minStarterVoltageV)} V`), status: 'warning' }],
   },
   {
-    title: 'Cetane bahan bakar', unit: '', decimals: 0, points: seriesOf((test) => test.fuelCetane),
-    references: [{ value: limits.minFuelCetane, label: 'Waspada 40', status: 'warning' }],
+    title: t('gensetDetail.charts.cetane'), unit: '', decimals: 0, points: seriesOf((test) => test.fuelCetane),
+    references: [{ value: limits.minFuelCetane, label: warning(String(limits.minFuelCetane)), status: 'warning' }],
   },
 ]);
 
 const stats = computed(() => [
-  { label: 'Tegangan fasa', value: `${props.genset.phaseVoltages.map((voltage) => formatNumber(voltage, 0)).join(' / ')} V` },
-  { label: 'Frekuensi', value: `${formatNumber(props.genset.frequencyHz)} Hz` },
-  { label: 'Baterai starter', value: `${formatNumber(props.genset.starterVoltageV)} V` },
-  { label: 'Cetane', value: formatNumber(props.genset.fuelCetane, 0) },
+  { label: t('gensetDetail.stats.phaseVoltage'), value: `${props.genset.phaseVoltages.map((voltage) => formatNumber(voltage, 0)).join(' / ')} V` },
+  { label: t('gensetDetail.stats.frequency'), value: `${formatNumber(props.genset.frequencyHz)} Hz` },
+  { label: t('gensetDetail.stats.starter'), value: `${formatNumber(props.genset.starterVoltageV)} V` },
+  { label: t('gensetDetail.stats.cetane'), value: formatNumber(props.genset.fuelCetane, 0) },
 ]);
 </script>
 
@@ -55,7 +58,7 @@ const stats = computed(() => [
     <template #header>
       <span :class="['status', `status-${genset.status}`]"><span class="status-dot" /> {{ STATUS_LABEL[genset.status] }}</span>
       <h2>{{ genset.id }}</h2>
-      <p class="subtitle">Uji beban bulanan, terakhir {{ formatDate(genset.testDate) }}</p>
+      <p class="subtitle">{{ t('gensetDetail.subtitle', { date: formatDate(genset.testDate) }) }}</p>
     </template>
 
     <StatRow :stats="stats" />
@@ -65,7 +68,7 @@ const stats = computed(() => [
         <h3>{{ chart.title }}</h3>
         <TimeSeriesChart
           :points="chart.points"
-          :label="`${chart.title} ${genset.id}, 12 uji terakhir`"
+          :label="t('gensetDetail.chartLabel', { title: chart.title, id: genset.id })"
           :unit="chart.unit"
           :decimals="chart.decimals"
           :format-x="formatTest"
@@ -78,9 +81,9 @@ const stats = computed(() => [
     </div>
 
     <details class="panel data-table">
-      <summary>Tabel data</summary>
+      <summary>{{ t('common.dataTable') }}</summary>
       <table>
-        <thead><tr><th>Tanggal uji</th><th>L1 / L2 / L3 (V)</th><th>Hz</th><th>Starter (V)</th><th>Cetane</th></tr></thead>
+        <thead><tr><th>{{ t('gensetDetail.columns.date') }}</th><th>L1 / L2 / L3 (V)</th><th>Hz</th><th>{{ t('gensetDetail.columns.starter') }}</th><th>{{ t('gensetDetail.columns.cetane') }}</th></tr></thead>
         <tbody>
           <tr v-for="test in genset.history" :key="test.testDate">
             <td>{{ formatDate(test.testDate) }}</td>
@@ -93,6 +96,7 @@ const stats = computed(() => [
       </table>
     </details>
 
+    <AssetSection module="genset" :asset="genset.id" />
     <RelatedFindings :findings="findings" @select-finding="(id) => emit('select-finding', id)" />
   </SideSheet>
 </template>

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock · Prediksi &amp; rekomendasi · EWS NeutraDC</title>
+<!--
+  Static mock of the planned "Prediksi" page (stages T1-T4). All numbers are simulated.
+  Same look as the Vue dashboard (dashboard/src/styles/tokens.css, light mode).
+-->
+<style>
+  :root {
+    --font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif;
+    --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --bg-grouped: #f2f2f7; --bg-elevated: #fff; --label: #000; --label-secondary: rgb(60 60 67 / .6); --label-tertiary: rgb(60 60 67 / .3);
+    --separator: rgb(60 60 67 / .18); --fill-tertiary: rgb(118 118 128 / .12); --fill-quaternary: rgb(116 116 128 / .08);
+    --blue: #007aff; --tint: #007aff; --green: #34c759; --orange: #ff9500; --red: #ff3b30; --indigo: #5856d6; --purple: #af52de; --teal: #30b0c7;
+    --ok: #248a3d; --warning: #c93400; --critical: #d70015; --watch: #a37b00;
+    --s1: #0a6cd6; --s2: #8944c9; --s3: #0d8a8a; --muted: #b8b8bf;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg-grouped); color: var(--label); font: 400 15px/21px var(--font-text); -webkit-font-smoothing: antialiased; }
+  .toolbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 28px; padding: 12px 32px; background: rgb(255 255 255 / .82); backdrop-filter: saturate(180%) blur(20px); border-bottom: .5px solid var(--separator); }
+  .brand { font: 600 17px/22px var(--font-text); }
+  .nav { display: flex; gap: 4px; }
+  .nav a { padding: 5px 12px; border-radius: 8px; color: var(--label-secondary); text-decoration: none; font: 500 14px/19px var(--font-text); }
+  .nav a.active { background: var(--fill-tertiary); color: var(--label); }
+  .nav .new { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--purple); color: #fff; font: 700 10px/14px var(--font-text); vertical-align: 1px; }
+  .note { margin: 0; padding: 8px 32px; background: #fff4cc; color: #6b5300; font: 500 13px/18px var(--font-text); border-bottom: .5px solid #f0d77a; }
+  main { max-width: 1280px; margin: 0 auto; padding: 28px 32px 64px; }
+  h1 { margin: 0; font: 700 28px/34px var(--font-display); }
+  .lead { margin: 4px 0 20px; color: var(--label-secondary); }
+  .segmented { display: inline-flex; padding: 2px; border-radius: 9px; background: var(--fill-tertiary); margin-bottom: 20px; }
+  .segmented a { padding: 5px 16px; border-radius: 7px; color: var(--label); text-decoration: none; font: 500 13px/18px var(--font-text); }
+  .segmented a:first-child { background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 32px; }
+  .tile { background: var(--bg-elevated); border-radius: 14px; padding: 14px 16px; }
+  .tile .label { font: 400 13px/18px var(--font-text); color: var(--label-secondary); }
+  .tile .value { font: 700 28px/34px var(--font-display); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .tile .sub { font: 400 12px/16px var(--font-text); color: var(--label-secondary); }
+  section.stage { margin-bottom: 40px; scroll-margin-top: 70px; }
+  .stage-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+  .stage-head h2 { margin: 0; font: 700 22px/28px var(--font-display); }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 10px; font: 600 12px/16px var(--font-text); background: var(--fill-tertiary); color: var(--label-secondary); }
+  .pill.t { background: var(--purple); color: #fff; }
+  .pill.invest { background: #fff1e0; color: #8a4b00; }
+  .grid { display: grid; gap: 12px; }
+  .g-2 { grid-template-columns: 1.35fr 1fr; }
+  .g-3 { grid-template-columns: repeat(3, 1fr); }
+  .card { background: var(--bg-elevated); border-radius: 14px; padding: 16px 18px; }
+  .card h3 { margin: 0 0 2px; font: 600 17px/22px var(--font-text); }
+  .card .caption { margin: 0 0 10px; font: 400 13px/18px var(--font-text); color: var(--label-secondary); }
+  .eyebrow { font: 600 12px/16px var(--font-text); letter-spacing: .02em; color: var(--label-secondary); text-transform: uppercase; margin: 0 0 6px; }
+  svg text { font-family: var(--font-text); }
+  table { width: 100%; border-collapse: collapse; font: 400 14px/19px var(--font-text); font-variant-numeric: tabular-nums; }
+  th { text-align: left; font: 500 12px/16px var(--font-text); color: var(--label-secondary); padding: 6px 8px; border-bottom: .5px solid var(--separator); }
+  td { padding: 9px 8px; border-bottom: .5px solid var(--separator); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  .num { text-align: right; }
+  .status { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--c); }
+  .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .st-ok { --c: var(--ok); } .st-warning { --c: var(--warning); } .st-critical { --c: var(--critical); } .st-watch { --c: var(--watch); }
+  .rul { display: flex; align-items: center; gap: 8px; }
+  .rul .track { flex: 1; height: 6px; border-radius: 3px; background: var(--fill-tertiary); overflow: hidden; min-width: 70px; }
+  .rul .bar { height: 100%; border-radius: 3px; background: var(--c); }
+  .options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+  .option { border-radius: 12px; padding: 14px 16px; border: 1px solid var(--separator); background: #fff; }
+  .option.best { border: 2px solid var(--blue); background: #f5f9ff; }
+  .option.bad { background: var(--fill-quaternary); }
+  .option .tag { font: 600 12px/16px var(--font-text); color: var(--label-secondary); }
+  .option.best .tag { color: var(--blue); }
+  .option.bad .tag { color: var(--critical); }
+  .option h4 { margin: 4px 0 8px; font: 600 15px/20px var(--font-text); }
+  .option .cost { font: 700 24px/30px var(--font-display); font-variant-numeric: tabular-nums; }
+  .option ul { margin: 8px 0 0; padding-left: 18px; font: 400 13px/19px var(--font-text); color: var(--label-secondary); }
+  .option.bad .cost { color: var(--label-secondary); text-decoration: line-through; }
+  .ai { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: #fbf6f3; border-left: 3px solid #d97757; font: 400 14px/20px var(--font-text); }
+  .ai b { font-weight: 600; }
+  .ai .src { color: var(--label-secondary); font: 400 12px/16px var(--font-mono); }
+  .actions { display: flex; gap: 8px; margin-top: 12px; align-items: center; }
+  .btn { border: none; border-radius: 8px; padding: 7px 14px; font: 600 14px/19px var(--font-text); cursor: pointer; background: var(--fill-tertiary); color: var(--tint); }
+  .btn.primary { background: var(--tint); color: #fff; }
+  .actions .hint { font: 400 12px/16px var(--font-text); color: var(--label-secondary); margin-left: 6px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 6px; font: 400 12px/16px var(--font-text); color: var(--label-secondary); }
+  .legend i { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 5px; background: var(--c); }
+  .legend i.dash { background: repeating-linear-gradient(90deg, var(--c) 0 4px, transparent 4px 7px); }
+  .legend i.box { height: 10px; border-radius: 2px; }
+  .contrib { display: grid; grid-template-columns: 150px 1fr 54px; gap: 8px 10px; align-items: center; font: 400 13px/18px var(--font-text); }
+  .contrib .b { height: 8px; border-radius: 4px; background: var(--indigo); }
+  .contrib .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--label-secondary); }
+  .diag { margin-top: 14px; padding-top: 12px; border-top: .5px solid var(--separator); font: 400 14px/20px var(--font-text); }
+  .diag p { margin: 0 0 6px; }
+  .gantt { display: grid; grid-template-columns: 120px repeat(7, 1fr); font: 400 12px/16px var(--font-text); }
+  .gantt .h { padding: 6px 6px; color: var(--label-secondary); font-weight: 500; border-bottom: .5px solid var(--separator); }
+  .gantt .h.today { color: var(--blue); font-weight: 700; }
+  .gantt .who { padding: 0 6px; display: flex; align-items: center; font: 500 13px/18px var(--font-text); border-bottom: .5px solid var(--separator); height: 52px; }
+  .gantt .lane { grid-column: 2 / span 7; position: relative; border-bottom: .5px solid var(--separator); height: 52px;
+    background: repeating-linear-gradient(90deg, transparent 0 calc(100%/7 - .5px), var(--separator) calc(100%/7 - .5px) calc(100%/7)); }
+  .wo { position: absolute; top: 8px; height: 36px; border-radius: 7px; padding: 3px 7px; color: #fff; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 600 11.5px/15px var(--font-text); }
+  .wo small { display: block; font-weight: 400; opacity: .9; }
+  .wo.r-high { background: var(--critical); } .wo.r-mid { background: var(--warning); } .wo.r-low { background: #6e6e73; }
+  .queue td:first-child { font: 500 13px/18px var(--font-mono); }
+  .foot { margin-top: 8px; font: 400 12px/16px var(--font-text); color: var(--label-secondary); }
+  .tooltip { position: fixed; pointer-events: none; background: rgb(30 30 32 / .92); color: #fff; padding: 6px 9px; border-radius: 7px; font: 500 12px/16px var(--font-text); opacity: 0; transition: opacity .1s; z-index: 10; white-space: nowrap; }
+  .hit { fill: transparent; cursor: default; }
+</style>
+</head>
+<body>
+<header class="toolbar">
+  <span class="brand">EWS NeutraDC</span>
+  <nav class="nav"><a>Beranda</a><a>Monitoring</a><a class="active">Prediksi <span class="new">BARU</span></a><a>Dokumen</a></nav>
+</header>
+<p class="note">Mock rancangan Tahap 1–4 · semua angka adalah data simulasi, bukan pembacaan BMS</p>
+
+<main>
+  <h1>Prediksi &amp; rekomendasi</h1>
+  <p class="lead">Perkiraan sisa umur aset dan keputusan dengan biaya terendah. Model menghitung ulang setiap hari pukul 02.00 WIB. Keputusan tetap di teknisi.</p>
+  <nav class="segmented">
+    <a href="#t1">Baterai</a><a href="#t2">Jadwal WO</a><a href="#t3">Kompresor</a><a href="#t4">Getaran</a>
+  </nav>
+
+  <div class="kpis">
+    <div class="tile"><div class="label">Aset mencapai batas kritis &lt; 90 hari</div><div class="value">1</div><div class="sub">UPS-03 blok 6 · 64 hari</div></div>
+    <div class="tile"><div class="label">Penghematan dari rekomendasi</div><div class="value">Rp30 jt</div><div class="sub">Batch baterai UPS-03 (−45 %)</div></div>
+    <div class="tile"><div class="label">WO terlambat minggu ini</div><div class="value">0</div><div class="sub">Sebelumnya 2 · delay berbobot risiko −27 %</div></div>
+    <div class="tile"><div class="label">Anomali aktif</div><div class="value">2</div><div class="sub">CRAC-H2-03 · AHU-L3-02</div></div>
+  </div>
+
+  <!-- ===================== T1 ===================== -->
+  <section class="stage" id="t1">
+    <div class="stage-head"><h2>Baterai UPS-03 string 1</h2><span class="pill t">Tahap 1</span><span class="pill">RUL + optimasi batch (P1)</span></div>
+    <div class="grid g-2">
+      <div class="card">
+        <h3>Kenaikan tahanan dalam (IR) per blok</h3>
+        <p class="caption">Persen dari baseline blok. Garis putus-putus = proyeksi model, area = rentang 80 %.</p>
+        <div id="chart-ir"></div>
+        <div class="legend">
+          <span><i style="--c:var(--s1)"></i>Blok 6</span><span><i style="--c:var(--s2)"></i>Blok 2</span><span><i style="--c:var(--s3)"></i>Blok 4</span>
+          <span><i style="--c:var(--muted)"></i>Blok 1, 3, 5</span><span><i class="dash" style="--c:#6e6e73"></i>Proyeksi</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Perkiraan sisa umur (RUL)</h3>
+        <p class="caption">Waktu sampai IR +50 % (batas kritis U1, kriteria ganti).</p>
+        <table>
+          <thead><tr><th>Blok</th><th class="num">IR</th><th class="num">Naik</th><th>Status</th><th>Sisa umur</th></tr></thead>
+          <tbody id="rul-rows"></tbody>
+        </table>
+        <p class="foot">Model: regresi tren 4 kuartal terakhir, divalidasi terhadap riwayat penggantian (CMMS).</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <p class="eyebrow">Rekomendasi preskriptif</p>
+      <h3>Ganti blok 6, 2, dan 4 sekaligus pada jendela MOP 27 Jan 2027</h3>
+      <p class="caption">Optimasi memilih opsi dengan biaya terendah yang memenuhi semua batasan: lead time 45 hari, maksimal 4 blok per jendela MOP, redundansi zona tetap utuh.</p>
+      <div id="timeline"></div>
+      <div class="options">
+        <div class="option">
+          <div class="tag">Opsi A</div><h4>Ganti per blok saat mencapai kritis</h4>
+          <div class="cost">Rp66 jt</div>
+          <ul><li>3 × (blok Rp7 jt + mobilisasi Rp15 jt)</li><li>3 kali isolasi string, 3 jendela MOP</li></ul>
+        </div>
+        <div class="option best">
+          <div class="tag">✓ Opsi B · direkomendasikan</div><h4>Batch 3 blok dalam 1 jendela MOP</h4>
+          <div class="cost">Rp36 jt</div>
+          <ul><li>3 × Rp7 jt + 1 × mobilisasi Rp15 jt</li><li>1 kali isolasi string</li><li>Sisa umur blok 2 dan 4 yang terbuang: ±Rp0,9 jt</li></ul>
+        </div>
+        <div class="option bad">
+          <div class="tag">✕ Opsi C · tidak memenuhi batasan</div><h4>Ganti 6 blok (string penuh)</h4>
+          <div class="cost">Rp72 jt</div>
+          <ul><li>Melewati batas 4 blok per jendela MOP</li><li>Perlu 2 jendela dan 2 mobilisasi</li></ul>
+        </div>
+      </div>
+      <div class="ai">
+        <b>Penjelasan (Claude).</b> Blok 6, 2, dan 4 menunjukkan kenaikan IR yang konsisten setiap kuartal, sesuai pola dry-out. Mengganti ketiganya dalam satu jendela MOP menghemat dua kali mobilisasi vendor. Karena lead time 45 hari, pesanan harus dibuat minggu ini. Peluang blok 6 mencapai batas kritis sebelum 27 Jan sekitar 6 %. Ukur IR blok 6 setiap bulan sampai penggantian.
+        <div class="src">[PB-U1; KAT-HRG-01; STD-IEEE1188]</div>
+      </div>
+      <div class="actions"><button class="btn primary">Buat draf WO</button><button class="btn">Bandingkan opsi</button><span class="hint">Draf WO perlu persetujuan Shift Leader (otonomi L2)</span></div>
+    </div>
+  </section>
+
+  <!-- ===================== T2 ===================== -->
+  <section class="stage" id="t2">
+    <div class="stage-head"><h2>Jadwal WO minggu ini</h2><span class="pill t">Tahap 2</span><span class="pill">Penjadwalan berbasis risiko (P3)</span></div>
+    <div class="grid g-2">
+      <div class="card">
+        <h3>Usulan jadwal · 7–13 Des 2026, shift pagi</h3>
+        <p class="caption">WO dengan risiko tertinggi dijadwalkan lebih dulu, sesuai kapasitas teknisi dan batas waktu SOP.</p>
+        <div class="gantt" id="gantt"></div>
+        <div class="legend"><span><i class="box" style="--c:var(--critical)"></i>Risiko tinggi (≥ 0,70)</span><span><i class="box" style="--c:var(--warning)"></i>Sedang (0,50–0,69)</span><span><i class="box" style="--c:#6e6e73"></i>Rendah (&lt; 0,50)</span></div>
+      </div>
+      <div class="card">
+        <h3>Antrian menurut risiko</h3>
+        <p class="caption">Skor risiko = peluang gagal × dampak ke layanan.</p>
+        <table class="queue">
+          <thead><tr><th>WO</th><th>Pekerjaan</th><th class="num">Risiko</th><th>Batas</th></tr></thead>
+          <tbody id="queue"></tbody>
+        </table>
+        <p class="foot">Semua WO terjadwal sebelum batas waktu. Utilisasi teknisi 78 %.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== T3 ===================== -->
+  <section class="stage" id="t3">
+    <div class="stage-head"><h2>Anomali kompresor CRAC · Hall H2</h2><span class="pill t">Tahap 3</span><span class="pill">Deteksi anomali (Isolation Forest)</span></div>
+    <div class="grid g-2">
+      <div class="card">
+        <h3>Skor anomali 7 hari</h3>
+        <p class="caption">0 = pola normal unit, 1 = sangat menyimpang. Ambang alarm 0,70.</p>
+        <div id="chart-crac"></div>
+        <div class="legend"><span><i style="--c:var(--s1)"></i>CRAC-H2-03</span><span><i style="--c:var(--muted)"></i>CRAC-H2-01, 02, 04</span><span><i class="dash" style="--c:var(--critical)"></i>Ambang 0,70</span></div>
+      </div>
+      <div class="card">
+        <h3>CRAC-H2-03 · apa yang menyimpang</h3>
+        <p class="caption">Perubahan dibanding pola normal unit yang sama, 24 jam terakhir.</p>
+        <div class="contrib" id="contrib"></div>
+        <div class="diag">
+          <p><span class="status st-warning">Waspada</span> · skor 0,86 · melewati ambang 18 jam lalu</p>
+          <p><b>Dugaan:</b> kondensor kotor, karena arus dan tekanan discharge naik bersamaan. Dugaan kedua: refrigeran kurang.</p>
+          <p><b>Aksi:</b> pastikan CRAC-H2-04 siap (N+1). Periksa dan bersihkan kondensor dalam 4 jam. <span class="src" style="color:var(--label-secondary);font:400 12px var(--font-mono)">[PB-C2]</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== T4 ===================== -->
+  <section class="stage" id="t4">
+    <div class="stage-head"><h2>Getaran motor kipas AHU-L3-02</h2><span class="pill t">Tahap 4</span><span class="pill invest">Butuh sensor getaran (investasi baru)</span></div>
+    <div class="grid g-2">
+      <div class="card">
+        <h3>Kecepatan getaran (RMS) 90 hari</h3>
+        <p class="caption">Zona ISO 10816-3, mesin kelompok 2, dudukan kaku. Proyeksi masuk zona D dalam 26 hari.</p>
+        <div id="chart-vib"></div>
+        <div class="legend"><span><i style="--c:var(--s1)"></i>RMS harian</span><span><i class="dash" style="--c:var(--s1)"></i>Proyeksi</span><span><i class="box" style="--c:#e8f5ec"></i>A–B baik</span><span><i class="box" style="--c:#fff4e0"></i>C terbatas</span><span><i class="box" style="--c:#fde8e8"></i>D berbahaya</span></div>
+      </div>
+      <div class="card">
+        <h3>Spektrum frekuensi (FFT)</h3>
+        <p class="caption">Puncak di frekuensi cacat outer race bearing (BPFO) dan harmoniknya.</p>
+        <div id="chart-fft"></div>
+        <div class="diag">
+          <p><span class="status st-warning">Waspada</span> · 3,6 mm/s, zona C</p>
+          <p><b>Dugaan:</b> cacat outer race bearing sisi non-drive.</p>
+          <p><b>Rekomendasi:</b> ganti bearing dalam 3 minggu, saat AHU-L3-01 dapat menanggung beban (N+1).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="tooltip" id="tip"></div>
+
+<script>
+// ---------- tiny SVG chart helpers (one y axis, thin 2 px lines, recessive grid, hover tooltip)
+const tip = document.getElementById('tip');
+function bindTips(root) {
+  root.querySelectorAll('[data-tip]').forEach((el) => {
+    el.addEventListener('mousemove', (e) => { tip.textContent = el.dataset.tip; tip.style.opacity = 1; tip.style.left = `${e.clientX + 12}px`; tip.style.top = `${e.clientY - 28}px`; });
+    el.addEventListener('mouseleave', () => { tip.style.opacity = 0; });
+  });
+}
+const fmt = (v, d = 1) => v.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+function lineChart(id, { w = 640, h = 260, xMin, xMax, yMin, yMax, yTicks, yFmt = (v) => v, xTicks = [], series = [], refs = [], bands = [], zones = [], marker, right = 70 }) {
+  const m = { l: 44, r: right, t: 12, b: 26 };
+  const X = (x) => m.l + ((x - xMin) / (xMax - xMin)) * (w - m.l - m.r);
+  const Y = (y) => m.t + (1 - (y - yMin) / (yMax - yMin)) * (h - m.t - m.b);
+  let s = `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img">`;
+  zones.forEach((z) => { s += `<rect x="${m.l}" y="${Y(Math.min(z.y1, yMax))}" width="${w - m.l - m.r}" height="${Y(z.y0) - Y(Math.min(z.y1, yMax))}" fill="${z.fill}"/><text x="${w - m.r + 6}" y="${(Y(z.y0) + Y(Math.min(z.y1, yMax))) / 2 + 4}" font-size="11" fill="#6e6e73">${z.label}</text>`; });
+  yTicks.forEach((t) => { s += `<line x1="${m.l}" x2="${w - m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="rgb(60 60 67 / .12)"/><text x="${m.l - 8}" y="${Y(t) + 4}" font-size="11" fill="#8e8e93" text-anchor="end">${yFmt(t)}</text>`; });
+  xTicks.forEach(([x, label]) => { s += `<text x="${X(x)}" y="${h - 6}" font-size="11" fill="#8e8e93" text-anchor="middle">${label}</text>`; });
+  if (marker) s += `<line x1="${X(marker.x)}" x2="${X(marker.x)}" y1="${m.t}" y2="${h - m.b}" stroke="#007aff" stroke-dasharray="3 3"/><text x="${X(marker.x) + 4}" y="${m.t + 10}" font-size="11" font-weight="600" fill="#007aff">${marker.label}</text>`;
+  bands.forEach((b) => { const pts = [...b.upper.map(([x, y]) => `${X(x)},${Y(y)}`), ...b.lower.slice().reverse().map(([x, y]) => `${X(x)},${Y(y)}`)].join(' '); s += `<polygon points="${pts}" fill="${b.color}" opacity=".13"/>`; });
+  refs.forEach((r) => { s += `<line x1="${m.l}" x2="${w - m.r}" y1="${Y(r.y)}" y2="${Y(r.y)}" stroke="${r.color}" stroke-width="1.2" stroke-dasharray="5 4"/><text x="${w - m.r + 6}" y="${Y(r.y) + 4}" font-size="11" font-weight="600" fill="${r.color}">${r.label}</text>`; });
+  series.forEach((se) => {
+    s += `<polyline points="${se.pts.map(([x, y]) => `${X(x)},${Y(y)}`).join(' ')}" fill="none" stroke="${se.color}" stroke-width="${se.width || 2}" stroke-linejoin="round" stroke-linecap="round"${se.dash ? ' stroke-dasharray="5 4"' : ''}/>`;
+    if (se.dots) se.pts.forEach(([x, y]) => { s += `<circle cx="${X(x)}" cy="${Y(y)}" r="3.2" fill="#fff" stroke="${se.color}" stroke-width="2"/>`; });
+    if (se.endLabel) { const [x, y] = se.pts.at(-1); s += `<text x="${X(x) + 6}" y="${Y(y) + 4}" font-size="11.5" font-weight="600" fill="#1d1d1f">${se.endLabel}</text>`; }
+    if (se.tips) se.pts.forEach(([x, y], i) => { s += `<circle class="hit" cx="${X(x)}" cy="${Y(y)}" r="10" data-tip="${se.tips[i]}"/>`; });
+  });
+  s += '</svg>';
+  const el = document.getElementById(id); el.innerHTML = s; bindTips(el);
+}
+
+// ---------- T1: battery IR increase (% of baseline), quarters Q3-2025 .. Q3-2027
+const Q = ['Q3-25', 'Q4-25', 'Q1-26', 'Q2-26', 'Q3-26', 'Q4-26', 'Q1-27', 'Q2-27', 'Q3-27'];
+const blocks = [
+  { n: 1, base: 3.02, pct: [0, 1, 2, 2, 3, 4] },
+  { n: 2, base: 3.00, pct: [0, 1.3, 5, 12.7, 24, 35], color: 'var(--s2)', slope: 11, rul: 124, band: 25, due: '10 Apr 2027' },
+  { n: 3, base: 3.01, pct: [0, 0.7, 1.7, 2.3, 3.3, 4.3] },
+  { n: 4, base: 3.03, pct: [0, 1, 3.6, 8.9, 17, 27.4], color: 'var(--s3)', slope: 10.4, rul: 201, band: 40, due: '26 Jun 2027' },
+  { n: 5, base: 3.00, pct: [0, 0.3, 1, 1.7, 2.7, 3.3] },
+  { n: 6, base: 3.00, pct: [0, 1.7, 6, 15, 27.3, 40.7], color: 'var(--s1)', slope: 13.4, rul: 64, band: 14, due: '9 Feb 2027' },
+];
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v.replace(/var\((.*)\)/, '$1')).trim() || v;
+const series = []; const bands = [];
+blocks.filter((b) => !b.color).forEach((b) => series.push({ pts: b.pct.map((p, i) => [i, p]), color: css('var(--muted)'), width: 1.5, tips: b.pct.map((p, i) => `Blok ${b.n} · ${Q[i]} · +${fmt(p)} %`) }));
+blocks.filter((b) => b.color).forEach((b) => {
+  const c = css(b.color); const last = b.pct.at(-1);
+  const proj = [5, 6, 7, 8].map((x) => [x, Math.min(last + b.slope * (x - 5), 78)]);
+  bands.push({ color: c, upper: proj.map(([x, y]) => [x, Math.min(y + (x - 5) * 3.2, 80)]), lower: proj.map(([x, y]) => [x, y - (x - 5) * 3.2]) });
+  series.push({ pts: proj, color: c, dash: true });
+  series.push({ pts: b.pct.map((p, i) => [i, p]), color: c, dots: true, tips: b.pct.map((p, i) => `Blok ${b.n} · ${Q[i]} · +${fmt(p)} % (${fmt(b.base * (1 + p / 100), 2)} mΩ)`) });
+});
+series.find((s) => s.dash && s.color === css('var(--s1)')).endLabel = 'Blok 6';
+series.find((s) => s.dash && s.color === css('var(--s2)')).endLabel = 'Blok 2';
+series.find((s) => s.dash && s.color === css('var(--s3)')).endLabel = 'Blok 4';
+lineChart('chart-ir', {
+  xMin: 0, xMax: 8, yMin: 0, yMax: 80, yTicks: [0, 20, 40, 60, 80], yFmt: (v) => `${v} %`, right: 92,
+  xTicks: Q.map((q, i) => [i, q]), series, bands, marker: { x: 5, label: 'Hari ini' },
+  refs: [{ y: 25, label: 'Waspada +25 %', color: css('var(--warning)') }, { y: 50, label: 'Kritis +50 %', color: css('var(--critical)') }],
+});
+document.getElementById('rul-rows').innerHTML = blocks.slice().sort((a, b) => (a.rul ?? 999) - (b.rul ?? 999)).map((b) => {
+  const last = b.pct.at(-1); const st = last >= 50 ? ['critical', 'Kritis'] : last >= 25 ? ['warning', 'Waspada'] : last >= 15 ? ['watch', 'Pantau'] : ['ok', 'Normal'];
+  const rul = b.rul ? `${b.rul} hari <span style="color:var(--label-secondary)">±${b.band}</span>` : '&gt; 1 tahun';
+  const width = b.rul ? Math.max(6, Math.min(100, b.rul / 365 * 100)) : 100;
+  const barColor = b.rul && b.rul < 90 ? 'var(--critical)' : b.rul ? 'var(--warning)' : 'var(--ok)';
+  return `<tr><td><b>Blok ${b.n}</b></td><td class="num">${fmt(b.base * (1 + last / 100), 2)} mΩ</td><td class="num">+${fmt(last)} %</td><td><span class="status st-${st[0]}">${st[1]}</span></td>
+    <td><div class="rul" title="${b.due ? `Perkiraan capai kritis ${b.due}` : ''}"><div class="track"><div class="bar" style="--c:${barColor};width:${width}%"></div></div><span style="white-space:nowrap">${rul}</span></div></td></tr>`;
+}).join('');
+
+// ---------- T1 timeline (7 Des 2026 .. 28 Feb 2027)
+(function timeline() {
+  const w = 1200; const h = 104; const d0 = new Date('2026-12-07'); const d1 = new Date('2027-02-28');
+  const X = (d) => 20 + ((new Date(d) - d0) / (d1 - d0)) * (w - 40);
+  let s = `<svg viewBox="0 0 ${w} ${h}" width="100%">`;
+  s += `<line x1="20" x2="${w - 20}" y1="52" y2="52" stroke="rgb(60 60 67 / .25)" stroke-width="2"/>`;
+  s += `<rect x="${X('2027-01-26')}" y="44" width="${X('2027-02-23') - X('2027-01-26')}" height="16" rx="8" fill="${css('var(--critical)')}" opacity=".14"/>`;
+  s += `<rect x="${X('2026-12-07')}" y="49" width="${X('2027-01-21') - X('2026-12-07')}" height="6" rx="3" fill="${css('var(--blue)')}" opacity=".35"/>`;
+  s += `<text x="${(X('2026-12-07') + X('2027-01-21')) / 2}" y="40" font-size="11.5" fill="#6e6e73" text-anchor="middle">lead time 45 hari</text>`;
+  const ev = [
+    ['2026-12-07', 'Hari ini: pesan 3 blok', '#007aff', 'start'],
+    ['2027-01-21', 'Blok tiba', '#007aff', 'middle'],
+    ['2027-01-27', 'Jendela MOP: ganti 3 blok', css('var(--ok)'), 'middle'],
+    ['2027-02-09', 'Blok 6 capai kritis (±14 hari)', css('var(--critical)'), 'middle'],
+  ];
+  ev.forEach(([d, label, c, anchor], i) => {
+    // Events close in time alternate above and below the line so labels never overlap.
+    const x = X(d); const up = i !== 1;
+    s += `<circle cx="${x}" cy="52" r="6" fill="#fff" stroke="${c}" stroke-width="2.5"/>`;
+    s += `<text x="${anchor === 'start' ? x - 4 : x}" y="${up ? 30 : 82}" font-size="12.5" font-weight="600" fill="${c}" text-anchor="${anchor}">${label}</text>`;
+    s += `<text x="${anchor === 'start' ? x - 4 : x}" y="${up ? 16 : 98}" font-size="11" fill="#8e8e93" text-anchor="${anchor}">${new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</text>`;
+  });
+  s += '</svg>';
+  document.getElementById('timeline').innerHTML = s;
+})();
+
+// ---------- T2: Gantt and queue
+const days = ['Sen 7', 'Sel 8', 'Rab 9', 'Kam 10', 'Jum 11', 'Sab 12', 'Min 13'];
+const wos = [
+  { id: 'WO-1042', job: 'Ukur ulang IR UPS-03 string 1', who: 0, d: 0, len: 1, risk: 0.82, due: 'Sel 8' },
+  { id: 'WO-1045', job: 'Bersihkan kondensor CRAC-H2-03', who: 1, d: 0, len: 1, risk: 0.78, due: 'Sen 7' },
+  { id: 'WO-1044', job: 'Pesan 3 blok VRLA 12 V 150 Ah', who: 3, d: 0, len: 1, risk: 0.70, due: 'Sel 8' },
+  { id: 'WO-1051', job: 'Cek bearing AHU-L3-02', who: 2, d: 1, len: 1, risk: 0.63, due: 'Rab 9' },
+  { id: 'WO-1039', job: 'Uji beban bulanan GEN-02', who: 0, d: 2, len: 2, risk: 0.55, due: 'Kam 10' },
+  { id: 'WO-1047', job: 'Kalibrasi sensor T-H5-B-03', who: 2, d: 2, len: 1, risk: 0.41, due: 'Jum 11' },
+  { id: 'WO-1050', job: 'Termografi panel PDU-L3', who: 1, d: 4, len: 1, risk: 0.28, due: 'Min 13' },
+  { id: 'WO-1053', job: 'PM filter CRAC-H5-01', who: 1, d: 2, len: 1, risk: 0.22, due: 'Min 13' },
+];
+const people = ['Teknisi A', 'Teknisi B', 'Teknisi C', 'Shift Leader'];
+let g = '<div class="h"></div>' + days.map((d, i) => `<div class="h${i === 0 ? ' today' : ''}">${d}</div>`).join('');
+people.forEach((p, r) => {
+  g += `<div class="who">${p}</div><div class="lane">`;
+  wos.filter((w) => w.who === r).forEach((w) => {
+    const cls = w.risk >= 0.7 ? 'r-high' : w.risk >= 0.5 ? 'r-mid' : 'r-low';
+    g += `<div class="wo ${cls}" style="left:calc(${w.d} * 100% / 7 + 3px);width:calc(${w.len} * 100% / 7 - 6px)" data-tip="${w.id} · ${w.job} · risiko ${fmt(w.risk, 2)} · batas ${w.due}">${w.id}<small>${w.job}</small></div>`;
+  });
+  g += '</div>';
+});
+document.getElementById('gantt').innerHTML = g; bindTips(document.getElementById('gantt'));
+document.getElementById('queue').innerHTML = wos.slice().sort((a, b) => b.risk - a.risk).map((w) => {
+  const st = w.risk >= 0.7 ? 'critical' : w.risk >= 0.5 ? 'warning' : 'ok';
+  return `<tr><td>${w.id}</td><td>${w.job}</td><td class="num"><span class="status st-${st}">${fmt(w.risk, 2)}</span></td><td>${w.due}</td></tr>`;
+}).join('');
+
+// ---------- T3: CRAC anomaly score, hourly for 7 days
+const rnd = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const hours = 168; const crac = [];
+[11, 23, 37].forEach((seed, k) => { const r = rnd(seed); crac.push({ name: `CRAC-H2-0${[1, 2, 4][k]}`, pts: Array.from({ length: hours }, (_, i) => [i, 0.16 + 0.1 * r() + 0.04 * Math.sin(i / 3.8)]) }); });
+{ const r = rnd(5); crac.push({ name: 'CRAC-H2-03', pts: Array.from({ length: hours }, (_, i) => [i, Math.min(0.95, 0.2 + 0.08 * r() + (i > 110 ? Math.pow((i - 110) / 58, 1.6) * 0.62 : 0))]) }); }
+lineChart('chart-crac', {
+  xMin: 0, xMax: hours - 1, yMin: 0, yMax: 1, yTicks: [0, 0.25, 0.5, 0.75, 1], yFmt: (v) => fmt(v, 2), right: 84,
+  xTicks: [0, 24, 48, 72, 96, 120, 144].map((x, i) => [x, ['1 Des', '2 Des', '3 Des', '4 Des', '5 Des', '6 Des', '7 Des'][i]]),
+  refs: [{ y: 0.7, label: 'Ambang 0,70', color: css('var(--critical)') }],
+  series: [
+    ...crac.slice(0, 3).map((c) => ({ pts: c.pts, color: css('var(--muted)'), width: 1.3 })),
+    { pts: crac[3].pts, color: css('var(--s1)'), endLabel: 'H2-03', tips: crac[3].pts.map(([x, y]) => `CRAC-H2-03 · ${Math.floor(x / 24) + 1} Des ${String(x % 24).padStart(2, '0')}.00 · skor ${fmt(y, 2)}`) },
+  ],
+});
+document.getElementById('contrib').innerHTML = [
+  ['Arus kompresor', 12, '+12 %'], ['Tekanan discharge', 9, '+9 %'], ['Tekanan suction', 6, '−6 %'], ['Superheat', 4, '+4 K'], ['Suhu udara supply', 3, '+1,4 °C'],
+].map(([l, v, t]) => `<span>${l}</span><div class="b" style="width:${v / 12 * 100}%"></div><span class="v">${t}</span>`).join('');
+
+// ---------- T4: vibration RMS (90 days) with ISO 10816-3 zones, and spectrum
+{
+  const r = rnd(99);
+  const pts = Array.from({ length: 90 }, (_, i) => [i, +(1.15 + 0.12 * r() + (i > 55 ? Math.pow((i - 55) / 34, 1.5) * 2.35 : 0)).toFixed(2)]);
+  const last = pts.at(-1)[1];
+  lineChart('chart-vib', {
+    xMin: 0, xMax: 118, yMin: 0, yMax: 6, yTicks: [0, 1.4, 2.8, 4.5, 6], yFmt: (v) => fmt(v, 1), right: 84,
+    xTicks: [[0, '8 Sep'], [30, '8 Okt'], [60, '7 Nov'], [89, 'Hari ini'], [115, '+26 hari']],
+    zones: [{ y0: 0, y1: 2.8, fill: '#e8f5ec', label: 'A–B' }, { y0: 2.8, y1: 4.5, fill: '#fff4e0', label: 'C' }, { y0: 4.5, y1: 6, fill: '#fde8e8', label: 'D' }],
+    series: [
+      { pts, color: css('var(--s1)'), tips: pts.map(([x, y]) => `Hari ${x - 89} · ${fmt(y, 2)} mm/s`) },
+      { pts: [[89, last], [115, 4.5], [118, 4.75]], color: css('var(--s1)'), dash: true },
+    ],
+  });
+  const peaks = { 24.5: 0.6, 49: 0.35, 87.3: 2.4, 174.6: 1.3, 261.9: 0.7 };
+  const r2 = rnd(7); let s = '<svg viewBox="0 0 520 260" width="100%">';
+  const X = (f) => 44 + (f / 300) * 450; const Y = (a) => 234 - (a / 2.6) * 216;
+  [0, 0.5, 1, 1.5, 2, 2.5].forEach((t) => { s += `<line x1="44" x2="494" y1="${Y(t)}" y2="${Y(t)}" stroke="rgb(60 60 67 / .12)"/><text x="36" y="${Y(t) + 4}" font-size="11" fill="#8e8e93" text-anchor="end">${fmt(t, 1)}</text>`; });
+  for (let f = 2; f < 300; f += 2.5) { const a = 0.05 + 0.08 * r2(); s += `<line x1="${X(f)}" x2="${X(f)}" y1="${Y(0)}" y2="${Y(a)}" stroke="#c7c7cc" stroke-width="1.5"/>`; }
+  Object.entries(peaks).forEach(([f, a]) => { const bp = [87.3, 174.6, 261.9].includes(+f); const c = bp ? css('var(--s1)') : '#8e8e93'; s += `<line x1="${X(+f)}" x2="${X(+f)}" y1="${Y(0)}" y2="${Y(a)}" stroke="${c}" stroke-width="3" stroke-linecap="round"/><rect class="hit" x="${X(+f) - 8}" y="${Y(a) - 4}" width="16" height="${Y(0) - Y(a) + 4}" data-tip="${fmt(+f, 1)} Hz · ${fmt(a, 2)} mm/s"/>`; });
+  s += `<text x="${X(87.3) + 6}" y="${Y(2.4) + 4}" font-size="11.5" font-weight="600" fill="#1d1d1f">BPFO 87,3 Hz</text>`;
+  s += `<text x="${X(174.6) + 6}" y="${Y(1.3) + 4}" font-size="11" fill="#6e6e73">2× BPFO</text><text x="${X(261.9) + 6}" y="${Y(0.7) + 4}" font-size="11" fill="#6e6e73">3×</text>`;
+  s += `<text x="${X(24.5)}" y="${Y(0.6) - 6}" font-size="11" fill="#6e6e73" text-anchor="middle">1× putaran</text>`;
+  [0, 50, 100, 150, 200, 250, 300].forEach((f) => { s += `<text x="${X(f)}" y="252" font-size="11" fill="#8e8e93" text-anchor="middle">${f}${f === 300 ? ' Hz' : ''}</text>`; });
+  s += `<text x="44" y="12" font-size="11" fill="#8e8e93">mm/s</text></svg>`;
+  const el = document.getElementById('chart-fft'); el.innerHTML = s; bindTips(el);
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { formatNumber } from '../format.js';
+import { intlLocale, t } from '../i18n.js';
 
 /**
  * Single-series line chart with reference lines, crosshair and keyboard-accessible tooltip.
@@ -97,8 +98,8 @@ const timeTicks = computed(() => {
     ticks.push({
       value: time,
       label: interval >= DAY_MS || (date.getHours() === 0 && interval >= 6 * HOUR_MS)
-        ? date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
-        : date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+        ? date.toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short' })
+        : date.toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' }),
     });
   }
   return ticks;
@@ -207,7 +208,7 @@ const formatValue = (value) => `${formatNumber(value, props.decimals)}${props.un
         :width="plotWidth"
         :height="plotHeight"
         tabindex="0"
-        :aria-label="`${label}. Gunakan panah kiri dan kanan untuk membaca nilai.`"
+        :aria-label="t('chart.keyboardHint', { label })"
         @pointermove="handlePointerMove"
         @pointerleave="activeIndex = null"
         @focus="activeIndex = validPoints.length - 1"
@@ -219,7 +220,7 @@ const formatValue = (value) => `${formatNumber(value, props.decimals)}${props.un
       <strong class="tabular">{{ formatValue(activePoint.y) }}</strong>
       <span>{{ formatX(activePoint.x) }}</span>
     </div>
-    <p v-if="!validPoints.length" class="empty">Tidak ada data pada rentang ini</p>
+    <p v-if="!validPoints.length" class="empty">{{ t('chart.empty') }}</p>
   </div>
 </template>
 

@@ -1,20 +1,13 @@
 <script setup>
+import { t } from '../i18n.js';
+
 // Small capsule naming where information comes from. Used sparingly, only where sources must be told apart.
-const KINDS = {
-  simulation: { label: 'Simulasi', description: 'Angka buatan generator simulasi, bukan dari BMS' },
-  bms: { label: 'BMS', description: 'Data dari BMS / service report' },
-  claude: { label: 'Claude', description: 'Disusun Claude dari dokumen SOP' },
-  template: { label: 'Templat', description: 'Claude tidak tersedia, saran dari templat SOP' },
-  placeholder: { label: 'Contoh', description: 'Dokumen contoh, ganti dengan dokumen resmi NeutraDC' },
-  summary: { label: 'Ringkasan', description: 'Ringkasan oleh tim, periksa dokumen asli' },
-  site_visit: { label: 'Kunjungan', description: 'Disebut narasumber saat kunjungan' },
-  assumption: { label: 'Asumsi', description: 'Penempatan oleh tim, belum dari denah resmi' },
-};
+// Kinds: simulation, bms, claude, template, placeholder, summary, site_visit, assumption (see locales, sourceLabel.*).
 defineProps({ kind: { type: String, required: true } });
 </script>
 
 <template>
-  <span :class="['source-label', `kind-${kind}`]" :title="KINDS[kind].description">{{ KINDS[kind].label }}</span>
+  <span :class="['source-label', `kind-${kind}`]" :title="t(`sourceLabel.${kind}.description`)">{{ t(`sourceLabel.${kind}.label`) }}</span>
 </template>
 
 <style scoped>

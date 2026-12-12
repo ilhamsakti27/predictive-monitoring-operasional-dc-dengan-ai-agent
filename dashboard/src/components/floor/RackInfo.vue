@@ -4,6 +4,7 @@ import Sparkline from '../Sparkline.vue';
 import { describeRackPosition } from '../../data/floorPlan.js';
 import { THRESHOLDS } from '../../thresholds.js';
 import { SEVERITY_LABEL, STATUS_LABEL, formatNumber, formatTime } from '../../format.js';
+import { t } from '../../i18n.js';
 
 // One rack on the floor plan: where it stands, its latest reading and alarm, and a link to its 7-day charts.
 const props = defineProps({
@@ -21,14 +22,14 @@ const displayStatus = computed(() => props.status || 'none');
   <div class="rack-info">
     <button type="button" class="plain back" @click="emit('back')">‹ {{ position.hallName }}</button>
     <span :class="['status', `status-${displayStatus}`]"><span class="status-dot" /> {{ STATUS_LABEL[displayStatus] }}</span>
-    <h3>Rak {{ rack.rackId }}</h3>
+    <h3>{{ t('rackInfo.rack', { id: rack.rackId }) }}</h3>
 
     <dl class="location">
-      <div><dt>Lantai</dt><dd>{{ position.floorName }}</dd></div>
-      <div><dt>Ruang</dt><dd>{{ position.hallName }}</dd></div>
-      <div><dt>Baris</dt><dd>{{ position.rowText }}</dd></div>
-      <div><dt>Posisi</dt><dd>{{ position.positionText }}</dd></div>
-      <div><dt>Sensor</dt><dd>{{ rack.id }}</dd></div>
+      <div><dt>{{ t('rackInfo.floor') }}</dt><dd>{{ position.floorName }}</dd></div>
+      <div><dt>{{ t('rackInfo.room') }}</dt><dd>{{ position.hallName }}</dd></div>
+      <div><dt>{{ t('rackInfo.row') }}</dt><dd>{{ position.rowText }}</dd></div>
+      <div><dt>{{ t('rackInfo.position') }}</dt><dd>{{ position.positionText }}</dd></div>
+      <div><dt>{{ t('rackInfo.sensor') }}</dt><dd>{{ rack.id }}</dd></div>
     </dl>
 
     <template v-if="rack.hasReading">
@@ -39,17 +40,17 @@ const displayStatus = computed(() => props.status || 'none');
       <Sparkline
         :class="`status-${rack.statusByMetric.temperature}`"
         :values="rack.temperatureTrend"
-        :references="[THRESHOLDS.temperature.warningC, THRESHOLDS.temperature.criticalC]"
+        :references="[THRESHOLDS.temperature.preAlarmHighC, THRESHOLDS.temperature.alarmHighC]"
         :height="32"
       />
-      <p class="caption">Suhu inlet 6 jam terakhir · diperbarui {{ formatTime(rack.recordedAt) }}</p>
+      <p class="caption">{{ t('rackInfo.trend', { time: formatTime(rack.recordedAt) }) }}</p>
     </template>
-    <p v-else class="caption">Belum ada data sensor untuk rak ini.</p>
+    <p v-else class="caption">{{ t('rackInfo.noSensorData') }}</p>
 
     <RouterLink v-if="finding" :to="{ path: '/monitoring', query: { finding: finding.id } }" :class="['alarm', `status-${displayStatus}`]">
-      <span class="status-dot" /> Alarm {{ SEVERITY_LABEL[finding.severity].toLowerCase() }}: {{ finding.analysis.problem_name }}
+      <span class="status-dot" /> {{ t('rackInfo.alarm', { severity: SEVERITY_LABEL[finding.severity], problem: finding.analysis.problem_name }) }}
     </RouterLink>
-    <RouterLink :to="{ path: '/monitoring', query: { asset: rack.id } }" class="open-charts">Lihat grafik 7 hari</RouterLink>
+    <RouterLink :to="{ path: '/monitoring', query: { asset: rack.id } }" class="open-charts">{{ t('rackInfo.openCharts') }}</RouterLink>
   </div>
 </template>
 

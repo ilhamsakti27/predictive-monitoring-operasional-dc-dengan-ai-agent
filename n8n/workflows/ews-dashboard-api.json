@@ -22,7 +22,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Latest run, every rack of the inventory with its latest reading and 6-hour temperature trend,\n-- and the 200 most recent findings, as one JSON document.\nWITH latest_run AS (\n  SELECT * FROM runs ORDER BY created_at DESC LIMIT 1\n), latest_reading AS (\n  SELECT max(recorded_at) AS recorded_at FROM rack_readings\n), rack_summary AS (\n  SELECT readings.sensor_id,\n         max(readings.recorded_at) AS recorded_at,\n         (array_agg(readings.temperature_c ORDER BY readings.recorded_at DESC))[1] AS temperature_c,\n         (array_agg(readings.humidity_pct ORDER BY readings.recorded_at DESC))[1] AS humidity_pct,\n         json_agg(readings.temperature_c ORDER BY readings.recorded_at) AS temperature_trend\n  FROM rack_readings readings, latest_reading\n  WHERE readings.recorded_at > latest_reading.recorded_at - interval '6 hours'\n  GROUP BY readings.sensor_id\n)\nSELECT json_build_object(\n  'run', (SELECT row_to_json(latest_run) FROM latest_run),\n  'racks', COALESCE((SELECT json_agg(json_build_object(\n              'rack_id', racks.rack_id, 'sensor_id', racks.sensor_id, 'site', racks.site, 'floor', racks.floor, 'hall', racks.hall,\n              'row_label', racks.row_label, 'position', racks.position, 'recorded_at', rack_summary.recorded_at,\n              'temperature_c', rack_summary.temperature_c, 'humidity_pct', rack_summary.humidity_pct,\n              'temperature_trend', rack_summary.temperature_trend) ORDER BY racks.hall, racks.row_label, racks.position)\n            FROM racks LEFT JOIN rack_summary ON rack_summary.sensor_id = racks.sensor_id), '[]'::json),\n  'findings', COALESCE((SELECT json_agg(recent ORDER BY recent.created_at DESC, recent.id DESC)\n                        FROM (SELECT * FROM findings ORDER BY created_at DESC, id DESC LIMIT 200) recent), '[]'::json)\n) AS data;",
+        "query": "-- Latest run, every rack of the inventory with its latest reading and 6-hour temperature trend,\n-- and the 200 most recent findings, as one JSON document.\nWITH latest_run AS (\n  SELECT * FROM runs ORDER BY created_at DESC LIMIT 1\n), latest_reading AS (\n  SELECT max(recorded_at) AS recorded_at FROM rack_readings\n), rack_summary AS (\n  SELECT readings.sensor_id,\n         max(readings.recorded_at) AS recorded_at,\n         (array_agg(readings.temperature_c ORDER BY readings.recorded_at DESC))[1] AS temperature_c,\n         (array_agg(readings.humidity_pct ORDER BY readings.recorded_at DESC))[1] AS humidity_pct,\n         json_agg(readings.temperature_c ORDER BY readings.recorded_at) AS temperature_trend\n  FROM rack_readings readings, latest_reading\n  WHERE readings.recorded_at > latest_reading.recorded_at - interval '6 hours'\n  GROUP BY readings.sensor_id\n)\nSELECT json_build_object(\n  'run', (SELECT row_to_json(latest_run) FROM latest_run),\n  'racks', COALESCE((SELECT json_agg(json_build_object(\n              'rack_id', racks.rack_id, 'sensor_id', racks.sensor_id, 'site', racks.site, 'floor', racks.floor, 'hall', racks.hall,\n              'row_label', racks.row_label, 'position', racks.position, 'recorded_at', rack_summary.recorded_at,\n              'temperature_c', rack_summary.temperature_c, 'humidity_pct', rack_summary.humidity_pct,\n              'temperature_trend', rack_summary.temperature_trend) ORDER BY racks.hall, racks.row_label, racks.position)\n            FROM racks LEFT JOIN rack_summary ON rack_summary.sensor_id = racks.sensor_id), '[]'::json),\n  'findings', COALESCE((SELECT json_agg(recent ORDER BY recent.created_at DESC, recent.id DESC)\n                        FROM (SELECT findings.*,\n                                     -- execution record of the ticket's procedures (SOP-PROC-01), oldest first\n                                     COALESCE((SELECT json_agg(log ORDER BY log.recorded_at, log.id) FROM procedure_logs log WHERE log.finding_id = findings.id), '[]'::json) AS procedure_log,\n                                     -- response (ack) and escalation events, oldest first; root-cause analysis; same asset in the 90 days before\n                                     COALESCE((SELECT json_agg(ticket_event ORDER BY ticket_event.recorded_at, ticket_event.id) FROM finding_events ticket_event WHERE ticket_event.finding_id = findings.id), '[]'::json) AS events,\n                                     (SELECT row_to_json(rca) FROM rca_reports rca WHERE rca.finding_id = findings.id) AS rca,\n                                     (SELECT json_build_object('count', count(*), 'last_id', max(previous.id), 'last_at', max(previous.created_at))\n                                      FROM findings previous WHERE previous.asset = findings.asset AND previous.module = findings.module AND previous.id < findings.id\n                                        AND previous.created_at > findings.created_at - interval '90 days') AS recurrence\n                              FROM findings ORDER BY created_at DESC, id DESC LIMIT 200) recent), '[]'::json)\n) AS data;",
         "options": {}
       },
       "id": "b0000000-0000-4000-8000-000000000002",
@@ -213,6 +213,1555 @@
         440,
         600
       ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "ews/asset",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000020",
+      "name": "GET /ews/asset",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        800
+      ],
+      "webhookId": "b0000000-0000-4000-9000-000000000020"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Shapes ?module=&asset= like a finding, so \"Describe asset\" runs the same code as the pipeline (attach-asset-context.js).\nconst query = $json.query || {};\nconst module = ['temperature', 'battery', 'genset'].includes(query.module) ? query.module : null;\nreturn { json: { module, asset: String(query.asset || '').slice(0, 64), severity: 'WATCH', playbooks: [], detected_at: new Date().toISOString() } };"
+      },
+      "id": "b0000000-0000-4000-8000-000000000021",
+      "name": "Asset query",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "@code:attach-asset-context.js"
+      },
+      "id": "b0000000-0000-4000-8000-000000000022",
+      "name": "Describe asset",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.module ? { items: $json.asset_profile.items } : { error: 'module must be temperature, battery or genset' }) }}",
+        "options": {
+          "responseCode": "={{ $json.module ? 200 : 400 }}"
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000023",
+      "name": "Respond asset",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ews/procedure-log",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000024",
+      "name": "POST /ews/procedure-log",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1000
+      ],
+      "webhookId": "b0000000-0000-4000-9000-000000000024"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Appends one event to the execution record of a procedure on a ticket (SOP-PROC-01). Append-only.\n-- Accepted only for a procedure listed on the finding: 'start' once, then 'step' and 'close' until it is closed.\nWITH entry AS (\n  SELECT * FROM jsonb_to_record($1::jsonb)\n    AS entry(finding_id bigint, procedure_id text, event text, step_no int, actor text, verifier text, note text)\n), started AS (\n  SELECT EXISTS (SELECT 1 FROM procedure_logs log, entry WHERE log.finding_id = entry.finding_id AND log.procedure_id = entry.procedure_id AND log.event = 'start') AS yes\n), closed AS (\n  SELECT EXISTS (SELECT 1 FROM procedure_logs log, entry WHERE log.finding_id = entry.finding_id AND log.procedure_id = entry.procedure_id AND log.event = 'close') AS yes\n)\nINSERT INTO procedure_logs (finding_id, procedure_id, event, step_no, actor, verifier, note)\nSELECT entry.finding_id, entry.procedure_id, entry.event, entry.step_no, trim(entry.actor), NULLIF(trim(entry.verifier), ''), NULLIF(trim(entry.note), '')\nFROM entry\nJOIN findings ON findings.id = entry.finding_id\nCROSS JOIN started CROSS JOIN closed\nWHERE findings.procedures @> jsonb_build_array(jsonb_build_object('id', entry.procedure_id))\n  AND NOT closed.yes\n  AND (entry.event = 'start') = NOT started.yes\nRETURNING *;",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json.body) }}"
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000025",
+      "name": "Save procedure log",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        1000
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ewsPostgresCred1",
+          "name": "EWS Postgres"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.id ? { ok: true, entry: $json } : $json.error ? { ok: false, error: 'invalid entry: event, step_no and actor are required' } : { ok: false, error: 'not allowed: procedure not on this finding, not started, or already closed' }) }}",
+        "options": {
+          "responseCode": "={{ $json.id ? 200 : $json.error ? 400 : 409 }}"
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000026",
+      "name": "Respond procedure log",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        440,
+        1000
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "ews/customers",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000030",
+      "name": "GET /ews/customers",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1200
+      ],
+      "webhookId": "b0000000-0000-4000-9000-000000000030"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Customer relations and capacity overview, as one JSON document:\n--   halls      capacity per data hall (DCIM): racks, rented racks, design kW, contracted kW, measured IT load\n--   customers  contract, racks with power, open alarms, temperature compliance over 30 days, 20 latest reports\n-- Open alarm = WARNING or worse on the customer's racks in the last 7 days, not reviewed and no EOP closed.\nWITH rack_power AS (\n  SELECT racks.rack_id, racks.hall, racks.floor, racks.sensor_id, racks.power_capacity_kw, COALESCE(racks.it_load_kw, 0) AS it_load_kw,\n         customer_racks.customer_id, customer_racks.contracted_kw, customer_racks.since\n  FROM racks LEFT JOIN customer_racks ON customer_racks.rack_id = racks.rack_id\n), compliance AS (\n  SELECT rack_power.customer_id, count(*) AS samples,\n         count(*) FILTER (WHERE readings.temperature_c BETWEEN customers.sla_temp_min_c AND customers.sla_temp_max_c) AS temp_ok\n  FROM rack_power\n  JOIN customers ON customers.id = rack_power.customer_id\n  JOIN rack_readings readings ON readings.sensor_id = rack_power.sensor_id\n  WHERE readings.recorded_at > now() - interval '30 days'\n  GROUP BY rack_power.customer_id\n), open_alarms AS (\n  SELECT rack_power.customer_id, findings.id, findings.severity, findings.created_at, rack_power.rack_id,\n         findings.analysis->>'problem_name' AS problem_name\n  FROM rack_power\n  JOIN findings ON findings.module = 'temperature' AND findings.asset = rack_power.sensor_id\n  WHERE rack_power.customer_id IS NOT NULL\n    AND findings.created_at > now() - interval '7 days'\n    AND findings.severity IN ('WARNING', 'CRITICAL', 'EMERGENCY')\n    AND findings.review_verdict IS NULL\n    AND NOT EXISTS (SELECT 1 FROM procedure_logs log WHERE log.finding_id = findings.id AND log.event = 'close')\n)\nSELECT json_build_object(\n  'halls', (SELECT COALESCE(json_agg(hall_row ORDER BY hall_row.hall), '[]'::json) FROM (\n      SELECT hall, min(floor) AS floor, count(*) AS rack_total, count(customer_id) AS rack_rented,\n             sum(power_capacity_kw) AS capacity_kw, COALESCE(sum(contracted_kw), 0) AS contracted_kw, sum(it_load_kw) AS it_load_kw\n      FROM rack_power GROUP BY hall) hall_row),\n  'customers', COALESCE((SELECT json_agg(json_build_object(\n      'id', customers.id, 'name', customers.name, 'segment', customers.segment, 'account_manager', customers.account_manager,\n      'contact_name', customers.contact_name, 'contact_email', customers.contact_email, 'language', customers.language,\n      'contract', json_build_object('number', customers.contract_no, 'service', customers.service,\n                                    'start', customers.contract_start, 'end', customers.contract_end,\n                                    'auto_renew', customers.auto_renew, 'renewal_status', customers.renewal_status,\n                                    'power_feed', customers.power_feed, 'days_left', customers.contract_end - (now() AT TIME ZONE 'Asia/Jakarta')::date),\n      'sla', json_build_object('temp_min_c', customers.sla_temp_min_c, 'temp_max_c', customers.sla_temp_max_c,\n                               'rh_min_pct', customers.sla_rh_min_pct, 'rh_max_pct', customers.sla_rh_max_pct,\n                               'power_availability_pct', customers.sla_power_availability_pct),\n      'racks', COALESCE((SELECT json_agg(json_build_object('rack_id', rack_id, 'hall', hall, 'floor', floor, 'contracted_kw', contracted_kw,\n                                                           'capacity_kw', power_capacity_kw, 'it_load_kw', it_load_kw, 'since', since) ORDER BY rack_id)\n                         FROM rack_power WHERE rack_power.customer_id = customers.id), '[]'::json),\n      'contracted_kw', (SELECT COALESCE(sum(contracted_kw), 0) FROM rack_power WHERE rack_power.customer_id = customers.id),\n      'it_load_kw', (SELECT COALESCE(sum(it_load_kw), 0) FROM rack_power WHERE rack_power.customer_id = customers.id),\n      'temp_compliance_30d_pct', (SELECT floor(temp_ok * 1000.0 / NULLIF(samples, 0)) / 10 FROM compliance WHERE compliance.customer_id = customers.id),\n      'open_alarms', COALESCE((SELECT json_agg(json_build_object('id', id, 'severity', severity, 'created_at', created_at, 'rack_id', rack_id, 'problem_name', problem_name)\n                                ORDER BY created_at DESC) FROM open_alarms WHERE open_alarms.customer_id = customers.id), '[]'::json),\n      'reports', COALESCE((SELECT json_agg(recent ORDER BY recent.created_at DESC) FROM (\n          SELECT id, period_start, period_end, language, summary, subject, status, created_at, created_by, sent_at, sent_to, sent_by, send_mode\n          FROM customer_reports WHERE customer_reports.customer_id = customers.id ORDER BY created_at DESC LIMIT 20) recent), '[]'::json)\n  ) ORDER BY customers.id) FROM customers), '[]'::json)\n) AS data;",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify({}) }}"
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000031",
+      "name": "Load customers",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        1200
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ewsPostgresCred1",
+          "name": "EWS Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Adds the send mode, so the page can say where \"Send\" will deliver (test: internal address; live: customer).\n// Only the number of internal recipients is returned: the page may be shown on a screen, the addresses stay private.\nconst live = ($env.CUSTOMER_REPORT_MODE || '').toLowerCase() === 'live';\nconst internal = String($env.EMAIL_TO || '').split(/[,;]/).map((address) => address.trim()).filter(Boolean);\nreturn { json: { ...$json.data, send_mode: live ? 'live' : 'test', test_recipient_count: live ? null : internal.length } };"
+      },
+      "id": "b0000000-0000-4000-8000-000000000032",
+      "name": "Add send mode",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        1200
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000033",
+      "name": "Respond customers",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        1200
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ews/customer-report/preview",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000034",
+      "name": "POST /ews/customer-report/preview",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1400
+      ],
+      "webhookId": "b0000000-0000-4000-9000-000000000034"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Monthly service report data per customer for one period: one row per customer, as { report }.\r\n-- Period in WIB; the end is exclusive. Default: the previous calendar month (used by the monthly schedule).\r\nWITH request AS (\r\n  SELECT NULLIF(query.customer_id, '') AS customer_id,\r\n         COALESCE(NULLIF(query.period_start, '')::timestamptz,\r\n                  date_trunc('month', (now() AT TIME ZONE 'Asia/Jakarta') - interval '1 month') AT TIME ZONE 'Asia/Jakarta') AS period_start,\r\n         COALESCE(NULLIF(query.period_end, '')::timestamptz,\r\n                  date_trunc('month', now() AT TIME ZONE 'Asia/Jakarta') AT TIME ZONE 'Asia/Jakarta') AS period_end,\r\n         NULLIF(query.language, '') AS language,\r\n         NULLIF(query.created_by, '') AS created_by\r\n  FROM jsonb_to_record($1::jsonb) AS query(customer_id text, period_start text, period_end text, language text, created_by text)\r\n), selected AS (\r\n  SELECT customers.* FROM customers, request\r\n  WHERE request.customer_id IS NULL OR customers.id = request.customer_id\r\n), readings AS (\r\n  -- Each reading counts for the time until the next one (capped at 15 minutes, the slowest BMS interval).\r\n  SELECT customer_racks.customer_id, racks.rack_id, readings.temperature_c, readings.humidity_pct, runs.source,\r\n         LEAST(COALESCE(EXTRACT(EPOCH FROM lead(readings.recorded_at) OVER (PARTITION BY readings.sensor_id ORDER BY readings.recorded_at)\r\n                                         - readings.recorded_at) / 60, 10), 15) AS minutes\r\n  FROM selected\r\n  JOIN customer_racks ON customer_racks.customer_id = selected.id\r\n  JOIN racks ON racks.rack_id = customer_racks.rack_id\r\n  JOIN rack_readings readings ON readings.sensor_id = racks.sensor_id\r\n  LEFT JOIN runs ON runs.id = readings.run_id\r\n  CROSS JOIN request\r\n  WHERE readings.recorded_at >= request.period_start AND readings.recorded_at < request.period_end\r\n), per_rack AS (\r\n  SELECT readings.customer_id, readings.rack_id, count(*) AS samples,\r\n         round(min(readings.temperature_c), 1) AS min_t, round(avg(readings.temperature_c), 1) AS avg_t, round(max(readings.temperature_c), 1) AS max_t,\r\n         round(min(readings.humidity_pct), 1) AS min_rh, round(avg(readings.humidity_pct), 1) AS avg_rh, round(max(readings.humidity_pct), 1) AS max_rh,\r\n         count(*) FILTER (WHERE readings.temperature_c BETWEEN selected.sla_temp_min_c AND selected.sla_temp_max_c) AS temp_ok,\r\n         count(*) FILTER (WHERE readings.humidity_pct BETWEEN selected.sla_rh_min_pct AND selected.sla_rh_max_pct) AS rh_ok,\r\n         round(COALESCE(sum(readings.minutes) FILTER (WHERE readings.temperature_c NOT BETWEEN selected.sla_temp_min_c AND selected.sla_temp_max_c), 0)) AS outside_minutes,\r\n         bool_or(readings.source = 'simulation') AS simulated\r\n  FROM readings JOIN selected ON selected.id = readings.customer_id\r\n  GROUP BY readings.customer_id, readings.rack_id\r\n), incidents AS (\r\n  -- Alarms on the customer's racks that reached WARNING or worse. WATCH trends and sensor checks are internal.\r\n  -- Response = first EOP start or technician review after detection; resolved = EOP closed or reviewed.\r\n  SELECT customer_racks.customer_id, findings.id, findings.created_at, racks.rack_id, findings.severity, findings.facts,\r\n         CASE WHEN findings.rules::text ~ '\"id\": ?\"H' THEN 'humidity' ELSE 'temperature' END AS kind,\r\n         CASE WHEN findings.review_verdict IS NOT NULL\r\n                OR EXISTS (SELECT 1 FROM procedure_logs log WHERE log.finding_id = findings.id AND log.event = 'close')\r\n              THEN 'resolved' ELSE 'open' END AS status,\r\n         round(EXTRACT(EPOCH FROM (LEAST(findings.reviewed_at,\r\n               (SELECT min(log.recorded_at) FROM procedure_logs log WHERE log.finding_id = findings.id AND log.event = 'start')) - findings.created_at)) / 60) AS response_minutes,\r\n         COALESCE((SELECT json_agg(json_build_object('event', log.event, 'step_no', log.step_no, 'recorded_at', log.recorded_at) ORDER BY log.recorded_at)\r\n                   FROM procedure_logs log WHERE log.finding_id = findings.id), '[]'::json) AS timeline\r\n  FROM selected\r\n  JOIN customer_racks ON customer_racks.customer_id = selected.id\r\n  JOIN racks ON racks.rack_id = customer_racks.rack_id\r\n  JOIN findings ON findings.module = 'temperature' AND findings.asset = racks.sensor_id\r\n  CROSS JOIN request\r\n  WHERE findings.created_at >= request.period_start AND findings.created_at < request.period_end\r\n    AND findings.severity IN ('WARNING', 'CRITICAL', 'EMERGENCY')\r\n), facility_events AS (\r\n  -- Shared power infrastructure (UPS battery, generators): reported as facility events, without internal detail.\r\n  SELECT findings.id, findings.created_at, findings.module, findings.asset, findings.severity,\r\n         CASE WHEN findings.review_verdict IS NOT NULL\r\n                OR EXISTS (SELECT 1 FROM procedure_logs log WHERE log.finding_id = findings.id AND log.event = 'close')\r\n              THEN 'resolved' ELSE 'open' END AS status\r\n  FROM findings CROSS JOIN request\r\n  WHERE findings.module IN ('battery', 'genset') AND findings.severity IN ('CRITICAL', 'EMERGENCY')\r\n    AND findings.created_at >= request.period_start AND findings.created_at < request.period_end\r\n), latest_run AS (\r\n  SELECT runs.battery_reports, runs.genset_tests, runs.created_at FROM runs, request\r\n  WHERE runs.created_at < request.period_end ORDER BY runs.created_at DESC LIMIT 1\r\n)\r\nSELECT json_build_object(\r\n  'customer', json_build_object('id', selected.id, 'name', selected.name, 'contact_name', selected.contact_name, 'contact_email', selected.contact_email,\r\n                                'language', selected.language, 'segment', selected.segment, 'account_manager', selected.account_manager,\r\n                                'sla_temp_min_c', selected.sla_temp_min_c, 'sla_temp_max_c', selected.sla_temp_max_c,\r\n                                'sla_rh_min_pct', selected.sla_rh_min_pct, 'sla_rh_max_pct', selected.sla_rh_max_pct,\r\n                                'sla_power_availability_pct', selected.sla_power_availability_pct),\r\n  'contract', json_build_object('number', selected.contract_no, 'service', selected.service, 'start', selected.contract_start,\r\n                                'end', selected.contract_end, 'auto_renew', selected.auto_renew, 'power_feed', selected.power_feed),\r\n  'period_start', request.period_start, 'period_end', request.period_end,\r\n  'language', request.language, 'created_by', request.created_by,\r\n  'racks', COALESCE((SELECT json_agg(json_build_object('rack_id', per_rack.rack_id, 'hall', racks.hall, 'samples', per_rack.samples,\r\n                       'min_t', per_rack.min_t, 'avg_t', per_rack.avg_t, 'max_t', per_rack.max_t, 'min_rh', per_rack.min_rh, 'avg_rh', per_rack.avg_rh,\r\n                       'max_rh', per_rack.max_rh, 'temp_ok', per_rack.temp_ok, 'rh_ok', per_rack.rh_ok, 'outside_minutes', per_rack.outside_minutes)\r\n                       ORDER BY per_rack.rack_id)\r\n                     FROM per_rack JOIN racks ON racks.rack_id = per_rack.rack_id WHERE per_rack.customer_id = selected.id), '[]'::json),\r\n  'power', (SELECT json_build_object('racks', count(*), 'halls', json_agg(DISTINCT racks.hall), 'contracted_kw', COALESCE(sum(customer_racks.contracted_kw), 0),\r\n                                     'it_load_kw', COALESCE(sum(racks.it_load_kw), 0), 'capacity_kw', COALESCE(sum(racks.power_capacity_kw), 0))\r\n            FROM customer_racks JOIN racks ON racks.rack_id = customer_racks.rack_id WHERE customer_racks.customer_id = selected.id),\r\n  'power_by_hall', COALESCE((SELECT json_agg(hall_power ORDER BY hall_power.hall) FROM (\r\n                     SELECT racks.hall, count(*) AS racks, sum(customer_racks.contracted_kw) AS contracted_kw, sum(racks.it_load_kw) AS it_load_kw\r\n                     FROM customer_racks JOIN racks ON racks.rack_id = customer_racks.rack_id\r\n                     WHERE customer_racks.customer_id = selected.id GROUP BY racks.hall) hall_power), '[]'::json),\r\n  -- Reports already sent to this customer in the 12 months before the period: monthly energy chart and year-to-date SLA.\r\n  'history', COALESCE((SELECT json_agg(json_build_object('period_start', sent.period_start, 'period_end', sent.period_end,\r\n                                                         'sent_at', sent.sent_at, 'summary', sent.summary) ORDER BY sent.period_end)\r\n                       FROM customer_reports sent CROSS JOIN request\r\n                       WHERE sent.customer_id = selected.id AND sent.status = 'sent'\r\n                         AND sent.period_end <= request.period_start AND sent.period_end > request.period_start - interval '13 months'), '[]'::json),\r\n  'incidents', COALESCE((SELECT json_agg(incidents ORDER BY incidents.created_at) FROM incidents WHERE incidents.customer_id = selected.id), '[]'::json),\r\n  'facility_events', COALESCE((SELECT json_agg(facility_events ORDER BY facility_events.created_at) FROM facility_events), '[]'::json),\r\n  'infrastructure', (SELECT row_to_json(latest_run) FROM latest_run),\r\n  'simulated', COALESCE((SELECT bool_or(per_rack.simulated) FROM per_rack WHERE per_rack.customer_id = selected.id), false)\r\n) AS report\r\nFROM selected CROSS JOIN request\r\nWHERE request.period_end > request.period_start\r\nORDER BY selected.id;",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json.body) }}"
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000035",
+      "name": "Load customer report data",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        1400
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ewsPostgresCred1",
+          "name": "EWS Postgres"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "@code:compose-customer-report.js"
+      },
+      "id": "b0000000-0000-4000-8000-000000000036",
+      "name": "Compose customer report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        1400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Archives a generated report as a draft; it is sent only after an internal review (POST /ews/customer-report/send).\nINSERT INTO customer_reports (customer_id, period_start, period_end, language, summary, subject, html, email_html, file_name, created_by)\nSELECT report.customer_id, report.period_start, report.period_end, report.language, report.summary, report.subject, report.html, report.email_html, report.file_name, report.created_by\nFROM jsonb_to_record($1::jsonb)\n  AS report(customer_id text, period_start timestamptz, period_end timestamptz, language text, summary jsonb, subject text, html text, email_html text, file_name text, created_by text)\nRETURNING id, customer_id, period_start, period_end, language, summary, subject, html, email_html, file_name, status, created_at, created_by;",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000037",
+      "name": "Save report draft",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        660,
+        1400
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ewsPostgresCred1",
+          "name": "EWS Postgres"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.id ? { ok: true, report: $json } : { ok: false, error: 'unknown customer or invalid period (period_end must be after period_start)' }) }}",
+        "options": {
+          "responseCode": "={{ $json.id ? 200 : 400 }}"
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000038",
+      "name": "Respond preview",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        880,
+        1400
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "ews/customer-report",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000039",
+      "name": "GET /ews/customer-report",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1600
+      ],
+      "webhookId": "b0000000-0000-4000-9000-000000000039"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- One archived report with its HTML (dashboard viewer).\nSELECT row_to_json(customer_reports) AS report FROM customer_reports\nWHERE id = (SELECT CASE WHEN query.id ~ '^[0-9]{1,12}$' THEN query.id::bigint END FROM jsonb_to_record($1::jsonb) AS query(id text));",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json.query) }}"
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000040",
+      "name": "Load report",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        1600
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ewsPostgresCred1",
+          "name": "EWS Postgres"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.report ? $json.report : { error: 'report not found' }) }}",
+        "options": {
+          "responseCode": "={{ $json.report ? 200 : 404 }}"
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000041",
+      "name": "Respond report",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        440,
+        1600
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ews/customer-report/send",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000042",
+      "name": "POST /ews/customer-report/send",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1800
+      ],
+      "webhookId": "b0000000-0000-4000-9000-000000000042"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- The draft to send and its customer. Only a draft can be sent, so a report is never sent twice by a double click.\nSELECT customer_reports.id, customer_reports.customer_id, customer_reports.subject, customer_reports.html, customer_reports.email_html, customer_reports.file_name, customers.contact_email, customers.name AS customer_name,\n       NULLIF(trim(request.sent_by), '') AS sent_by\nFROM jsonb_to_record($1::jsonb) AS request(id bigint, sent_by text)\nJOIN customer_reports ON customer_reports.id = request.id AND customer_reports.status = 'draft'\nJOIN customers ON customers.id = customer_reports.customer_id;",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json.body) }}"
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000043",
+      "name": "Load report to send",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        1800
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ewsPostgresCred1",
+          "name": "EWS Postgres"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Chooses the recipient. CUSTOMER_REPORT_MODE=live sends to the customer's contact address; anything else (default)\n// is test mode: the report goes to the internal EMAIL_TO with \"[UJI]\" and the intended recipient in the subject,\n// so nothing reaches a customer until the team switches to live on purpose.\nconst live = ($env.CUSTOMER_REPORT_MODE || '').toLowerCase() === 'live';\nconst to = live ? $json.contact_email : ($env.EMAIL_TO || '');\nif (!$json.id) return { json: { error: 'not_found' } };\nif (!$json.sent_by) return { json: { error: 'sent_by_required' } };\nif (!to) return { json: { error: 'no_recipient' } };\nreturn { json: {\n  ...$json,\n  send_mode: live ? 'live' : 'test',\n  email_to: to,\n  email_from: $env.EMAIL_FROM || 'ews@neutradc.local',\n  email_subject: live ? $json.subject : `[UJI, untuk ${$json.contact_email}] ${$json.subject}`,\n} };"
+      },
+      "id": "b0000000-0000-4000-8000-000000000044",
+      "name": "Address report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        1800
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "r1",
+              "leftValue": "={{ $json.error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000045",
+      "name": "Ready to send?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        660,
+        1800
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Address report').item.json.email_from }}",
+        "toEmail": "={{ $('Address report').item.json.email_to }}",
+        "subject": "={{ $('Address report').item.json.email_subject }}",
+        "emailFormat": "html",
+        "html": "={{ $('Address report').item.json.email_html || $('Address report').item.json.html }}",
+        "options": {
+          "appendAttribution": false,
+          "attachments": "data"
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000046",
+      "name": "Email customer report",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1320,
+        1760
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "ewsSmtpCred00001",
+          "name": "EWS SMTP"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE customer_reports\nSET status = 'sent', sent_at = now(), sent_to = sent.email_to, sent_by = sent.sent_by, send_mode = sent.send_mode\nFROM jsonb_to_record($1::jsonb) AS sent(id bigint, email_to text, sent_by text, send_mode text)\nWHERE customer_reports.id = sent.id AND customer_reports.status = 'draft'\nRETURNING customer_reports.id, customer_reports.status, customer_reports.sent_at, customer_reports.sent_to, customer_reports.send_mode;",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify({ id: $('Address report').item.json.id, email_to: $('Address report').item.json.email_to, sent_by: $('Address report').item.json.sent_by, send_mode: $('Address report').item.json.send_mode }) }}"
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000047",
+      "name": "Mark report sent",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1540,
+        1740
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ewsPostgresCred1",
+          "name": "EWS Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, report: $json }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000048",
+      "name": "Respond sent",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1760,
+        1740
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: 'email not sent: ' + ($json.error?.message || $json.error || 'SMTP or PDF error') }) }}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000049",
+      "name": "Respond send failed",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1540,
+        1900
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "@code:report-to-file.js"
+      },
+      "id": "b0000000-0000-4000-8000-000000000055",
+      "name": "Report to file (send)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        1760
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://gotenberg:3000/forms/chromium/convert/html",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Gotenberg-Output-Filename",
+              "value": "={{ $json.pdf_name }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "files",
+              "inputDataFieldName": "index"
+            },
+            {
+              "name": "preferCssPageSize",
+              "value": "true"
+            },
+            {
+              "name": "printBackground",
+              "value": "true"
+            },
+            {
+              "name": "marginTop",
+              "value": "0"
+            },
+            {
+              "name": "marginBottom",
+              "value": "0"
+            },
+            {
+              "name": "marginLeft",
+              "value": "0"
+            },
+            {
+              "name": "marginRight",
+              "value": "0"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000056",
+      "name": "Render report PDF (send)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        1760
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "ews/customer-report/pdf",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000057",
+      "name": "GET /ews/customer-report/pdf",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        2300
+      ],
+      "webhookId": "b0000000-0000-4000-9000-000000000057"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- One archived report with its HTML (dashboard viewer).\nSELECT row_to_json(customer_reports) AS report FROM customer_reports\nWHERE id = (SELECT CASE WHEN query.id ~ '^[0-9]{1,12}$' THEN query.id::bigint END FROM jsonb_to_record($1::jsonb) AS query(id text));",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json.query) }}"
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000058",
+      "name": "Load report for PDF",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        2300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ewsPostgresCred1",
+          "name": "EWS Postgres"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "@code:report-to-file.js"
+      },
+      "id": "b0000000-0000-4000-8000-000000000059",
+      "name": "Report to file (download)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        2300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "p1",
+              "leftValue": "={{ $json.error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000060",
+      "name": "Report found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        660,
+        2300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://gotenberg:3000/forms/chromium/convert/html",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Gotenberg-Output-Filename",
+              "value": "={{ $json.pdf_name }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "files",
+              "inputDataFieldName": "index"
+            },
+            {
+              "name": "preferCssPageSize",
+              "value": "true"
+            },
+            {
+              "name": "printBackground",
+              "value": "true"
+            },
+            {
+              "name": "marginTop",
+              "value": "0"
+            },
+            {
+              "name": "marginBottom",
+              "value": "0"
+            },
+            {
+              "name": "marginLeft",
+              "value": "0"
+            },
+            {
+              "name": "marginRight",
+              "value": "0"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000061",
+      "name": "Render report PDF (download)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        2280
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "responseDataSource": "set",
+        "inputFieldName": "data",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/pdf"
+              },
+              {
+                "name": "Content-Disposition",
+                "value": "=attachment; filename=\"{{ $('Report to file (download)').item.json.file_name }}\""
+              }
+            ]
+          }
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000062",
+      "name": "Respond PDF",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1100,
+        2260
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: 'PDF could not be rendered (is the gotenberg service running?)' }) }}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000063",
+      "name": "Respond PDF failed",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1100,
+        2400
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: 'report not found' }) }}",
+        "options": {
+          "responseCode": 404
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000064",
+      "name": "Respond PDF not found",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        880,
+        2440
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: { not_found: 'report not found or already sent', sent_by_required: 'reviewer name (sent_by) is required', no_recipient: 'no recipient: set EMAIL_TO (test mode) or the customer contact (live mode)' }[$json.error] }) }}",
+        "options": {
+          "responseCode": "={{ $json.error === 'not_found' ? 409 : 400 }}"
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000050",
+      "name": "Respond not sendable",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        880,
+        1960
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "months",
+              "triggerAtDayOfMonth": 1,
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000051",
+      "name": "Monthly: draft customer reports",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        2100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Monthly service report data per customer for one period: one row per customer, as { report }.\r\n-- Period in WIB; the end is exclusive. Default: the previous calendar month (used by the monthly schedule).\r\nWITH request AS (\r\n  SELECT NULLIF(query.customer_id, '') AS customer_id,\r\n         COALESCE(NULLIF(query.period_start, '')::timestamptz,\r\n                  date_trunc('month', (now() AT TIME ZONE 'Asia/Jakarta') - interval '1 month') AT TIME ZONE 'Asia/Jakarta') AS period_start,\r\n         COALESCE(NULLIF(query.period_end, '')::timestamptz,\r\n                  date_trunc('month', now() AT TIME ZONE 'Asia/Jakarta') AT TIME ZONE 'Asia/Jakarta') AS period_end,\r\n         NULLIF(query.language, '') AS language,\r\n         NULLIF(query.created_by, '') AS created_by\r\n  FROM jsonb_to_record($1::jsonb) AS query(customer_id text, period_start text, period_end text, language text, created_by text)\r\n), selected AS (\r\n  SELECT customers.* FROM customers, request\r\n  WHERE request.customer_id IS NULL OR customers.id = request.customer_id\r\n), readings AS (\r\n  -- Each reading counts for the time until the next one (capped at 15 minutes, the slowest BMS interval).\r\n  SELECT customer_racks.customer_id, racks.rack_id, readings.temperature_c, readings.humidity_pct, runs.source,\r\n         LEAST(COALESCE(EXTRACT(EPOCH FROM lead(readings.recorded_at) OVER (PARTITION BY readings.sensor_id ORDER BY readings.recorded_at)\r\n                                         - readings.recorded_at) / 60, 10), 15) AS minutes\r\n  FROM selected\r\n  JOIN customer_racks ON customer_racks.customer_id = selected.id\r\n  JOIN racks ON racks.rack_id = customer_racks.rack_id\r\n  JOIN rack_readings readings ON readings.sensor_id = racks.sensor_id\r\n  LEFT JOIN runs ON runs.id = readings.run_id\r\n  CROSS JOIN request\r\n  WHERE readings.recorded_at >= request.period_start AND readings.recorded_at < request.period_end\r\n), per_rack AS (\r\n  SELECT readings.customer_id, readings.rack_id, count(*) AS samples,\r\n         round(min(readings.temperature_c), 1) AS min_t, round(avg(readings.temperature_c), 1) AS avg_t, round(max(readings.temperature_c), 1) AS max_t,\r\n         round(min(readings.humidity_pct), 1) AS min_rh, round(avg(readings.humidity_pct), 1) AS avg_rh, round(max(readings.humidity_pct), 1) AS max_rh,\r\n         count(*) FILTER (WHERE readings.temperature_c BETWEEN selected.sla_temp_min_c AND selected.sla_temp_max_c) AS temp_ok,\r\n         count(*) FILTER (WHERE readings.humidity_pct BETWEEN selected.sla_rh_min_pct AND selected.sla_rh_max_pct) AS rh_ok,\r\n         round(COALESCE(sum(readings.minutes) FILTER (WHERE readings.temperature_c NOT BETWEEN selected.sla_temp_min_c AND selected.sla_temp_max_c), 0)) AS outside_minutes,\r\n         bool_or(readings.source = 'simulation') AS simulated\r\n  FROM readings JOIN selected ON selected.id = readings.customer_id\r\n  GROUP BY readings.customer_id, readings.rack_id\r\n), incidents AS (\r\n  -- Alarms on the customer's racks that reached WARNING or worse. WATCH trends and sensor checks are internal.\r\n  -- Response = first EOP start or technician review after detection; resolved = EOP closed or reviewed.\r\n  SELECT customer_racks.customer_id, findings.id, findings.created_at, racks.rack_id, findings.severity, findings.facts,\r\n         CASE WHEN findings.rules::text ~ '\"id\": ?\"H' THEN 'humidity' ELSE 'temperature' END AS kind,\r\n         CASE WHEN findings.review_verdict IS NOT NULL\r\n                OR EXISTS (SELECT 1 FROM procedure_logs log WHERE log.finding_id = findings.id AND log.event = 'close')\r\n              THEN 'resolved' ELSE 'open' END AS status,\r\n         round(EXTRACT(EPOCH FROM (LEAST(findings.reviewed_at,\r\n               (SELECT min(log.recorded_at) FROM procedure_logs log WHERE log.finding_id = findings.id AND log.event = 'start')) - findings.created_at)) / 60) AS response_minutes,\r\n         COALESCE((SELECT json_agg(json_build_object('event', log.event, 'step_no', log.step_no, 'recorded_at', log.recorded_at) ORDER BY log.recorded_at)\r\n                   FROM procedure_logs log WHERE log.finding_id = findings.id), '[]'::json) AS timeline\r\n  FROM selected\r\n  JOIN customer_racks ON customer_racks.customer_id = selected.id\r\n  JOIN racks ON racks.rack_id = customer_racks.rack_id\r\n  JOIN findings ON findings.module = 'temperature' AND findings.asset = racks.sensor_id\r\n  CROSS JOIN request\r\n  WHERE findings.created_at >= request.period_start AND findings.created_at < request.period_end\r\n    AND findings.severity IN ('WARNING', 'CRITICAL', 'EMERGENCY')\r\n), facility_events AS (\r\n  -- Shared power infrastructure (UPS battery, generators): reported as facility events, without internal detail.\r\n  SELECT findings.id, findings.created_at, findings.module, findings.asset, findings.severity,\r\n         CASE WHEN findings.review_verdict IS NOT NULL\r\n                OR EXISTS (SELECT 1 FROM procedure_logs log WHERE log.finding_id = findings.id AND log.event = 'close')\r\n              THEN 'resolved' ELSE 'open' END AS status\r\n  FROM findings CROSS JOIN request\r\n  WHERE findings.module IN ('battery', 'genset') AND findings.severity IN ('CRITICAL', 'EMERGENCY')\r\n    AND findings.created_at >= request.period_start AND findings.created_at < request.period_end\r\n), latest_run AS (\r\n  SELECT runs.battery_reports, runs.genset_tests, runs.created_at FROM runs, request\r\n  WHERE runs.created_at < request.period_end ORDER BY runs.created_at DESC LIMIT 1\r\n)\r\nSELECT json_build_object(\r\n  'customer', json_build_object('id', selected.id, 'name', selected.name, 'contact_name', selected.contact_name, 'contact_email', selected.contact_email,\r\n                                'language', selected.language, 'segment', selected.segment, 'account_manager', selected.account_manager,\r\n                                'sla_temp_min_c', selected.sla_temp_min_c, 'sla_temp_max_c', selected.sla_temp_max_c,\r\n                                'sla_rh_min_pct', selected.sla_rh_min_pct, 'sla_rh_max_pct', selected.sla_rh_max_pct,\r\n                                'sla_power_availability_pct', selected.sla_power_availability_pct),\r\n  'contract', json_build_object('number', selected.contract_no, 'service', selected.service, 'start', selected.contract_start,\r\n                                'end', selected.contract_end, 'auto_renew', selected.auto_renew, 'power_feed', selected.power_feed),\r\n  'period_start', request.period_start, 'period_end', request.period_end,\r\n  'language', request.language, 'created_by', request.created_by,\r\n  'racks', COALESCE((SELECT json_agg(json_build_object('rack_id', per_rack.rack_id, 'hall', racks.hall, 'samples', per_rack.samples,\r\n                       'min_t', per_rack.min_t, 'avg_t', per_rack.avg_t, 'max_t', per_rack.max_t, 'min_rh', per_rack.min_rh, 'avg_rh', per_rack.avg_rh,\r\n                       'max_rh', per_rack.max_rh, 'temp_ok', per_rack.temp_ok, 'rh_ok', per_rack.rh_ok, 'outside_minutes', per_rack.outside_minutes)\r\n                       ORDER BY per_rack.rack_id)\r\n                     FROM per_rack JOIN racks ON racks.rack_id = per_rack.rack_id WHERE per_rack.customer_id = selected.id), '[]'::json),\r\n  'power', (SELECT json_build_object('racks', count(*), 'halls', json_agg(DISTINCT racks.hall), 'contracted_kw', COALESCE(sum(customer_racks.contracted_kw), 0),\r\n                                     'it_load_kw', COALESCE(sum(racks.it_load_kw), 0), 'capacity_kw', COALESCE(sum(racks.power_capacity_kw), 0))\r\n            FROM customer_racks JOIN racks ON racks.rack_id = customer_racks.rack_id WHERE customer_racks.customer_id = selected.id),\r\n  'power_by_hall', COALESCE((SELECT json_agg(hall_power ORDER BY hall_power.hall) FROM (\r\n                     SELECT racks.hall, count(*) AS racks, sum(customer_racks.contracted_kw) AS contracted_kw, sum(racks.it_load_kw) AS it_load_kw\r\n                     FROM customer_racks JOIN racks ON racks.rack_id = customer_racks.rack_id\r\n                     WHERE customer_racks.customer_id = selected.id GROUP BY racks.hall) hall_power), '[]'::json),\r\n  -- Reports already sent to this customer in the 12 months before the period: monthly energy chart and year-to-date SLA.\r\n  'history', COALESCE((SELECT json_agg(json_build_object('period_start', sent.period_start, 'period_end', sent.period_end,\r\n                                                         'sent_at', sent.sent_at, 'summary', sent.summary) ORDER BY sent.period_end)\r\n                       FROM customer_reports sent CROSS JOIN request\r\n                       WHERE sent.customer_id = selected.id AND sent.status = 'sent'\r\n                         AND sent.period_end <= request.period_start AND sent.period_end > request.period_start - interval '13 months'), '[]'::json),\r\n  'incidents', COALESCE((SELECT json_agg(incidents ORDER BY incidents.created_at) FROM incidents WHERE incidents.customer_id = selected.id), '[]'::json),\r\n  'facility_events', COALESCE((SELECT json_agg(facility_events ORDER BY facility_events.created_at) FROM facility_events), '[]'::json),\r\n  'infrastructure', (SELECT row_to_json(latest_run) FROM latest_run),\r\n  'simulated', COALESCE((SELECT bool_or(per_rack.simulated) FROM per_rack WHERE per_rack.customer_id = selected.id), false)\r\n) AS report\r\nFROM selected CROSS JOIN request\r\nWHERE request.period_end > request.period_start\r\nORDER BY selected.id;",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify({ created_by: 'schedule' }) }}"
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000052",
+      "name": "Load monthly report data",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        2100
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ewsPostgresCred1",
+          "name": "EWS Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "@code:compose-customer-report.js"
+      },
+      "id": "b0000000-0000-4000-8000-000000000053",
+      "name": "Compose monthly report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        2100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Archives a generated report as a draft; it is sent only after an internal review (POST /ews/customer-report/send).\nINSERT INTO customer_reports (customer_id, period_start, period_end, language, summary, subject, html, email_html, file_name, created_by)\nSELECT report.customer_id, report.period_start, report.period_end, report.language, report.summary, report.subject, report.html, report.email_html, report.file_name, report.created_by\nFROM jsonb_to_record($1::jsonb)\n  AS report(customer_id text, period_start timestamptz, period_end timestamptz, language text, summary jsonb, subject text, html text, email_html text, file_name text, created_by text)\nRETURNING id, customer_id, period_start, period_end, language, summary, subject, html, email_html, file_name, status, created_at, created_by;",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000054",
+      "name": "Save monthly draft",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        660,
+        2100
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ewsPostgresCred1",
+          "name": "EWS Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "ews/analytics",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000070",
+      "name": "GET /ews/analytics",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        2600
+      ],
+      "webhookId": "b0000000-0000-4000-9000-000000000070"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Inputs of the \"Prediksi\" page (analyze-assets.js): daily rack inlet maxima of the last 21 days, the same per hall\n-- (95th percentile of the racks' daily maxima), the last 24 hours per hall (PAC performance), and the latest service\n-- reports (battery IR per quarter, generator load tests).\nWITH latest AS (\n  SELECT max(recorded_at) AS recorded_at FROM rack_readings\n), rack_daily AS (\n  SELECT racks.rack_id, racks.hall, (readings.recorded_at AT TIME ZONE 'Asia/Jakarta')::date AS day,\n         max(readings.temperature_c) AS max_t, avg(readings.temperature_c) AS avg_t, count(*) AS n\n  FROM rack_readings readings JOIN racks ON racks.sensor_id = readings.sensor_id CROSS JOIN latest\n  WHERE readings.recorded_at > latest.recorded_at - interval '21 days'\n  GROUP BY 1, 2, 3\n), hall_daily AS (\n  SELECT hall, day, percentile_cont(0.95) WITHIN GROUP (ORDER BY max_t) AS p95_max, avg(avg_t) AS avg_t, sum(n) AS n\n  FROM rack_daily GROUP BY hall, day\n), rack_now AS (\n  SELECT racks.hall, racks.rack_id, avg(readings.temperature_c) AS avg_t, max(readings.temperature_c) AS max_t\n  FROM rack_readings readings JOIN racks ON racks.sensor_id = readings.sensor_id CROSS JOIN latest\n  WHERE readings.recorded_at > latest.recorded_at - interval '24 hours'\n  GROUP BY 1, 2\n), hall_now AS (\n  SELECT hall, count(*) AS racks, avg(avg_t) AS avg_t, percentile_cont(0.95) WITHIN GROUP (ORDER BY max_t) AS p95_t,\n         max(max_t) AS max_t, min(avg_t) AS min_rack_avg, max(avg_t) AS max_rack_avg\n  FROM rack_now GROUP BY hall\n)\nSELECT json_build_object(\n  'generated_at', now(),\n  'latest_reading', (SELECT recorded_at FROM latest),\n  'rack_daily', COALESCE((SELECT json_agg(json_build_object('rack_id', rack_id, 'hall', hall, 'day', day, 'max_t', round(max_t, 2), 'avg_t', round(avg_t, 2), 'n', n) ORDER BY rack_id, day) FROM rack_daily), '[]'::json),\n  'hall_daily', COALESCE((SELECT json_agg(json_build_object('hall', hall, 'day', day, 'p95_max', round(p95_max::numeric, 2), 'avg_t', round(avg_t, 2), 'n', n) ORDER BY hall, day) FROM hall_daily), '[]'::json),\n  'hall_now', COALESCE((SELECT json_agg(json_build_object('hall', hall, 'racks', racks, 'avg_t', round(avg_t, 2), 'p95_t', round(p95_t::numeric, 2), 'max_t', max_t,\n                                                       'min_rack_avg', round(min_rack_avg, 2), 'max_rack_avg', round(max_rack_avg, 2)) ORDER BY hall) FROM hall_now), '[]'::json),\n  'run', (SELECT json_build_object('id', id, 'created_at', created_at, 'source', source, 'battery_reports', battery_reports, 'genset_tests', genset_tests)\n          FROM runs WHERE jsonb_array_length(battery_reports) > 0 OR jsonb_array_length(genset_tests) > 0 ORDER BY created_at DESC LIMIT 1)\n) AS data;",
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000071",
+      "name": "Load analytics",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        2600
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ewsPostgresCred1",
+          "name": "EWS Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "@code:analyze-assets.js"
+      },
+      "id": "b0000000-0000-4000-8000-000000000072",
+      "name": "Analyze assets",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        2600
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000073",
+      "name": "Respond analytics",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        2600
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ews/ack",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000074",
+      "name": "POST /ews/ack",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        2800
+      ],
+      "webhookId": "b0000000-0000-4000-9000-000000000074"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- The on-shift team takes the alarm: stops the escalation (append-only, once per finding).\nWITH input AS (\n  SELECT finding_id, trim(COALESCE(actor, '')) AS actor, NULLIF(trim(note), '') AS note\n  FROM jsonb_to_record($1::jsonb) AS input(finding_id bigint, actor text, note text)\n), saved AS (\n  INSERT INTO finding_events (finding_id, event, actor, note)\n  SELECT input.finding_id, 'ack', input.actor, input.note\n  FROM input JOIN findings ON findings.id = input.finding_id\n  WHERE length(input.actor) > 0\n  ON CONFLICT DO NOTHING\n  RETURNING *\n)\nSELECT (SELECT row_to_json(saved) FROM saved) AS event,\n       EXISTS (SELECT 1 FROM findings, input WHERE findings.id = input.finding_id) AS found,\n       (SELECT length(actor) > 0 FROM input) AS valid;",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json.body) }}"
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000075",
+      "name": "Save acknowledgement",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        2800
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ewsPostgresCred1",
+          "name": "EWS Postgres"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.event ? { ok: true, event: $json.event } : !$json.valid ? { ok: false, error: 'actor (your name) is required' } : !$json.found ? { ok: false, error: 'finding not found' } : { ok: false, error: 'already acknowledged' }) }}",
+        "options": {
+          "responseCode": "={{ $json.event ? 200 : !$json.valid ? 400 : !$json.found ? 404 : 409 }}"
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000076",
+      "name": "Respond acknowledgement",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        440,
+        2800
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ews/rca",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000077",
+      "name": "POST /ews/rca",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        3000
+      ],
+      "webhookId": "b0000000-0000-4000-9000-000000000077"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Saves the root-cause analysis of a ticket (SOP-RCA-01). A draft can be edited (revision + 1); 'final' locks it and\n-- needs the corrective and preventive action. 1-5 \"why\" answers; the root cause is required.\nWITH input AS (\n  SELECT * FROM jsonb_to_record($1::jsonb) AS input(finding_id bigint, category text, whys jsonb, root_cause text, corrective_action text,\n       preventive_action text, action_owner text, action_due date, status text, author text)\n), valid AS (\n  SELECT input.* FROM input JOIN findings ON findings.id = input.finding_id\n  WHERE input.category IN ('equipment', 'maintenance', 'process', 'human', 'environment', 'design', 'utility', 'sensor')\n    AND jsonb_typeof(input.whys) = 'array' AND jsonb_array_length(input.whys) BETWEEN 1 AND 5\n    AND length(trim(COALESCE(input.root_cause, ''))) > 0 AND length(trim(COALESCE(input.author, ''))) > 0\n    AND input.status IN ('draft', 'final')\n    AND (input.status = 'draft' OR (length(trim(COALESCE(input.corrective_action, ''))) > 0 AND length(trim(COALESCE(input.preventive_action, ''))) > 0))\n), saved AS (\n  INSERT INTO rca_reports (finding_id, category, whys, root_cause, corrective_action, preventive_action, action_owner, action_due, status, author, finalized_at)\n  SELECT finding_id, category, whys, trim(root_cause), NULLIF(trim(corrective_action), ''), NULLIF(trim(preventive_action), ''),\n         NULLIF(trim(action_owner), ''), action_due, status, trim(author), CASE WHEN status = 'final' THEN now() END\n  FROM valid\n  ON CONFLICT (finding_id) DO UPDATE SET\n    category = EXCLUDED.category, whys = EXCLUDED.whys, root_cause = EXCLUDED.root_cause, corrective_action = EXCLUDED.corrective_action,\n    preventive_action = EXCLUDED.preventive_action, action_owner = EXCLUDED.action_owner, action_due = EXCLUDED.action_due,\n    status = EXCLUDED.status, author = EXCLUDED.author, finalized_at = EXCLUDED.finalized_at,\n    revision = rca_reports.revision + 1, updated_at = now()\n  WHERE rca_reports.status = 'draft'\n  RETURNING *\n)\nSELECT (SELECT row_to_json(saved) FROM saved) AS rca,\n       (SELECT count(*) FROM valid) > 0 AS valid,\n       EXISTS (SELECT 1 FROM rca_reports, input WHERE rca_reports.finding_id = input.finding_id AND rca_reports.status = 'final') AS locked;",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json.body) }}"
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000078",
+      "name": "Save RCA",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        3000
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ewsPostgresCred1",
+          "name": "EWS Postgres"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.rca ? { ok: true, rca: $json.rca } : $json.locked ? { ok: false, error: 'the RCA is final and can no longer be changed' } : { ok: false, error: 'invalid RCA: category, 1-5 why answers, root cause and author are required; final also needs the corrective and preventive action' }) }}",
+        "options": {
+          "responseCode": "={{ $json.rca ? 200 : $json.locked ? 409 : 400 }}"
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000079",
+      "name": "Respond RCA",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        440,
+        3000
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "ews/export",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000080",
+      "name": "GET /ews/export",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        3200
+      ],
+      "webhookId": "b0000000-0000-4000-9000-000000000080"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Rows for a CSV export (RCA, audits): one dataset over a period of at most 31 days (site dates, end date inclusive).\n-- Readings need a hall or a sensor. Times are returned as site time (WIB). Default period: the last 7 days.\nWITH request AS (\n  SELECT query.dataset,\n         COALESCE(CASE WHEN query.\"from\" ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN query.\"from\"::date::timestamp AT TIME ZONE 'Asia/Jakarta' END, now() - interval '7 days') AS from_at,\n         COALESCE(CASE WHEN query.\"to\" ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN (query.\"to\"::date + 1)::timestamp AT TIME ZONE 'Asia/Jakarta' END, now()) AS to_at,\n         NULLIF(trim(query.hall), '') AS hall, NULLIF(trim(query.sensor_id), '') AS sensor_id\n  FROM jsonb_to_record($1::jsonb) AS query(dataset text, \"from\" text, \"to\" text, hall text, sensor_id text)\n), checked AS (\n  SELECT request.*,\n         CASE WHEN request.to_at <= request.from_at THEN 'the end date must be after the start date'\n              WHEN request.to_at - request.from_at > interval '31 days 1 hour' THEN 'the period is limited to 31 days'\n              WHEN request.dataset = 'readings' AND request.hall IS NULL AND request.sensor_id IS NULL THEN 'readings need a hall or a sensor_id' END AS error\n  FROM request\n), scope AS (\n  SELECT * FROM checked WHERE error IS NULL\n), finding_rows AS (\n  SELECT findings.* FROM findings, scope WHERE findings.created_at >= scope.from_at AND findings.created_at < scope.to_at\n)\nSELECT checked.dataset, checked.error, checked.hall, checked.sensor_id,\n       to_char(checked.from_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD') AS from_wib,\n       to_char((checked.to_at - interval '1 second') AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD') AS to_wib,\n       COALESCE(CASE checked.dataset\n  WHEN 'readings' THEN (SELECT json_agg(item ORDER BY item.sensor_id, item.recorded_at_wib) FROM (\n      SELECT to_char(readings.recorded_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS') AS recorded_at_wib, readings.sensor_id, readings.rack_id,\n             readings.hall, readings.row_label AS row, readings.temperature_c, readings.humidity_pct, runs.source, readings.run_id\n      FROM rack_readings readings LEFT JOIN runs ON runs.id = readings.run_id, scope\n      WHERE readings.recorded_at >= scope.from_at AND readings.recorded_at < scope.to_at\n        AND (scope.hall IS NULL OR readings.hall = scope.hall) AND (scope.sensor_id IS NULL OR readings.sensor_id = scope.sensor_id)\n      ORDER BY readings.sensor_id, readings.recorded_at LIMIT 150000) item)\n  WHEN 'findings' THEN (SELECT json_agg(item ORDER BY item.id) FROM (\n      SELECT finding.id, to_char(finding.created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS') AS created_at_wib, finding.module, finding.asset,\n             finding.location, finding.severity, (SELECT string_agg(rule->>'id', ' ') FROM jsonb_array_elements(finding.rules) rule) AS rules,\n             finding.analysis->>'problem_name' AS problem_name, finding.analysis->>'playbook_code' AS playbook,\n             to_char((finding.analysis->>'action_due_at')::timestamptz AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS') AS action_due_at_wib,\n             to_char(ack.recorded_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS') AS acknowledged_at_wib, ack.actor AS acknowledged_by,\n             (SELECT max(event.level) FROM finding_events event WHERE event.finding_id = finding.id AND event.event = 'escalate') AS escalation_level,\n             (SELECT to_char(min(log.recorded_at) AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS') FROM procedure_logs log WHERE log.finding_id = finding.id AND log.event = 'start') AS eop_started_at_wib,\n             (SELECT to_char(min(log.recorded_at) AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS') FROM procedure_logs log WHERE log.finding_id = finding.id AND log.event = 'close') AS eop_closed_at_wib,\n             finding.review_verdict, to_char(finding.reviewed_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS') AS reviewed_at_wib,\n             (SELECT count(*) FROM findings previous WHERE previous.asset = finding.asset AND previous.module = finding.module AND previous.id <> finding.id\n                AND previous.created_at BETWEEN finding.created_at - interval '90 days' AND finding.created_at) AS recurrence_90d,\n             rca.status AS rca_status, rca.category AS rca_category, rca.root_cause, finding.data_source\n      FROM finding_rows finding\n      LEFT JOIN finding_events ack ON ack.finding_id = finding.id AND ack.event = 'ack'\n      LEFT JOIN rca_reports rca ON rca.finding_id = finding.id) item)\n  WHEN 'procedure_logs' THEN (SELECT json_agg(item ORDER BY item.finding_id, item.recorded_at_wib) FROM (\n      SELECT log.finding_id, finding.asset, log.procedure_id, log.event, log.step_no, log.actor, log.verifier, log.note,\n             to_char(log.recorded_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS') AS recorded_at_wib\n      FROM procedure_logs log JOIN finding_rows finding ON finding.id = log.finding_id) item)\n  WHEN 'events' THEN (SELECT json_agg(item ORDER BY item.finding_id, item.recorded_at_wib) FROM (\n      SELECT event.finding_id, finding.asset, event.event, event.level, event.role, event.actor, event.note,\n             to_char(event.recorded_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS') AS recorded_at_wib\n      FROM finding_events event JOIN finding_rows finding ON finding.id = event.finding_id) item)\n  WHEN 'rca' THEN (SELECT json_agg(item ORDER BY item.finding_id) FROM (\n      SELECT rca.finding_id, finding.asset, finding.severity, to_char(finding.created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS') AS detected_at_wib,\n             rca.category, (SELECT array_agg(why) FROM jsonb_array_elements_text(rca.whys) why) AS whys, rca.root_cause, rca.corrective_action,\n             rca.preventive_action, rca.action_owner, rca.action_due, rca.status, rca.author, rca.revision,\n             to_char(rca.finalized_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS') AS finalized_at_wib\n      FROM rca_reports rca JOIN finding_rows finding ON finding.id = rca.finding_id) item)\nEND, '[]'::json) AS rows\nFROM checked;",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json.query) }}"
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000081",
+      "name": "Load export rows",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        3200
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ewsPostgresCred1",
+          "name": "EWS Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "@code:build-csv.js"
+      },
+      "id": "b0000000-0000-4000-8000-000000000082",
+      "name": "Build CSV",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        3200
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.csv || JSON.stringify({ ok: false, error: $json.error }) }}",
+        "options": {
+          "responseCode": "={{ $json.status || 500 }}",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "={{ $json.csv ? 'text/csv; charset=utf-8' : 'application/json' }}"
+              },
+              {
+                "name": "Content-Disposition",
+                "value": "={{ $json.csv ? 'attachment; filename=\"' + $json.file_name + '\"' : 'inline' }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000083",
+      "name": "Respond CSV",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        3200
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ews/document-approval",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000084",
+      "name": "POST /ews/document-approval",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        3400
+      ],
+      "webhookId": "b0000000-0000-4000-9000-000000000084"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "@code:check-document-approval.js"
+      },
+      "id": "b0000000-0000-4000-8000-000000000085",
+      "name": "Check approval",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        3400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Approval of one document revision (ISO 9001 §7.5). Append-only: a revision is approved once.\nINSERT INTO document_approvals (document_id, revision, approver, role, note)\nSELECT approval.document_id, approval.revision, approval.approver, approval.role, approval.note\nFROM jsonb_to_record($1::jsonb) AS approval(document_id text, revision text, approver text, role text, note text, error text)\nWHERE approval.error IS NULL\nON CONFLICT (document_id, revision) DO NOTHING\nRETURNING *;",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000086",
+      "name": "Save approval",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        440,
+        3400
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ewsPostgresCred1",
+          "name": "EWS Postgres"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.id ? { ok: true, approval: $json } : $('Check approval').item.json.error ? { ok: false, error: $('Check approval').item.json.error } : { ok: false, error: 'this revision is already approved' }) }}",
+        "options": {
+          "responseCode": "={{ $json.id ? 200 : $('Check approval').item.json.error ? 400 : 409 }}"
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000087",
+      "name": "Respond approval",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        3400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Approvals of controlled documents, merged into the document list by \"List documents\".\nSELECT COALESCE(json_agg(approval ORDER BY approval.recorded_at), '[]'::json) AS approvals FROM document_approvals approval;",
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000088",
+      "name": "Load approvals",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        110,
+        600
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ewsPostgresCred1",
+          "name": "EWS Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000089",
+      "name": "Every 5 minutes: escalate",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        3600
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Alarms of the last 24 hours that nobody has responded to: no acknowledgement, no technician review, no EOP record.\n-- Only the newest alarm of an asset escalates (an older one of the same asset is the same, still open condition).\nSELECT findings.id, findings.severity, findings.created_at, findings.location, findings.asset, findings.analysis, findings.data_source, now() AS now,\n       COALESCE((SELECT json_agg(event.level) FROM finding_events event WHERE event.finding_id = findings.id AND event.event = 'escalate'), '[]'::json) AS escalated_levels\nFROM findings\nWHERE findings.created_at > now() - interval '24 hours'\n  AND findings.severity IN ('SENSOR_CHECK', 'WARNING', 'CRITICAL', 'EMERGENCY')\n  AND findings.review_verdict IS NULL\n  AND NOT EXISTS (SELECT 1 FROM finding_events event WHERE event.finding_id = findings.id AND event.event = 'ack')\n  AND NOT EXISTS (SELECT 1 FROM procedure_logs log WHERE log.finding_id = findings.id)\n  AND NOT EXISTS (SELECT 1 FROM findings newer WHERE newer.asset = findings.asset AND newer.module = findings.module AND newer.created_at > findings.created_at)\nORDER BY findings.created_at;",
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000090",
+      "name": "Load unanswered findings",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        3600
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ewsPostgresCred1",
+          "name": "EWS Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "@code:escalate-findings.js"
+      },
+      "id": "b0000000-0000-4000-8000-000000000091",
+      "name": "Escalate findings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        3600
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c92",
+              "leftValue": "={{ $json.levels.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000092",
+      "name": "New escalation level?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        660,
+        3600
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Records the escalation levels that became due (append-only; one row per level, a level is never recorded twice).\nWITH input AS (\n  SELECT * FROM jsonb_to_record($1::jsonb) AS input(finding_id bigint, levels jsonb)\n), saved AS (\n  INSERT INTO finding_events (finding_id, event, level, role, note, notified)\n  SELECT input.finding_id, 'escalate', (step->>'level')::int, step->>'role',\n         'Belum ditanggapi sampai ' || to_char((step->>'due_at')::timestamptz AT TIME ZONE 'Asia/Jakarta', 'HH24:MI') || ' WIB', step->'notified'\n  FROM input, jsonb_array_elements(input.levels) step\n  ON CONFLICT DO NOTHING\n  RETURNING level\n)\nSELECT count(*) AS recorded, max(level) AS top_level FROM saved;",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify({ finding_id: $json.finding_id, levels: $json.levels }) }}"
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000093",
+      "name": "Record escalation",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        880,
+        3580
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ewsPostgresCred1",
+          "name": "EWS Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// The message of the highest new level, if notifications are on and something was recorded.\nconst escalation = $('Escalate findings').item.json;\nreturn { json: Number($json.recorded) > 0 && escalation.notify ? escalation.notify : {} };"
+      },
+      "id": "b0000000-0000-4000-8000-000000000094",
+      "name": "Escalation message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        3580
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c95",
+              "leftValue": "={{ $json.whatsapp_chat_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000095",
+      "name": "WhatsApp escalation?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        3500
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "@code:split-whatsapp-targets.js"
+      },
+      "id": "b0000000-0000-4000-8000-000000000096",
+      "name": "Split escalation targets",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        3480
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.WAHA_URL || 'http://waha:3000') + '/api/sendText' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ session: $env.WA_SESSION || 'default', chatId: $json.whatsapp_chat_id, text: $json.whatsapp_text }) }}",
+        "options": {
+          "timeout": 30000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 2000
+            }
+          }
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000097",
+      "name": "Send escalation WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        3480
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ewsWahaApiKey01",
+          "name": "WAHA API key"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c98",
+              "leftValue": "={{ $json.email_to }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b0000000-0000-4000-8000-000000000098",
+      "name": "Email escalation?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        3700
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $json.email_from }}",
+        "toEmail": "={{ $json.email_to }}",
+        "subject": "={{ $json.email_subject }}",
+        "emailFormat": "html",
+        "html": "={{ $json.email_html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "b0000000-0000-4000-8000-000000000099",
+      "name": "Email escalation",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1540,
+        3680
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "ewsSmtpCred00001",
+          "name": "EWS SMTP"
+        }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -286,7 +1835,7 @@
       "main": [
         [
           {
-            "node": "List documents",
+            "node": "Load approvals",
             "type": "main",
             "index": 0
           }
@@ -298,6 +1847,629 @@
         [
           {
             "node": "Respond documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /ews/asset": {
+      "main": [
+        [
+          {
+            "node": "Asset query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Asset query": {
+      "main": [
+        [
+          {
+            "node": "Describe asset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Describe asset": {
+      "main": [
+        [
+          {
+            "node": "Respond asset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /ews/procedure-log": {
+      "main": [
+        [
+          {
+            "node": "Save procedure log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save procedure log": {
+      "main": [
+        [
+          {
+            "node": "Respond procedure log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /ews/customers": {
+      "main": [
+        [
+          {
+            "node": "Load customers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load customers": {
+      "main": [
+        [
+          {
+            "node": "Add send mode",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add send mode": {
+      "main": [
+        [
+          {
+            "node": "Respond customers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /ews/customer-report/preview": {
+      "main": [
+        [
+          {
+            "node": "Load customer report data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load customer report data": {
+      "main": [
+        [
+          {
+            "node": "Compose customer report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose customer report": {
+      "main": [
+        [
+          {
+            "node": "Save report draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save report draft": {
+      "main": [
+        [
+          {
+            "node": "Respond preview",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /ews/customer-report": {
+      "main": [
+        [
+          {
+            "node": "Load report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load report": {
+      "main": [
+        [
+          {
+            "node": "Respond report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /ews/customer-report/send": {
+      "main": [
+        [
+          {
+            "node": "Load report to send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load report to send": {
+      "main": [
+        [
+          {
+            "node": "Address report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Address report": {
+      "main": [
+        [
+          {
+            "node": "Ready to send?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ready to send?": {
+      "main": [
+        [
+          {
+            "node": "Report to file (send)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond not sendable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report to file (send)": {
+      "main": [
+        [
+          {
+            "node": "Render report PDF (send)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render report PDF (send)": {
+      "main": [
+        [
+          {
+            "node": "Email customer report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond send failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email customer report": {
+      "main": [
+        [
+          {
+            "node": "Mark report sent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond send failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark report sent": {
+      "main": [
+        [
+          {
+            "node": "Respond sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /ews/customer-report/pdf": {
+      "main": [
+        [
+          {
+            "node": "Load report for PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load report for PDF": {
+      "main": [
+        [
+          {
+            "node": "Report to file (download)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report to file (download)": {
+      "main": [
+        [
+          {
+            "node": "Report found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report found?": {
+      "main": [
+        [
+          {
+            "node": "Render report PDF (download)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond PDF not found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render report PDF (download)": {
+      "main": [
+        [
+          {
+            "node": "Respond PDF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond PDF failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Monthly: draft customer reports": {
+      "main": [
+        [
+          {
+            "node": "Load monthly report data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load monthly report data": {
+      "main": [
+        [
+          {
+            "node": "Compose monthly report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose monthly report": {
+      "main": [
+        [
+          {
+            "node": "Save monthly draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /ews/analytics": {
+      "main": [
+        [
+          {
+            "node": "Load analytics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load analytics": {
+      "main": [
+        [
+          {
+            "node": "Analyze assets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze assets": {
+      "main": [
+        [
+          {
+            "node": "Respond analytics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /ews/ack": {
+      "main": [
+        [
+          {
+            "node": "Save acknowledgement",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save acknowledgement": {
+      "main": [
+        [
+          {
+            "node": "Respond acknowledgement",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /ews/rca": {
+      "main": [
+        [
+          {
+            "node": "Save RCA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save RCA": {
+      "main": [
+        [
+          {
+            "node": "Respond RCA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /ews/export": {
+      "main": [
+        [
+          {
+            "node": "Load export rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load export rows": {
+      "main": [
+        [
+          {
+            "node": "Build CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build CSV": {
+      "main": [
+        [
+          {
+            "node": "Respond CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /ews/document-approval": {
+      "main": [
+        [
+          {
+            "node": "Check approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check approval": {
+      "main": [
+        [
+          {
+            "node": "Save approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save approval": {
+      "main": [
+        [
+          {
+            "node": "Respond approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load approvals": {
+      "main": [
+        [
+          {
+            "node": "List documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 5 minutes: escalate": {
+      "main": [
+        [
+          {
+            "node": "Load unanswered findings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load unanswered findings": {
+      "main": [
+        [
+          {
+            "node": "Escalate findings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escalate findings": {
+      "main": [
+        [
+          {
+            "node": "New escalation level?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New escalation level?": {
+      "main": [
+        [
+          {
+            "node": "Record escalation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record escalation": {
+      "main": [
+        [
+          {
+            "node": "Escalation message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escalation message": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp escalation?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email escalation?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp escalation?": {
+      "main": [
+        [
+          {
+            "node": "Split escalation targets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split escalation targets": {
+      "main": [
+        [
+          {
+            "node": "Send escalation WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email escalation?": {
+      "main": [
+        [
+          {
+            "node": "Email escalation",
             "type": "main",
             "index": 0
           }

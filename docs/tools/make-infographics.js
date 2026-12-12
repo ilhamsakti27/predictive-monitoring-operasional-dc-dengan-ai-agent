@@ -13,6 +13,7 @@ const C = {
 const BRAND = {
   n8n: '#EA4B71', postgresql: '#4169E1', vuedotjs: '#4FC08D', nginx: '#009639', docker: '#2496ED', claude: '#D97757',
   whatsapp: '#25D366', gmail: '#EA4335', vite: '#646CFF', adminer: '#34567C', anthropic: '#191919',
+  python: '#3776AB', fastapi: '#009688', scikitlearn: '#F7931E',
 };
 const logoPath = (name) => fs.readFileSync(path.join(logoDir, `${name}.svg`), 'utf8').match(/ d="([^"]+)"/)[1];
 // Generic icons (24x24, stroke) for things without a brand logo.
@@ -224,14 +225,14 @@ const header = (title, subtitle, w) => text(40, 52, title, { size: 26, weight: 7
 {
   const W = 1500;
   const H = 560;
-  let b = header('Matriks severity dan notifikasi', 'Sumber: SOP UMRO v2 bagian 3. Batas waktu = waktu terdeteksi + waktu respons.', W);
+  let b = header('Matriks severity dan notifikasi', 'Sumber: SOP UMRO v2 bagian 3 + arahan mentor 7 Des (pre-alarm, severity berdasarkan dampak). Batas waktu = terdeteksi + waktu respons.', W);
   const cols = [[40, 'SEVERITY'], [250, 'CONTOH PEMICU'], [680, 'WAKTU RESPONS'], [870, 'ESKALASI'], [1200, 'DASHBOARD'], [1300, 'WHATSAPP'], [1410, 'EMAIL']];
   cols.forEach(([x, l]) => { b += text(x + (x >= 1200 ? 30 : 0), 140, l, { size: 12, weight: 700, color: C.sub, anchor: x >= 1200 ? 'middle' : 'start' }); });
   const rows = [
-    ['DARURAT', C.red, 'Suhu naik > 5 °C per 15 menit di 3+ sensor satu hall', '< 5 menit', 'UMRO Lead, vendor, pelanggan', [1, 1, 1]],
-    ['KRITIS', C.crit, 'Inlet > 32 °C, RH > 80 %, IR baterai +50 %', '< 15 menit', 'Shift Leader, lalu UMRO Lead', [1, 1, 1]],
-    ['WASPADA', C.warn, 'Inlet > 27 °C, RH > 60 %, IR baterai +25 %', '< 4 jam', 'Shift Leader', [1, 1, 0]],
-    ['PANTAU', C.watch, 'Suhu 26 °C atau lebih selama 2 jam, IR +15 %', '< 24 jam', 'Teknisi shift (review tren)', [1, 0, 0]],
+    ['DARURAT', C.red, 'Inlet > 32 °C, loss of cooling, baterai > 35 °C', '< 5 menit', 'UMRO Lead, vendor, pelanggan', [1, 1, 1]],
+    ['KRITIS', C.crit, 'Alarm inlet ≥ 27 °C, alarm baterai (IR +50 %, > 28 °C)', '< 15 menit', 'Shift Leader, lalu UMRO Lead', [1, 1, 1]],
+    ['WASPADA', C.warn, 'Pre-alarm inlet ≥ 26,5 °C, RH ≥ 60 %, IR +25 %', '< 4 jam', 'Shift Leader', [1, 1, 0]],
+    ['PANTAU', C.watch, 'Pre-alarm RH ≥ 58 %, suhu ≥ 26 °C 2 jam, ≤ 17,5 °C', '< 24 jam', 'Teknisi shift (review tren)', [1, 0, 0]],
     ['CEK SENSOR', C.check, 'Flatline > 30 menit, nilai di luar rentang fisik', '< 4 jam', 'ITAS atau vendor BMS', [1, 1, 0]],
   ];
   rows.forEach(([sev, color, trig, time, esc2, ch], i) => {
@@ -320,6 +321,9 @@ const header = (title, subtitle, w) => text(40, 52, title, { size: 26, weight: 7
   b += text(40, 625, '4 subsistem x 3 kondisi = 81 kombinasi skenario. Aset yang rusak dipilih acak dari 136 rak.', { size: 13, color: C.sub });
   fs.writeFileSync(path.join(outDir, 'cara-menjalankan.svg'), svg(W, H, b));
 }
+
+// 7-8. Development roadmap: target architecture (T0-T4) and SMART plan
+require('./figure-roadmap.js')({ fs, path, outDir, C, BRAND, MONO, icon, text, rect, card, arrow, header, svg });
 
 // ---------- coloured logos for the technology table
 for (const name of ['n8n', 'postgresql', 'vuedotjs', 'vite', 'nginx', 'docker', 'claude', 'whatsapp', 'gmail', 'adminer']) {

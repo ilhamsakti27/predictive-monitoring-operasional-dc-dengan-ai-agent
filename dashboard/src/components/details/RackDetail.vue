@@ -4,9 +4,11 @@ import SideSheet from '../SideSheet.vue';
 import StatRow from '../StatRow.vue';
 import TimeSeriesChart from '../TimeSeriesChart.vue';
 import RelatedFindings from '../RelatedFindings.vue';
+import AssetSection from '../AssetSection.vue';
 import { fetchRackHistory } from '../../api.js';
 import { THRESHOLDS, humidityStatus, temperatureStatus } from '../../thresholds.js';
-import { STATUS_LABEL, formatDuration, formatNumber } from '../../format.js';
+import { STATUS_LABEL, formatDuration, formatNumber, formatPointTime } from '../../format.js';
+import { t } from '../../i18n.js';
 import { describeRackPosition } from '../../data/floorPlan.js';
 
 // Rack detail: temperature and humidity history (6 hours, 24 hours or 7 days) with statistics, like a Grafana panel.
@@ -16,11 +18,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['close', 'select-finding']);
 
-const RANGES = [
-  { hours: 6, label: '6 jam' },
-  { hours: 24, label: '24 jam' },
-  { hours: 168, label: '7 hari' },
-];
+const RANGES = [6, 24, 168]; // hours
 const selectedHours = ref(168);
 const history = ref(null);
 const isLoading = ref(false);
@@ -45,72 +43,72 @@ const bucketMinutes = computed(() => (selectedHours.value <= 24 ? 10 : selectedH
 
 const temperatureLimits = THRESHOLDS.temperature;
 const humidityLimits = THRESHOLDS.humidity;
-// SOP UMRO v2 C1 and H1 (ASHRAE TC9.9): recommended limit = Waspada, allowable A1 = Kritis.
-const temperatureReferences = [
-  { value: temperatureLimits.criticalC, label: `Kritis ${temperatureLimits.criticalC} °C`, status: 'critical' },
-  { value: temperatureLimits.warningC, label: `Waspada ${temperatureLimits.warningC} °C`, status: 'warning' },
-];
-const humidityReferences = [
-  { value: humidityLimits.criticalPct, label: `Kritis ${humidityLimits.criticalPct} %`, status: 'critical' },
-  { value: humidityLimits.warningPct, label: `Waspada ${humidityLimits.warningPct} %`, status: 'warning' },
-];
+// Pre-alarm before each limit (mentor review 7 Dec): temperature pre-alarm = Waspada, limit 27 °C = Kritis (high impact);
+// humidity limit 60 % = Waspada, allowable A1 80 % = Kritis (medium impact).
+const temperatureReferences = computed(() => [
+  { value: temperatureLimits.alarmHighC, label: t('rackDetail.references.alarm', { value: formatNumber(temperatureLimits.alarmHighC, 0) }), status: 'critical' },
+  { value: temperatureLimits.preAlarmHighC, label: t('rackDetail.references.preAlarm', { value: formatNumber(temperatureLimits.preAlarmHighC) }), status: 'warning' },
+]);
+const humidityReferences = computed(() => [
+  { value: humidityLimits.criticalPct, label: t('rackDetail.references.critical', { value: humidityLimits.criticalPct }), status: 'critical' },
+  { value: humidityLimits.alarmPct, label: t('rackDetail.references.humidityAlarm', { value: humidityLimits.alarmPct }), status: 'warning' },
+]);
 
 const statistics = computed(() => history.value?.stats);
 const temperatureStats = computed(() => {
   const stats = statistics.value?.temperature_c;
   if (!stats) return [];
   return [
-    { label: 'Sekarang', value: `${formatNumber(stats.latest)} °C`, statusClass: `status-${temperatureStatus(Number(stats.latest))}` },
-    { label: 'Terendah', value: `${formatNumber(stats.min)} °C` },
-    { label: 'Tertinggi', value: `${formatNumber(stats.max)} °C` },
-    { label: 'Rata-rata', value: `${formatNumber(stats.avg)} °C` },
-    { label: `Di atas ${temperatureLimits.watchC} °C`, value: formatDuration(statistics.value.minutes_at_or_above_warning) },
+    { label: t('rackDetail.stats.now'), value: `${formatNumber(stats.latest)} °C`, statusClass: `status-${temperatureStatus(Number(stats.latest))}` },
+    { label: t('rackDetail.stats.min'), value: `${formatNumber(stats.min)} °C` },
+    { label: t('rackDetail.stats.max'), value: `${formatNumber(stats.max)} °C` },
+    { label: t('rackDetail.stats.average'), value: `${formatNumber(stats.avg)} °C` },
+    { label: t('rackDetail.stats.above', { value: temperatureLimits.watchC }), value: formatDuration(statistics.value.minutes_at_or_above_warning) },
   ];
 });
 const humidityStats = computed(() => {
   const stats = statistics.value?.humidity_pct;
   if (!stats) return [];
   return [
-    { label: 'Sekarang', value: `${formatNumber(stats.latest, 0)} %`, statusClass: `status-${humidityStatus(Number(stats.latest), Number(statistics.value.temperature_c?.latest))}` },
-    { label: 'Terendah', value: `${formatNumber(stats.min, 0)} %` },
-    { label: 'Tertinggi', value: `${formatNumber(stats.max, 0)} %` },
-    { label: 'Rata-rata', value: `${formatNumber(stats.avg, 0)} %` },
+    { label: t('rackDetail.stats.now'), value: `${formatNumber(stats.latest, 0)} %`, statusClass: `status-${humidityStatus(Number(stats.latest), Number(statistics.value.temperature_c?.latest))}` },
+    { label: t('rackDetail.stats.min'), value: `${formatNumber(stats.min, 0)} %` },
+    { label: t('rackDetail.stats.max'), value: `${formatNumber(stats.max, 0)} %` },
+    { label: t('rackDetail.stats.average'), value: `${formatNumber(stats.avg, 0)} %` },
   ];
 });
 
-const formatPointTime = (time) => new Date(time).toLocaleString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const position = computed(() => describeRackPosition(props.rack));
-const rangeLabel = computed(() => RANGES.find((range) => range.hours === selectedHours.value).label);
+const rangeLabel = computed(() => t(`rackDetail.ranges.${selectedHours.value}`));
 </script>
 
 <template>
-  <SideSheet :label="`Rak ${rack.rackId}`" @close="emit('close')">
+  <SideSheet :label="t('rackDetail.rack', { id: rack.rackId })" @close="emit('close')">
     <template #header>
       <span :class="['status', `status-${rack.status}`]"><span class="status-dot" /> {{ STATUS_LABEL[rack.status] }}</span>
-      <h2>Rak {{ rack.rackId }}</h2>
+      <h2>{{ t('rackDetail.rack', { id: rack.rackId }) }}</h2>
       <p class="subtitle">
         {{ position.floorName }} · {{ position.hallName }} · {{ position.rowText }}, {{ position.positionText }} ·
-        <RouterLink :to="{ path: '/', query: { rack: rack.rackId } }" class="map-link">Lihat di denah</RouterLink>
+        <RouterLink :to="{ path: '/', query: { rack: rack.rackId } }" class="map-link">{{ t('rackDetail.seeOnMap') }}</RouterLink>
       </p>
-      <p class="subtitle">Sensor {{ rack.id }}</p>
+      <p class="subtitle">{{ t('rackDetail.sensor', { id: rack.id }) }}</p>
     </template>
 
     <div class="filters">
-      <div class="segmented" role="group" aria-label="Rentang waktu">
-        <button v-for="range in RANGES" :key="range.hours" type="button" :aria-pressed="selectedHours === range.hours" @click="selectedHours = range.hours">
-          {{ range.label }}
+      <div class="segmented" role="group" :aria-label="t('rackDetail.rangeLabel')">
+        <button v-for="hours in RANGES" :key="hours" type="button" :aria-pressed="selectedHours === hours" @click="selectedHours = hours">
+          {{ t(`rackDetail.ranges.${hours}`) }}
         </button>
       </div>
-      <span class="secondary">Rata-rata per {{ bucketMinutes }} menit</span>
+      <span class="secondary">{{ t('rackDetail.bucket', { minutes: bucketMinutes }) }}</span>
     </div>
-    <p v-if="errorMessage" class="error">Riwayat tidak dapat dimuat</p>
+    <p v-if="errorMessage" class="error">{{ t('rackDetail.loadError') }}</p>
 
     <section class="panel">
-      <h3>Suhu inlet</h3>
+      <h3>{{ t('rackDetail.temperature') }}</h3>
       <StatRow :stats="temperatureStats" />
       <TimeSeriesChart
         :points="temperaturePoints"
-        :label="`Suhu inlet rak ${rack.rackId}, ${rangeLabel}`"
+        :label="t('rackDetail.temperatureChart', { id: rack.rackId, range: rangeLabel })"
         unit="°C"
         :format-x="formatPointTime"
         :references="temperatureReferences"
@@ -119,11 +117,11 @@ const rangeLabel = computed(() => RANGES.find((range) => range.hours === selecte
     </section>
 
     <section class="panel">
-      <h3>Kelembapan relatif</h3>
+      <h3>{{ t('rackDetail.humidity') }}</h3>
       <StatRow :stats="humidityStats" />
       <TimeSeriesChart
         :points="humidityPoints"
-        :label="`Kelembapan rak ${rack.rackId}, ${rangeLabel}`"
+        :label="t('rackDetail.humidityChart', { id: rack.rackId, range: rangeLabel })"
         unit="%"
         :decimals="0"
         :format-x="formatPointTime"
@@ -134,10 +132,10 @@ const rangeLabel = computed(() => RANGES.find((range) => range.hours === selecte
     </section>
 
     <details class="panel data-table">
-      <summary>Tabel data ({{ temperaturePoints.length }} baris)</summary>
+      <summary>{{ t('common.dataTableRows', { count: temperaturePoints.length }) }}</summary>
       <div class="scroll">
         <table>
-          <thead><tr><th>Waktu</th><th>Suhu (°C)</th><th>Kelembapan (%)</th></tr></thead>
+          <thead><tr><th>{{ t('rackDetail.columns.time') }}</th><th>{{ t('rackDetail.columns.temperature') }}</th><th>{{ t('rackDetail.columns.humidity') }}</th></tr></thead>
           <tbody>
             <tr v-for="(point, index) in temperaturePoints" :key="point.x">
               <td>{{ formatPointTime(point.x) }}</td>
@@ -149,6 +147,7 @@ const rangeLabel = computed(() => RANGES.find((range) => range.hours === selecte
       </div>
     </details>
 
+    <AssetSection module="temperature" :asset="rack.id" />
     <RelatedFindings :findings="findings" @select-finding="(id) => emit('select-finding', id)" />
   </SideSheet>
 </template>

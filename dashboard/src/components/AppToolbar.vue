@@ -1,52 +1,67 @@
 <script setup>
-import { onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useTheme } from '../composables/useTheme.js';
+import { LOCALES, intlLocale, locale, t } from '../i18n.js';
 import ThemeIcon from './ThemeIcon.vue';
 
 defineProps({ errorMessage: { type: String, default: '' } });
 
 const NAVIGATION = [
-  { to: '/', label: 'Beranda' },
-  { to: '/monitoring', label: 'Monitoring' },
-  { to: '/documents', label: 'Dokumen' },
+  { to: '/', key: 'home' },
+  { to: '/monitoring', key: 'monitoring' },
+  { to: '/predictions', key: 'predictions' },
+  { to: '/standards', key: 'standards' },
+  { to: '/documents', key: 'documents' },
+  { to: '/customers', key: 'customers' },
 ];
-const THEME_OPTIONS = [
-  { value: 'system', label: 'Otomatis' },
-  { value: 'light', label: 'Terang' },
-  { value: 'dark', label: 'Gelap' },
-];
+const THEME_OPTIONS = ['system', 'light', 'dark'];
 const theme = useTheme();
 
 const now = ref(new Date());
 let clockTimer;
 onMounted(() => { clockTimer = setInterval(() => { now.value = new Date(); }, 10_000); });
 onUnmounted(() => clearInterval(clockTimer));
+const clock = computed(() => now.value.toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' }));
 </script>
 
 <template>
   <header class="toolbar">
     <h1>EWS Serpong</h1>
 
-    <nav class="segmented" aria-label="Menu utama">
-      <RouterLink v-for="item in NAVIGATION" :key="item.to" :to="item.to">{{ item.label }}</RouterLink>
+    <nav class="segmented" :aria-label="t('nav.label')">
+      <RouterLink v-for="item in NAVIGATION" :key="item.to" :to="item.to">{{ t(`nav.${item.key}`) }}</RouterLink>
     </nav>
 
     <div class="trailing">
-      <span v-if="errorMessage" class="connection-error" :title="errorMessage">Tidak terhubung</span>
-      <time class="tabular">{{ now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) }}</time>
-      <div class="segmented theme-picker" role="radiogroup" aria-label="Tampilan">
+      <span v-if="errorMessage" class="connection-error" :title="errorMessage">{{ t('toolbar.disconnected') }}</span>
+      <time class="tabular">{{ clock }}</time>
+      <div class="segmented theme-picker" role="radiogroup" :aria-label="t('toolbar.theme')">
         <button
           v-for="option in THEME_OPTIONS"
+          :key="option"
+          type="button"
+          role="radio"
+          :aria-checked="theme === option"
+          :aria-label="t(`toolbar.themes.${option}`)"
+          :title="t(`toolbar.themes.${option}`)"
+          @click="theme = option"
+        >
+          <ThemeIcon :name="option" />
+        </button>
+      </div>
+      <!-- Interface language for every page; data written by the system stays in Indonesian. -->
+      <div class="segmented language-picker" role="radiogroup" :aria-label="t('toolbar.language')">
+        <button
+          v-for="option in LOCALES"
           :key="option.value"
           type="button"
           role="radio"
-          :aria-checked="theme === option.value"
-          :aria-label="option.label"
-          :title="option.label"
-          @click="theme = option.value"
-        >
-          <ThemeIcon :name="option.value" />
-        </button>
+          :lang="option.value"
+          :aria-checked="locale === option.value"
+          :aria-label="option.name"
+          :title="option.name"
+          @click="locale = option.value"
+        >{{ option.label }}</button>
       </div>
     </div>
   </header>
@@ -67,6 +82,8 @@ nav > a { min-width: 96px; }
 .connection-error { color: var(--status-critical); }
 .theme-picker > button { padding: 4px 9px; color: var(--label-secondary); }
 .theme-picker > [aria-checked="true"] { color: var(--label); }
+.language-picker > button { min-width: 34px; padding: 4px 8px; font: 600 12px/16px var(--font-text); color: var(--label-secondary); }
+.language-picker > [aria-checked="true"] { color: var(--label); }
 @media (max-width: 760px) {
   .toolbar { grid-template-columns: 1fr auto; }
   nav { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; }

@@ -35,6 +35,9 @@ const COSTS = {
 };
 const sentenceCase = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
+// EMERGENCY: the EOP chosen by "Attach asset & procedures" comes first (SOP-PROC-01).
+const activeEop = (finding.procedures || []).find((procedure) => procedure.role === 'eop_active');
+
 /** Recommendation taken straight from the playbook card (or the generator SOP when there is no card). */
 function templateAnalysis() {
   const card = DOCUMENTS.find((document) => document.id === `PB-${playbookCode}`);
@@ -50,7 +53,9 @@ function templateAnalysis() {
     playbook_code: playbookCode || '-',
     summary: `${sentenceCase(problemName)} pada ${finding.location}`,
     description: `${finding.rules.map((rule) => rule.text).join('. ')}.`,
-    immediate_action: { text: card ? sectionText('Aksi segera') : 'Pastikan genset lain siap menanggung beban (N+1).', source: card ? source : 'EOP-GEN-02' },
+    immediate_action: activeEop
+      ? { text: `Jalankan ${activeEop.id} sekarang (${activeEop.title}). ${card ? sectionText('Aksi segera') : ''}`.trim(), source: activeEop.id }
+      : { text: card ? sectionText('Aksi segera') : 'Pastikan genset lain siap menanggung beban (N+1).', source: card ? source : 'EOP-GEN-02' },
     decision: {
       question: 'Langkah mana yang dijalankan dan kapan?',
       options: [],

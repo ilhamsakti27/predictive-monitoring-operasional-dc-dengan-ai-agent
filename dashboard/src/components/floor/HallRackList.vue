@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { describeRackPosition } from '../../data/floorPlan.js';
 import { formatNumber } from '../../format.js';
+import { t } from '../../i18n.js';
 
 // Every rack of one hall, grouped by row in floor-plan order. Hover highlights the rack on the map; click selects it.
 const props = defineProps({
@@ -28,9 +29,9 @@ const warmestRack = computed(() => withReadings.value.reduce((warmest, rack) => 
 <template>
   <div class="hall-racks">
     <p class="summary">
-      {{ racks.length }} rak
-      <template v-if="warmestRack"> · rata-rata {{ formatNumber(averageTemperature) }} °C · tertinggi {{ formatNumber(warmestRack.temperatureC) }} °C ({{ warmestRack.label }})</template>
-      <template v-else> · belum ada data sensor</template>
+      {{ t('hallRacks.racks', { count: racks.length }) }}
+      <template v-if="warmestRack"> · {{ t('hallRacks.summary', { average: formatNumber(averageTemperature), max: formatNumber(warmestRack.temperatureC), rack: warmestRack.label }) }}</template>
+      <template v-else> · {{ t('hallRacks.noSensorData') }}</template>
     </p>
     <div class="rows">
       <section v-for="row in rows" :key="row.rowLabel" :aria-label="row.title">
@@ -48,13 +49,13 @@ const warmestRack = computed(() => withReadings.value.reduce((warmest, rack) => 
             >
               <span class="status-dot" />
               <span class="name">{{ rack.label }}</span>
-              <span class="reading">{{ rack.hasReading ? `${formatNumber(rack.temperatureC)} °C · ${formatNumber(rack.humidityPct, 0)} %` : 'Tidak ada data' }}</span>
+              <span class="reading">{{ rack.hasReading ? `${formatNumber(rack.temperatureC)} °C · ${formatNumber(rack.humidityPct, 0)} %` : t('common.noData') }}</span>
             </button>
           </li>
         </ol>
       </section>
     </div>
-    <p class="caption">Suhu inlet · kelembapan relatif. Pilih rak untuk detail.</p>
+    <p class="caption">{{ t('hallRacks.caption') }}</p>
   </div>
 </template>
 

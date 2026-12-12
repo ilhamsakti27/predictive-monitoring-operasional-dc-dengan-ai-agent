@@ -1,5 +1,6 @@
 <script setup>
 import { SEVERITY_LABEL, SEVERITY_STATUS_CLASS, formatDateTime } from '../format.js';
+import { t } from '../i18n.js';
 
 // Alarms raised for one asset, newest first. Clicking one opens the finding sheet.
 defineProps({ findings: { type: Array, required: true } });
@@ -8,8 +9,8 @@ const emit = defineEmits(['select-finding']);
 
 <template>
   <section class="related">
-    <h3>Alarm untuk aset ini</h3>
-    <p v-if="!findings.length" class="secondary">Belum ada alarm</p>
+    <h3>{{ t('relatedFindings.title') }}</h3>
+    <p v-if="!findings.length" class="secondary">{{ t('relatedFindings.empty') }}</p>
     <ul v-else>
       <li v-for="finding in findings.slice(0, 6)" :key="finding.id">
         <button type="button" :class="['row', SEVERITY_STATUS_CLASS[finding.severity]]" @click="emit('select-finding', finding.id)">

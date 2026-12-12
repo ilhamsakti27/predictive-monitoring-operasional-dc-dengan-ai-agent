@@ -1,0 +1,656 @@
+{
+  "about": "Registri aset EWS (gaya CMMS, ISO 55001 / ISO 14224). Baterai dan genset memakai datasheet publik (EnerRocket ESC 150-12, Cummins C1250 D5 P) sebagai referensi, bukan nameplate unit terpasang. Data lain ilustratif [L]; ganti dengan nameplate dan CMMS site sebelum pilot.",
+  "models": {
+    "BAT-ESC150-12": {
+      "category": "Baterai VRLA (blok UPS)",
+      "category_en": "VRLA battery (UPS block)",
+      "manufacturer": "EnerRocket",
+      "model": "ESC 150-12",
+      "ratings": [
+        {
+          "label": "Tegangan / kapasitas",
+          "label_en": "Voltage / capacity",
+          "value": "12 V / 150 Ah"
+        },
+        {
+          "label": "Float per blok (25 °C)",
+          "label_en": "Float per block (25 °C)",
+          "value": "13,4-13,8 V"
+        },
+        {
+          "label": "IR awal",
+          "label_en": "Initial IR",
+          "value": "≤ 4,0 mΩ"
+        },
+        {
+          "label": "Suhu operasi",
+          "label_en": "Operating temperature",
+          "value": "25 ± 3 °C"
+        }
+      ],
+      "design_life_years": 10,
+      "standards": "IEC 60896-21/22; IEEE 1188",
+      "datasheet": "DS-BAT-ESC150",
+      "data_status": "datasheet",
+      "unit_price_idr": 7000000,
+      "price_source": "KAT-HRG-01",
+      "lead_time": "45 hari",
+      "lead_time_en": "45 days",
+      "spare": "Maksimal 4 blok per jendela MOP",
+      "spare_en": "At most 4 blocks per MOP window",
+      "maintenance": {
+        "plan": "Uji IR (ohmic) dan tegangan float per blok tiap kuartal",
+        "plan_en": "Quarterly IR (ohmic) and float voltage test per block",
+        "interval_months": 3,
+        "procedure": "PB-U1"
+      }
+    },
+    "UPS-400": {
+      "category": "UPS online double-conversion",
+      "category_en": "Online double-conversion UPS",
+      "manufacturer": null,
+      "model": "UPS 400 kVA [L]",
+      "ratings": [
+        {
+          "label": "Kapasitas",
+          "label_en": "Capacity",
+          "value": "400 kVA [L]"
+        },
+        {
+          "label": "Tegangan",
+          "label_en": "Voltage",
+          "value": "380/400 V, 3 fasa, 50 Hz"
+        },
+        {
+          "label": "Autonomi desain",
+          "label_en": "Design autonomy",
+          "value": "10 menit pada beban penuh [L]"
+        }
+      ],
+      "design_life_years": 15,
+      "standards": "IEC 62040-3",
+      "datasheet": null,
+      "data_status": "illustrative",
+      "unit_price_idr": null,
+      "price_source": "KAT-HRG-01",
+      "lead_time": "Belum ada di katalog",
+      "lead_time_en": "Not in the catalogue",
+      "spare": "Kapasitor DC dan kipas: ganti preventif tiap 5-7 tahun [L]",
+      "spare_en": "DC capacitors and fans: preventive replacement every 5-7 years [L]",
+      "maintenance": {
+        "plan": "PM vendor tiap 6 bulan",
+        "plan_en": "Vendor PM every 6 months",
+        "interval_months": 6,
+        "procedure": null
+      }
+    },
+    "GEN-1250": {
+      "category": "Genset diesel",
+      "category_en": "Diesel generator set",
+      "manufacturer": "Cummins",
+      "model": "C1250 D5 P",
+      "ratings": [
+        {
+          "label": "Daya prime (ISO 8528)",
+          "label_en": "Prime power (ISO 8528)",
+          "value": "1.250 kVA, PF 0,8"
+        },
+        {
+          "label": "Output",
+          "label_en": "Output",
+          "value": "415 V, 50 Hz, 3 fasa, 1.500 rpm (disetel ke 400/230 V site [L])"
+        },
+        {
+          "label": "Mesin",
+          "label_en": "Engine",
+          "value": "Cummins KTA 50 G3, 16 V, turbo-aftercooled"
+        },
+        {
+          "label": "Alternator",
+          "label_en": "Alternator",
+          "value": "Stamford HCK6Z, regulasi tegangan ±0,5 %, kelas H"
+        },
+        {
+          "label": "Konsumsi BBM 75 % / 100 %",
+          "label_en": "Fuel use 75 % / 100 %",
+          "value": "190,8 / 251,8 L/jam"
+        },
+        {
+          "label": "Tangki harian",
+          "label_en": "Day tank",
+          "value": "990 L (±5 jam pada beban 75 %)"
+        },
+        {
+          "label": "Baterai starter",
+          "label_en": "Starter batteries",
+          "value": "4 × 12 V"
+        }
+      ],
+      "design_life_years": 25,
+      "standards": "ISO 8528; ISO 3046; IEC 60034-1",
+      "datasheet": "DS-GEN-C1250",
+      "data_status": "datasheet",
+      "unit_price_idr": null,
+      "price_source": "KAT-HRG-01",
+      "lead_time": "Unit: perlu RFQ. AVR 3-5 minggu; baterai starter dan filter tersedia",
+      "lead_time_en": "Unit: request a quotation. AVR 3-5 weeks; starter batteries and filters in stock",
+      "spare": "AVR Rp18 juta; baterai starter 12 V 200 Ah Rp4,5 juta per unit; filter Rp3,2 juta per set",
+      "spare_en": "AVR IDR 18 million; 12 V 200 Ah starter battery IDR 4.5 million each; filters IDR 3.2 million per set",
+      "maintenance": {
+        "plan": "Uji beban bulanan 60 % (SOP-GEN-01); servis tahunan; uji bahan bakar",
+        "plan_en": "Monthly 60 % load test (SOP-GEN-01); annual service; fuel test",
+        "interval_months": 1,
+        "procedure": "SOP-GEN-01"
+      }
+    },
+    "PAC-DX-100": {
+      "category": "PAC / CRAC (DX downflow)",
+      "category_en": "PAC / CRAC (DX downflow)",
+      "manufacturer": null,
+      "model": "PAC DX 100 kW [L]",
+      "ratings": [
+        {
+          "label": "Kapasitas pendinginan",
+          "label_en": "Cooling capacity",
+          "value": "100 kW [L]"
+        },
+        {
+          "label": "Setpoint suplai",
+          "label_en": "Supply setpoint",
+          "value": "23 °C"
+        },
+        {
+          "label": "Refrigeran",
+          "label_en": "Refrigerant",
+          "value": "R410A [L]"
+        }
+      ],
+      "design_life_years": 15,
+      "standards": "ASHRAE TC 9.9",
+      "datasheet": null,
+      "data_status": "illustrative",
+      "unit_price_idr": null,
+      "price_source": "KAT-HRG-01",
+      "lead_time": "Belum ada di katalog",
+      "lead_time_en": "Not in the catalogue",
+      "spare": "Filter udara, belt, pompa kondensat",
+      "spare_en": "Air filters, belts, condensate pump",
+      "maintenance": {
+        "plan": "PM bulanan (filter, belt, drain pan); PM kuartalan (refrigeran, kompresor)",
+        "plan_en": "Monthly PM (filters, belts, drain pan); quarterly PM (refrigerant, compressor)",
+        "interval_months": 1,
+        "procedure": null
+      }
+    },
+    "SNS-TH": {
+      "category": "Sensor suhu dan kelembapan rak (BMS)",
+      "category_en": "Rack temperature and humidity sensor (BMS)",
+      "manufacturer": null,
+      "model": "Sensor T/RH inlet rak [L]",
+      "ratings": [
+        {
+          "label": "Akurasi",
+          "label_en": "Accuracy",
+          "value": "±0,5 °C; ±3 % RH [L]"
+        },
+        {
+          "label": "Interval log",
+          "label_en": "Logging interval",
+          "value": "5-15 menit"
+        }
+      ],
+      "design_life_years": 7,
+      "standards": "ISO/IEC 17025 (kalibrasi)",
+      "datasheet": null,
+      "data_status": "illustrative",
+      "unit_price_idr": 800000,
+      "price_source": "KAT-HRG-01",
+      "lead_time": "2 minggu",
+      "lead_time_en": "2 weeks",
+      "spare": "Simpan 1 sensor cadangan per lantai [L]",
+      "spare_en": "Keep 1 spare sensor per floor [L]",
+      "maintenance": {
+        "plan": "Kalibrasi tahunan terhadap alat ukur bersertifikat",
+        "plan_en": "Annual calibration against a certified instrument",
+        "interval_months": 12,
+        "procedure": "SOP-DATA-01"
+      }
+    }
+  },
+  "assets": [
+    {
+      "tag": "UPS-03",
+      "model": "UPS-400",
+      "name": "UPS-03",
+      "location": "Ruang UPS dan baterai [L]",
+      "location_en": "UPS and battery room [L]",
+      "criticality": "A",
+      "redundancy": "N+1 [L]",
+      "serial": "UPS03-1905-0457 [L]",
+      "manufactured": "2019-05",
+      "commissioned": "2019-11",
+      "warranty_until": "2021-11",
+      "last_pm": "2026-07-15"
+    },
+    {
+      "tag": "UPS-03-S1-B1",
+      "model": "BAT-ESC150-12",
+      "name": "Blok 1, string 1, UPS-03",
+      "name_en": "Block 1, string 1, UPS-03",
+      "parent": "UPS-03",
+      "location": "Ruang UPS dan baterai [L]",
+      "location_en": "UPS and battery room [L]",
+      "criticality": "A",
+      "redundancy": "Seri dalam string: satu blok lemah melemahkan seluruh string",
+      "redundancy_en": "In series: one weak block weakens the whole string",
+      "serial": "ESC15012-1908-0341 [L]",
+      "manufactured": "2019-08",
+      "commissioned": "2019-11",
+      "warranty_until": "2022-11",
+      "last_pm": "2026-10-20"
+    },
+    {
+      "tag": "UPS-03-S1-B2",
+      "model": "BAT-ESC150-12",
+      "name": "Blok 2, string 1, UPS-03",
+      "name_en": "Block 2, string 1, UPS-03",
+      "parent": "UPS-03",
+      "location": "Ruang UPS dan baterai [L]",
+      "location_en": "UPS and battery room [L]",
+      "criticality": "A",
+      "redundancy": "Seri dalam string: satu blok lemah melemahkan seluruh string",
+      "redundancy_en": "In series: one weak block weakens the whole string",
+      "serial": "ESC15012-1908-0342 [L]",
+      "manufactured": "2019-08",
+      "commissioned": "2019-11",
+      "warranty_until": "2022-11",
+      "last_pm": "2026-10-20"
+    },
+    {
+      "tag": "UPS-03-S1-B3",
+      "model": "BAT-ESC150-12",
+      "name": "Blok 3, string 1, UPS-03",
+      "name_en": "Block 3, string 1, UPS-03",
+      "parent": "UPS-03",
+      "location": "Ruang UPS dan baterai [L]",
+      "location_en": "UPS and battery room [L]",
+      "criticality": "A",
+      "redundancy": "Seri dalam string: satu blok lemah melemahkan seluruh string",
+      "redundancy_en": "In series: one weak block weakens the whole string",
+      "serial": "ESC15012-1908-0343 [L]",
+      "manufactured": "2019-08",
+      "commissioned": "2019-11",
+      "warranty_until": "2022-11",
+      "last_pm": "2026-10-20"
+    },
+    {
+      "tag": "UPS-03-S1-B4",
+      "model": "BAT-ESC150-12",
+      "name": "Blok 4, string 1, UPS-03",
+      "name_en": "Block 4, string 1, UPS-03",
+      "parent": "UPS-03",
+      "location": "Ruang UPS dan baterai [L]",
+      "location_en": "UPS and battery room [L]",
+      "criticality": "A",
+      "redundancy": "Seri dalam string: satu blok lemah melemahkan seluruh string",
+      "redundancy_en": "In series: one weak block weakens the whole string",
+      "serial": "ESC15012-1908-0344 [L]",
+      "manufactured": "2019-08",
+      "commissioned": "2019-11",
+      "warranty_until": "2022-11",
+      "last_pm": "2026-10-20"
+    },
+    {
+      "tag": "UPS-03-S1-B5",
+      "model": "BAT-ESC150-12",
+      "name": "Blok 5, string 1, UPS-03",
+      "name_en": "Block 5, string 1, UPS-03",
+      "parent": "UPS-03",
+      "location": "Ruang UPS dan baterai [L]",
+      "location_en": "UPS and battery room [L]",
+      "criticality": "A",
+      "redundancy": "Seri dalam string: satu blok lemah melemahkan seluruh string",
+      "redundancy_en": "In series: one weak block weakens the whole string",
+      "serial": "ESC15012-1908-0345 [L]",
+      "manufactured": "2019-08",
+      "commissioned": "2019-11",
+      "warranty_until": "2022-11",
+      "last_pm": "2026-10-20"
+    },
+    {
+      "tag": "UPS-03-S1-B6",
+      "model": "BAT-ESC150-12",
+      "name": "Blok 6, string 1, UPS-03",
+      "name_en": "Block 6, string 1, UPS-03",
+      "parent": "UPS-03",
+      "location": "Ruang UPS dan baterai [L]",
+      "location_en": "UPS and battery room [L]",
+      "criticality": "A",
+      "redundancy": "Seri dalam string: satu blok lemah melemahkan seluruh string",
+      "redundancy_en": "In series: one weak block weakens the whole string",
+      "serial": "ESC15012-1908-0346 [L]",
+      "manufactured": "2019-08",
+      "commissioned": "2019-11",
+      "warranty_until": "2022-11",
+      "last_pm": "2026-10-20"
+    },
+    {
+      "tag": "GEN-01",
+      "model": "GEN-1250",
+      "name": "GEN-01",
+      "group": "genset",
+      "location": "Rumah genset [L]",
+      "location_en": "Generator house [L]",
+      "criticality": "A",
+      "redundancy": "N+1 (GEN-01 dan GEN-02)",
+      "redundancy_en": "N+1 (GEN-01 and GEN-02)",
+      "serial": "GEN-1604-0118 [L]",
+      "manufactured": "2016-04",
+      "commissioned": "2016-09",
+      "warranty_until": "2018-09",
+      "last_pm": "2026-11-28"
+    },
+    {
+      "tag": "GEN-02",
+      "model": "GEN-1250",
+      "name": "GEN-02",
+      "group": "genset",
+      "location": "Rumah genset [L]",
+      "location_en": "Generator house [L]",
+      "criticality": "A",
+      "redundancy": "N+1 (GEN-01 dan GEN-02)",
+      "redundancy_en": "N+1 (GEN-01 and GEN-02)",
+      "serial": "GEN-1604-0119 [L]",
+      "manufactured": "2016-04",
+      "commissioned": "2016-09",
+      "warranty_until": "2018-09",
+      "last_pm": "2026-11-28"
+    },
+    {
+      "tag": "PAC-H1-01",
+      "model": "PAC-DX-100",
+      "name": "PAC-H1-01",
+      "serves": [
+        "H1"
+      ],
+      "location": "Data hall H1, L2",
+      "criticality": "A",
+      "redundancy": "N+1 di H1 (2 unit)",
+      "redundancy_en": "N+1 in H1 (2 units)",
+      "serial": "PAC-1403-H11 [L]",
+      "manufactured": "2014-01",
+      "commissioned": "2014-03",
+      "warranty_until": "2019-03",
+      "last_pm": "2026-11-12"
+    },
+    {
+      "tag": "PAC-H1-02",
+      "model": "PAC-DX-100",
+      "name": "PAC-H1-02",
+      "serves": [
+        "H1"
+      ],
+      "location": "Data hall H1, L2",
+      "criticality": "A",
+      "redundancy": "N+1 di H1 (2 unit)",
+      "redundancy_en": "N+1 in H1 (2 units)",
+      "serial": "PAC-1403-H12 [L]",
+      "manufactured": "2014-01",
+      "commissioned": "2014-03",
+      "warranty_until": "2019-03",
+      "last_pm": "2026-11-12"
+    },
+    {
+      "tag": "PAC-H2-01",
+      "model": "PAC-DX-100",
+      "name": "PAC-H2-01",
+      "serves": [
+        "H2"
+      ],
+      "location": "Data hall H2, L3",
+      "criticality": "A",
+      "redundancy": "N+1 di H2 (2 unit)",
+      "redundancy_en": "N+1 in H2 (2 units)",
+      "serial": "PAC-1403-H21 [L]",
+      "manufactured": "2014-01",
+      "commissioned": "2014-03",
+      "warranty_until": "2019-03",
+      "last_pm": "2026-11-12"
+    },
+    {
+      "tag": "PAC-H2-02",
+      "model": "PAC-DX-100",
+      "name": "PAC-H2-02",
+      "serves": [
+        "H2"
+      ],
+      "location": "Data hall H2, L3",
+      "criticality": "A",
+      "redundancy": "N+1 di H2 (2 unit)",
+      "redundancy_en": "N+1 in H2 (2 units)",
+      "serial": "PAC-1403-H22 [L]",
+      "manufactured": "2014-01",
+      "commissioned": "2014-03",
+      "warranty_until": "2019-03",
+      "last_pm": "2026-11-12"
+    },
+    {
+      "tag": "PAC-H3-01",
+      "model": "PAC-DX-100",
+      "name": "PAC-H3-01",
+      "serves": [
+        "H3"
+      ],
+      "location": "Data hall H3, L3",
+      "criticality": "A",
+      "redundancy": "N+1 di H3 (2 unit)",
+      "redundancy_en": "N+1 in H3 (2 units)",
+      "serial": "PAC-1708-H31 [L]",
+      "manufactured": "2017-04",
+      "commissioned": "2017-08",
+      "warranty_until": "2022-08",
+      "last_pm": "2026-11-12"
+    },
+    {
+      "tag": "PAC-H3-02",
+      "model": "PAC-DX-100",
+      "name": "PAC-H3-02",
+      "serves": [
+        "H3"
+      ],
+      "location": "Data hall H3, L3",
+      "criticality": "A",
+      "redundancy": "N+1 di H3 (2 unit)",
+      "redundancy_en": "N+1 in H3 (2 units)",
+      "serial": "PAC-1708-H32 [L]",
+      "manufactured": "2017-04",
+      "commissioned": "2017-08",
+      "warranty_until": "2022-08",
+      "last_pm": "2026-10-08"
+    },
+    {
+      "tag": "PAC-H4-01",
+      "model": "PAC-DX-100",
+      "name": "PAC-H4-01",
+      "serves": [
+        "H4"
+      ],
+      "location": "Data hall H4, L5",
+      "criticality": "A",
+      "redundancy": "N+1 di H4 (2 unit)",
+      "redundancy_en": "N+1 in H4 (2 units)",
+      "serial": "PAC-1708-H41 [L]",
+      "manufactured": "2017-04",
+      "commissioned": "2017-08",
+      "warranty_until": "2022-08",
+      "last_pm": "2026-11-12"
+    },
+    {
+      "tag": "PAC-H4-02",
+      "model": "PAC-DX-100",
+      "name": "PAC-H4-02",
+      "serves": [
+        "H4"
+      ],
+      "location": "Data hall H4, L5",
+      "criticality": "A",
+      "redundancy": "N+1 di H4 (2 unit)",
+      "redundancy_en": "N+1 in H4 (2 units)",
+      "serial": "PAC-1708-H42 [L]",
+      "manufactured": "2017-04",
+      "commissioned": "2017-08",
+      "warranty_until": "2022-08",
+      "last_pm": "2026-11-12"
+    },
+    {
+      "tag": "PAC-H5-01",
+      "model": "PAC-DX-100",
+      "name": "PAC-H5-01",
+      "serves": [
+        "H5"
+      ],
+      "location": "Data hall H5, L5",
+      "criticality": "A",
+      "redundancy": "N+1 di H5 (2 unit)",
+      "redundancy_en": "N+1 in H5 (2 units)",
+      "serial": "PAC-1708-H51 [L]",
+      "manufactured": "2017-04",
+      "commissioned": "2017-08",
+      "warranty_until": "2022-08",
+      "last_pm": "2026-11-12"
+    },
+    {
+      "tag": "PAC-H5-02",
+      "model": "PAC-DX-100",
+      "name": "PAC-H5-02",
+      "serves": [
+        "H5"
+      ],
+      "location": "Data hall H5, L5",
+      "criticality": "A",
+      "redundancy": "N+1 di H5 (2 unit)",
+      "redundancy_en": "N+1 in H5 (2 units)",
+      "serial": "PAC-1708-H52 [L]",
+      "manufactured": "2017-04",
+      "commissioned": "2017-08",
+      "warranty_until": "2022-08",
+      "last_pm": "2026-11-12"
+    },
+    {
+      "tag": "PAC-H6-01",
+      "model": "PAC-DX-100",
+      "name": "PAC-H6-01",
+      "serves": [
+        "H6"
+      ],
+      "location": "Data hall H6, L6",
+      "criticality": "A",
+      "redundancy": "N+1 di H6 (2 unit)",
+      "redundancy_en": "N+1 in H6 (2 units)",
+      "serial": "PAC-2206-H61 [L]",
+      "manufactured": "2022-02",
+      "commissioned": "2022-06",
+      "warranty_until": "2027-06",
+      "last_pm": "2026-11-12"
+    },
+    {
+      "tag": "PAC-H6-02",
+      "model": "PAC-DX-100",
+      "name": "PAC-H6-02",
+      "serves": [
+        "H6"
+      ],
+      "location": "Data hall H6, L6",
+      "criticality": "A",
+      "redundancy": "N+1 di H6 (2 unit)",
+      "redundancy_en": "N+1 in H6 (2 units)",
+      "serial": "PAC-2206-H62 [L]",
+      "manufactured": "2022-02",
+      "commissioned": "2022-06",
+      "warranty_until": "2027-06",
+      "last_pm": "2026-11-12"
+    },
+    {
+      "tag": "PAC-H7-01",
+      "model": "PAC-DX-100",
+      "name": "PAC-H7-01",
+      "serves": [
+        "H7"
+      ],
+      "location": "Data hall H7, L6",
+      "criticality": "A",
+      "redundancy": "N+1 di H7 (2 unit)",
+      "redundancy_en": "N+1 in H7 (2 units)",
+      "serial": "PAC-2206-H71 [L]",
+      "manufactured": "2022-02",
+      "commissioned": "2022-06",
+      "warranty_until": "2027-06",
+      "last_pm": "2026-11-12"
+    },
+    {
+      "tag": "PAC-H7-02",
+      "model": "PAC-DX-100",
+      "name": "PAC-H7-02",
+      "serves": [
+        "H7"
+      ],
+      "location": "Data hall H7, L6",
+      "criticality": "A",
+      "redundancy": "N+1 di H7 (2 unit)",
+      "redundancy_en": "N+1 in H7 (2 units)",
+      "serial": "PAC-2206-H72 [L]",
+      "manufactured": "2022-02",
+      "commissioned": "2022-06",
+      "warranty_until": "2027-06",
+      "last_pm": "2026-11-12"
+    },
+    {
+      "tag": "PAC-H8-01",
+      "model": "PAC-DX-100",
+      "name": "PAC-H8-01",
+      "serves": [
+        "H8"
+      ],
+      "location": "Data hall H8, L6",
+      "criticality": "A",
+      "redundancy": "N+1 di H8 (2 unit)",
+      "redundancy_en": "N+1 in H8 (2 units)",
+      "serial": "PAC-2206-H81 [L]",
+      "manufactured": "2022-02",
+      "commissioned": "2022-06",
+      "warranty_until": "2027-06",
+      "last_pm": "2026-11-12"
+    },
+    {
+      "tag": "PAC-H8-02",
+      "model": "PAC-DX-100",
+      "name": "PAC-H8-02",
+      "serves": [
+        "H8"
+      ],
+      "location": "Data hall H8, L6",
+      "criticality": "A",
+      "redundancy": "N+1 di H8 (2 unit)",
+      "redundancy_en": "N+1 in H8 (2 units)",
+      "serial": "PAC-2206-H82 [L]",
+      "manufactured": "2022-02",
+      "commissioned": "2022-06",
+      "warranty_until": "2027-06",
+      "last_pm": "2026-11-12"
+    },
+    {
+      "tag_pattern": "^T-",
+      "model": "SNS-TH",
+      "name": "Sensor inlet rak",
+      "name_en": "Rack inlet sensor",
+      "criticality": "C",
+      "redundancy": "Dibandingkan dengan rak sebaris",
+      "redundancy_en": "Cross-checked against racks in the same row",
+      "serial": null,
+      "manufactured": "2022-03",
+      "commissioned": "2022-06",
+      "warranty_until": "2024-06",
+      "last_pm": "2026-03-10"
+    }
+  ]
+}

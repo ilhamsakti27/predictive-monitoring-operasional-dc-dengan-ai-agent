@@ -1,59 +1,83 @@
-// Display labels (Indonesian, read by technicians) and number/date formatting.
+// Display labels and number/date formatting in the selected interface language (i18n.js).
+import { intlLocale, t } from './i18n.js';
+
+/**
+ * Label map that translates on every read, e.g. SEVERITY_LABEL.CRITICAL -> "Kritis" or "Critical".
+ * Reading it during a render makes that render follow the language switch.
+ */
+const translatedLabels = (prefix, keys) => new Proxy({}, {
+  get: (_, key) => (typeof key === 'string' ? t(`${prefix}.${key}`) : undefined),
+  ownKeys: () => keys,
+  getOwnPropertyDescriptor: (_, key) => (keys.includes(key) ? { enumerable: true, configurable: true, value: t(`${prefix}.${key}`) } : undefined),
+});
+
 // Severity levels of the SOP UMRO v2 matrix (§3), most severe first, plus sensor checks.
-export const SEVERITY_LABEL = { EMERGENCY: 'Darurat', CRITICAL: 'Kritis', WARNING: 'Waspada', WATCH: 'Pantau', SENSOR_CHECK: 'Cek sensor' };
+export const SEVERITY_LABEL = translatedLabels('severity', ['EMERGENCY', 'CRITICAL', 'WARNING', 'WATCH', 'SENSOR_CHECK']);
 export const SEVERITY_STATUS_CLASS = {
   EMERGENCY: 'status-emergency', CRITICAL: 'status-critical', WARNING: 'status-warning', WATCH: 'status-watch', SENSOR_CHECK: 'status-check',
 };
-export const STATUS_LABEL = {
-  ok: 'Normal', watch: 'Pantau', warning: 'Waspada', critical: 'Kritis', emergency: 'Darurat', check: 'Cek sensor', none: 'Tidak ada data',
-};
-export const AUTONOMY_LABEL = {
-  L1: 'L1: sistem merekomendasikan, manusia memutuskan dan mengeksekusi',
-  L2: 'L2: rekomendasi + draf WO, disetujui Shift Leader',
-};
-export const MODULE_LABEL = { temperature: 'Suhu & kelembapan', battery: 'Baterai UPS', genset: 'Genset' };
-export const VERDICT_LABEL = { correct: 'tepat', incorrect: 'keliru' };
-export const CONFIDENCE_LABEL = { low: 'rendah', medium: 'sedang', high: 'tinggi' };
+export const STATUS_LABEL = translatedLabels('status', ['ok', 'watch', 'warning', 'critical', 'emergency', 'check', 'none']);
+export const AUTONOMY_LABEL = translatedLabels('autonomy', ['L1', 'L2']);
+export const MODULE_LABEL = translatedLabels('module', ['temperature', 'battery', 'genset']);
+export const VERDICT_LABEL = translatedLabels('verdict', ['correct', 'incorrect']);
+export const CONFIDENCE_LABEL = translatedLabels('confidence', ['low', 'medium', 'high']);
 
-/** Indonesian number format with a fixed number of decimals ("23,5"); "–" when missing. */
+/** Number with a fixed number of decimals in the interface language ("23,5" or "23.5"); "–" when missing. */
 export function formatNumber(value, decimals = 1) {
   const number = Number(value);
   if (value === null || value === undefined || !Number.isFinite(number)) return '–';
-  return number.toLocaleString('id-ID', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  return number.toLocaleString(intlLocale(), { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 }
 
 export const formatDateTime = (value) =>
-  new Date(value).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  new Date(value).toLocaleString(intlLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
-export const formatTime = (value) => new Date(value).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+export const formatTime = (value) => new Date(value).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' });
 
-export const formatDate = (value) => new Date(value).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+export const formatDate = (value) => new Date(value).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short', year: 'numeric' });
 
-/** "125" minutes -> "2 jam 5 menit". */
+/** Month and two-digit year, e.g. "Des 26" / "Dec 26". */
+export const formatMonth = (value) => new Date(value).toLocaleDateString(intlLocale(), { month: 'short', year: '2-digit' });
+
+/** "2019-11" -> "Nov 2019" (asset dates are kept to the month). */
+export const formatMonthYear = (value) => new Date(`${value}-01T00:00:00Z`).toLocaleDateString(intlLocale(), { month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+/** "2026-11-08" -> "8 Nov 2026" / "Nov 8, 2026" (calendar date without a time zone shift). */
+export const formatDay = (value) => new Date(`${value}T00:00:00Z`).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+/** Rupiah without decimals: "Rp 7.000.000" / "IDR 7,000,000". */
+export const formatRupiah = (value) => Number(value).toLocaleString(intlLocale(), { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
+
+/** Weekday, date and time for chart points, e.g. "Sen, 7 Des 14.30". */
+export const formatPointTime = (value) =>
+  new Date(value).toLocaleString(intlLocale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+/** "125" minutes -> "2 jam 5 menit" / "2 h 5 min". */
 export function formatDuration(totalMinutes) {
   const minutes = Math.round(Number(totalMinutes) || 0);
-  if (minutes < 60) return `${minutes} menit`;
+  if (minutes < 60) return t('duration.minutes', { minutes });
   const hours = Math.floor(minutes / 60);
   const remainder = minutes % 60;
-  return remainder ? `${hours} jam ${remainder} menit` : `${hours} jam`;
+  return remainder ? t('duration.hoursMinutes', { hours, minutes: remainder }) : t('duration.hours', { hours });
 }
 
 /** Data generated by the simulation panel is dummy; webhook data comes from the BMS / service reports. */
 export const isSimulated = (source) => source === 'simulation';
 
 /** Day and date, e.g. "Min, 6 Des 2026". */
-export const formatLongDate = (value) => new Date(value).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+export const formatLongDate = (value) => new Date(value).toLocaleDateString(intlLocale(), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 
 /** Full date and time for timestamps that drive action, e.g. "Min, 6 Des 2026, 14.32". */
-export const formatFullDateTime = (value) => new Date(value).toLocaleString('id-ID', {
+export const formatFullDateTime = (value) => new Date(value).toLocaleString(intlLocale(), {
   weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
 }).replace(' pukul', '');
 
-/** Time left until a deadline: "sisa 42 menit" or "lewat 1 jam 5 menit". */
+/** Time left until a deadline: "sisa 42 menit" / "42 min left", or "lewat 1 jam 5 menit" / "1 h 5 min overdue". */
 export function formatTimeLeft(deadline, now = Date.now()) {
   const minutesLeft = Math.round((new Date(deadline).getTime() - now) / 60000);
-  if (minutesLeft >= 0) return `sisa ${formatLongDuration(minutesLeft)}`;
-  return `lewat ${formatLongDuration(-minutesLeft)}`;
+  return minutesLeft >= 0
+    ? t('duration.left', { duration: formatLongDuration(minutesLeft) })
+    : t('duration.overdue', { duration: formatLongDuration(-minutesLeft) });
 }
 
 /** Like formatDuration, but counts days for long spans: "3 hari 4 jam". */
@@ -61,5 +85,5 @@ function formatLongDuration(totalMinutes) {
   const days = Math.floor(totalMinutes / 1440);
   if (days < 1) return formatDuration(totalMinutes);
   const hours = Math.floor((totalMinutes % 1440) / 60);
-  return hours ? `${days} hari ${hours} jam` : `${days} hari`;
+  return hours ? t('duration.daysHours', { days, hours }) : t('duration.days', { days });
 }

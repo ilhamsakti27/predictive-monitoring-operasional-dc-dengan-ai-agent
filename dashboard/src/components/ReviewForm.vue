@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import { VERDICT_LABEL, formatDateTime } from '../format.js';
+import { t } from '../i18n.js';
 
 // Human in the loop: the technician rates the recommendation (correct / incorrect) to calibrate thresholds.
 defineProps({ finding: { type: Object, required: true } });
@@ -11,15 +12,15 @@ const note = ref('');
 <template>
   <div class="review">
     <p v-if="finding.review_verdict" class="done">
-      Dinilai {{ VERDICT_LABEL[finding.review_verdict] }}<template v-if="finding.reviewed_at">, {{ formatDateTime(finding.reviewed_at) }}</template>
+      {{ t('review.done', { verdict: VERDICT_LABEL[finding.review_verdict] }) }}<template v-if="finding.reviewed_at">, {{ formatDateTime(finding.reviewed_at) }}</template>
       <span v-if="finding.review_note" class="secondary">{{ finding.review_note }}</span>
     </p>
     <template v-else>
-      <p class="question">Apakah saran ini tepat?</p>
-      <input v-model="note" placeholder="Catatan (opsional)" maxlength="500" aria-label="Catatan teknisi">
+      <p class="question">{{ t('review.question') }}</p>
+      <input v-model="note" :placeholder="t('review.notePlaceholder')" maxlength="500" :aria-label="t('review.noteLabel')">
       <div class="actions">
-        <button type="button" class="correct" @click="emit('submit', 'correct', note)">Tepat</button>
-        <button type="button" class="incorrect" @click="emit('submit', 'incorrect', note)">Keliru</button>
+        <button type="button" class="correct" @click="emit('submit', 'correct', note)">{{ t('review.correct') }}</button>
+        <button type="button" class="incorrect" @click="emit('submit', 'incorrect', note)">{{ t('review.incorrect') }}</button>
       </div>
     </template>
   </div>

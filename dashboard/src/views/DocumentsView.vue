@@ -4,6 +4,9 @@ import { useRoute, useRouter } from 'vue-router';
 import { fetchDocuments } from '../api.js';
 import { MODULE_LABEL, SEVERITY_LABEL, SEVERITY_STATUS_CLASS, formatDateTime } from '../format.js';
 import SourceLabel from '../components/SourceLabel.vue';
+import DocumentApproval from '../components/DocumentApproval.vue';
+import { useDocuments } from '../composables/useDocuments.js';
+import { locale, t } from '../i18n.js';
 
 // Documents from Claude's knowledge base (n8n/knowledge/documents.json), aligned with SOP UMRO v2.
 // Playbook cards and matrices are stored as sections; "?id=PB-U1" opens a document directly (link from an alarm).
@@ -11,14 +14,8 @@ const { findings } = inject('dashboard');
 const route = useRoute();
 const router = useRouter();
 
-const DOCUMENT_TYPES = [
-  { key: 'SOP', label: 'SOP', name: 'Standard Operating Procedure' },
-  { key: 'MOP', label: 'MOP', name: 'Method of Procedure' },
-  { key: 'EOP', label: 'EOP', name: 'Emergency Operating Procedure' },
-  { key: 'STANDARD', label: 'Standar', name: 'Standar dan pedoman' },
-  { key: 'DATASHEET', label: 'Datasheet', name: 'Datasheet peralatan' },
-  { key: 'CATALOG', label: 'Katalog', name: 'Katalog harga satuan' },
-];
+const DOCUMENT_TYPE_KEYS = ['SOP', 'MOP', 'EOP', 'STANDARD', 'DATASHEET', 'CATALOG'];
+const documentType = (key) => ({ key, label: t(`documents.types.${key}.label`), name: t(`documents.types.${key}.name`) });
 const PROCEDURE_TYPES = ['SOP', 'MOP', 'EOP'];
 
 const documents = ref([]);
@@ -26,7 +23,10 @@ const errorMessage = ref('');
 const searchText = ref('');
 const moduleFilter = ref('all');
 const selectedDocumentId = ref(null);
-const MODULE_OPTIONS = [{ value: 'all', label: 'Semua modul' }, ...Object.entries(MODULE_LABEL).map(([value, label]) => ({ value, label }))];
+const moduleOptions = computed(() => [
+  { value: 'all', label: t('documents.allModules') },
+  ...['temperature', 'battery', 'genset'].map((value) => ({ value, label: MODULE_LABEL[value] })),
+]);
 
 /** Searchable plain text of a document, whether it has a content paragraph or sections. */
 const documentText = (document) => document.content
@@ -37,6 +37,16 @@ function selectDocument(documentId) {
   if (route.query.id !== documentId) router.replace({ query: { id: documentId } });
 }
 watch(() => route.query.id, (documentId) => { if (documentId) selectedDocumentId.value = String(documentId); });
+
+// After an approval the shared list (used by the tickets) and this page are both refreshed.
+const { reload: reloadShared } = useDocuments();
+async function refreshDocuments() {
+  try {
+    documents.value = await reloadShared();
+  } catch (error) {
+    errorMessage.value = error.message;
+  }
+}
 
 onMounted(async () => {
   try {
@@ -54,11 +64,11 @@ const filteredDocuments = computed(() => {
     (moduleFilter.value === 'all' || document.modules.includes(moduleFilter.value))
     && (!query || `${document.id} ${document.title} ${documentText(document)}`.toLowerCase().includes(query)));
 });
-const documentGroups = computed(() => DOCUMENT_TYPES
+const documentGroups = computed(() => DOCUMENT_TYPE_KEYS.map(documentType)
   .map((type) => ({ ...type, documents: filteredDocuments.value.filter((document) => document.type === type.key) }))
   .filter((group) => group.documents.length));
 const selectedDocument = computed(() => documents.value.find((document) => document.id === selectedDocumentId.value) ?? null);
-const selectedType = computed(() => DOCUMENT_TYPES.find((type) => type.key === selectedDocument.value?.type));
+const selectedType = computed(() => (selectedDocument.value ? documentType(selectedDocument.value.type) : null));
 
 // Procedures read as numbered steps: one sentence per step.
 const procedureSteps = computed(() => (selectedDocument.value?.content ? selectedDocument.value.content.split(/(?<=\.)\s+(?=[A-Z])/) : []));
@@ -73,14 +83,14 @@ const citingFindings = computed(() => {
 <template>
   <main class="documents">
     <aside class="sidebar">
-      <input v-model="searchText" type="search" placeholder="Cari" aria-label="Cari dokumen">
+      <input v-model="searchText" type="search" :placeholder="t('documents.search')" :aria-label="t('documents.searchLabel')">
       <label class="module-filter">
-        <span>Modul</span>
+        <span>{{ t('documents.module') }}</span>
         <select v-model="moduleFilter">
-          <option v-for="option in MODULE_OPTIONS" :key="option.value" :value="option.value">{{ option.label }}</option>
+          <option v-for="option in moduleOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
         </select>
       </label>
-      <p v-if="errorMessage" class="error">Dokumen tidak dapat dimuat</p>
+      <p v-if="errorMessage" class="error">{{ t('documents.loadError') }}</p>
       <section v-for="group in documentGroups" :key="group.key">
         <h2 :title="group.name">{{ group.label }}</h2>
         <button
@@ -101,9 +111,11 @@ const citingFindings = computed(() => {
       <p class="eyebrow">{{ selectedType?.name }} <SourceLabel :kind="selectedDocument.status" /></p>
       <h1>{{ selectedDocument.title }}</h1>
       <p class="subtitle">{{ selectedDocument.id }}, {{ selectedDocument.modules.map((module) => MODULE_LABEL[module]).join(', ') }}</p>
+      <DocumentApproval v-if="selectedDocument.control" :key="selectedDocument.id" :document="selectedDocument" @approved="refreshDocuments" />
 
-      <p v-if="selectedDocument.status === 'placeholder'" class="callout">Dokumen contoh. Ganti dengan dokumen resmi sebelum pilot.</p>
-      <p v-else-if="selectedDocument.status === 'summary'" class="callout info">Ringkasan tim. Periksa dokumen asli.</p>
+      <p v-if="selectedDocument.status === 'placeholder'" class="callout">{{ t('documents.placeholder') }}</p>
+      <p v-else-if="selectedDocument.status === 'summary'" class="callout info">{{ t('documents.summary') }}</p>
+      <p v-if="locale !== 'id'" class="content-language" lang="en">{{ t('documents.contentLanguage') }}</p>
 
       <div v-if="selectedDocument.sections" class="sections">
         <section v-for="section in selectedDocument.sections" :key="section.title">
@@ -120,7 +132,7 @@ const citingFindings = computed(() => {
       <p v-else class="paragraph">{{ selectedDocument.content }}</p>
 
       <section v-if="citingFindings.length" class="citations">
-        <h2>Dirujuk di {{ citingFindings.length }} saran</h2>
+        <h2>{{ t('documents.citedBy', { count: citingFindings.length }) }}</h2>
         <ul>
           <li v-for="finding in citingFindings.slice(0, 8)" :key="finding.id" :class="SEVERITY_STATUS_CLASS[finding.severity]">
             <RouterLink :to="{ path: '/monitoring', query: { finding: finding.id } }">
@@ -135,6 +147,7 @@ const citingFindings = computed(() => {
 </template>
 
 <style scoped>
+.content-language { margin: 0 0 14px; font: var(--text-footnote); color: var(--label-secondary); }
 .documents { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; padding: 24px 24px 40px; align-items: start; max-width: 1320px; margin: 0 auto; }
 /* Sidebar like the Notes app */
 .sidebar { background: var(--bg-elevated); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 12px; position: sticky; top: 76px; max-height: calc(100vh - 100px); overflow: auto; }

@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted, onUnmounted } from 'vue';
+import { t } from '../i18n.js';
 
 // Sheet sliding in from the right over a scrim, closed with "Selesai", Escape or a click outside.
 defineProps({ label: { type: String, required: true } });
@@ -15,7 +16,7 @@ onUnmounted(() => window.removeEventListener('keydown', closeOnEscape));
     <aside class="sheet" role="dialog" aria-modal="true" :aria-label="label">
       <header>
         <div class="heading"><slot name="header" /></div>
-        <button type="button" class="plain" @click="emit('close')">Selesai</button>
+        <button type="button" class="plain" @click="emit('close')">{{ t('common.done') }}</button>
       </header>
       <div class="body"><slot /></div>
     </aside>

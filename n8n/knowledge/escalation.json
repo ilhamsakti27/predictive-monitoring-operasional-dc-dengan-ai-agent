@@ -1,0 +1,18 @@
+{
+  "about": "Escalation ladder L1-L5 (SOP-SEV-01). An alarm starts at its first level when it is detected. If nobody responds (acknowledge on the ticket, technician review, or an EOP start), the next level is due after one response time of its severity, then again after each further response time, up to the highest level of that severity. Mirrored in dashboard/src/data/escalation.js (tests/escalation.test.js checks both match). Roles are illustrative [L]: map them to NeutraDC's on-call list.",
+  "levels": [
+    { "level": 1, "role": "Teknisi shift", "role_en": "Shift technician" },
+    { "level": 2, "role": "Shift Leader", "role_en": "Shift Leader" },
+    { "level": 3, "role": "UMRO Lead", "role_en": "UMRO Lead" },
+    { "level": 4, "role": "Site Manager (Manajer Operasi DC)", "role_en": "Site Manager (DC Operations Manager)" },
+    { "level": 5, "role": "Head of DC Operations dan Service Delivery", "role_en": "Head of DC Operations and Service Delivery" }
+  ],
+  "severity": {
+    "EMERGENCY": { "start": 2, "max": 5, "step_minutes": 5 },
+    "CRITICAL": { "start": 1, "max": 4, "step_minutes": 15 },
+    "WARNING": { "start": 1, "max": 3, "step_minutes": 240 },
+    "SENSOR_CHECK": { "start": 1, "max": 2, "step_minutes": 240 },
+    "WATCH": { "start": 1, "max": 1, "step_minutes": 1440 }
+  },
+  "notify_stale_minutes": 30
+}

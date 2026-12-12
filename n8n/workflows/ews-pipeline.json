@@ -34,7 +34,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Passes the request body through together with the rack inventory the simulation generates data for.\nSELECT $1::jsonb AS body,\n       COALESCE((SELECT jsonb_agg(to_jsonb(racks) ORDER BY hall, row_label, position) FROM racks), '[]'::jsonb) AS racks;",
+        "query": "-- Passes the request body through together with the rack inventory the simulation generates data for,\n-- and the sensors with an alarm in the last 24 hours (the simulation does not put a new fault on them).\nSELECT $1::jsonb AS body,\n       COALESCE((SELECT jsonb_agg(to_jsonb(racks) ORDER BY hall, row_label, position) FROM racks), '[]'::jsonb) AS racks,\n       COALESCE((SELECT jsonb_agg(DISTINCT findings.asset) FROM findings\n                 WHERE findings.module = 'temperature' AND findings.created_at > now() - interval '24 hours'), '[]'::jsonb) AS busy_sensors;",
         "options": {
           "queryReplacement": "={{ JSON.stringify($json.body ?? null) }}"
         }
@@ -100,7 +100,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Stores the run and upserts the rack time series in one statement; returns the payload for the rule engine.\nWITH payload AS (\n  SELECT $1::jsonb AS document\n), new_run AS (\n  INSERT INTO runs (id, source, scenario, battery_reports, genset_tests)\n  SELECT document->>'run_id', document->>'source', document->'scenario',\n         COALESCE(document->'battery_reports', '[]'::jsonb), COALESCE(document->'genset_tests', '[]'::jsonb)\n  FROM payload\n  RETURNING id\n), incoming_readings AS (\n  -- one object per reading (BMS upload)\n  SELECT reading.sensor_id, reading.recorded_at::timestamp AS wall_clock_time, reading.site, reading.hall, reading.\"row\",\n         reading.rack_id, reading.temperature_c, reading.humidity_pct\n  FROM payload, jsonb_to_recordset(COALESCE(payload.document->'rack_readings', '[]'::jsonb))\n       AS reading(sensor_id text, recorded_at text, site text, hall text, \"row\" text, rack_id text, temperature_c numeric, humidity_pct numeric)\n  WHERE reading.sensor_id IS NOT NULL AND reading.recorded_at IS NOT NULL\n  UNION ALL\n  -- compact series (simulation): value i was recorded at start + i x interval\n  SELECT series.sensor_id, series.start::timestamp + (sample.number - 1) * make_interval(mins => series.interval_minutes),\n         series.site, series.hall, series.\"row\", series.rack_id,\n         (series.temperature_c ->> (sample.number - 1)::int)::numeric, (series.humidity_pct ->> (sample.number - 1)::int)::numeric\n  FROM payload, jsonb_to_recordset(COALESCE(payload.document->'rack_series', '[]'::jsonb))\n       AS series(sensor_id text, rack_id text, site text, hall text, \"row\" text, start text, interval_minutes int, temperature_c jsonb, humidity_pct jsonb),\n       generate_series(1, jsonb_array_length(series.temperature_c)) AS sample(number)\n), saved_readings AS (\n  INSERT INTO rack_readings (sensor_id, recorded_at, run_id, site, hall, row_label, rack_id, temperature_c, humidity_pct)\n  SELECT DISTINCT ON (reading.sensor_id, reading.wall_clock_time)\n         reading.sensor_id, reading.wall_clock_time AT TIME ZONE 'Asia/Jakarta', (SELECT id FROM new_run),\n         reading.site, reading.hall, reading.\"row\", reading.rack_id, reading.temperature_c, reading.humidity_pct\n  FROM incoming_readings reading\n  ORDER BY reading.sensor_id, reading.wall_clock_time\n  ON CONFLICT (sensor_id, recorded_at) DO UPDATE SET\n    run_id = EXCLUDED.run_id, site = EXCLUDED.site, hall = EXCLUDED.hall, row_label = EXCLUDED.row_label,\n    rack_id = EXCLUDED.rack_id, temperature_c = EXCLUDED.temperature_c, humidity_pct = EXCLUDED.humidity_pct\n  RETURNING 1\n), pruned_readings AS (\n  DELETE FROM rack_readings WHERE recorded_at < now() - interval '30 days' RETURNING 1\n)\nSELECT (SELECT id FROM new_run) AS run_id,\n       (SELECT count(*) FROM saved_readings) AS saved_reading_count,\n       (SELECT document FROM payload) AS payload;",
+        "query": "-- Stores the run and upserts the rack time series in one statement; returns the payload for the rule engine.\n-- A newer upload of the same timestamp replaces the older value, except evidence: readings of a sensor from 12 hours\n-- before to 10 minutes after one of its findings stay as they were, so a ticket, its RCA and the customer report\n-- always match the stored data.\nWITH payload AS (\n  SELECT $1::jsonb AS document\n), new_run AS (\n  INSERT INTO runs (id, source, scenario, battery_reports, genset_tests)\n  SELECT document->>'run_id', document->>'source', document->'scenario',\n         COALESCE(document->'battery_reports', '[]'::jsonb), COALESCE(document->'genset_tests', '[]'::jsonb)\n  FROM payload\n  RETURNING id\n), incoming_readings AS (\n  -- one object per reading (BMS upload)\n  SELECT reading.sensor_id, reading.recorded_at::timestamp AS wall_clock_time, reading.site, reading.hall, reading.\"row\",\n         reading.rack_id, reading.temperature_c, reading.humidity_pct\n  FROM payload, jsonb_to_recordset(COALESCE(payload.document->'rack_readings', '[]'::jsonb))\n       AS reading(sensor_id text, recorded_at text, site text, hall text, \"row\" text, rack_id text, temperature_c numeric, humidity_pct numeric)\n  WHERE reading.sensor_id IS NOT NULL AND reading.recorded_at IS NOT NULL\n  UNION ALL\n  -- compact series (simulation): value i was recorded at start + i x interval\n  SELECT series.sensor_id, series.start::timestamp + (sample.number - 1) * make_interval(mins => series.interval_minutes),\n         series.site, series.hall, series.\"row\", series.rack_id,\n         (series.temperature_c ->> (sample.number - 1)::int)::numeric, (series.humidity_pct ->> (sample.number - 1)::int)::numeric\n  FROM payload, jsonb_to_recordset(COALESCE(payload.document->'rack_series', '[]'::jsonb))\n       AS series(sensor_id text, rack_id text, site text, hall text, \"row\" text, start text, interval_minutes int, temperature_c jsonb, humidity_pct jsonb),\n       generate_series(1, jsonb_array_length(series.temperature_c)) AS sample(number)\n), saved_readings AS (\n  INSERT INTO rack_readings (sensor_id, recorded_at, run_id, site, hall, row_label, rack_id, temperature_c, humidity_pct)\n  SELECT DISTINCT ON (reading.sensor_id, reading.wall_clock_time)\n         reading.sensor_id, reading.wall_clock_time AT TIME ZONE 'Asia/Jakarta', (SELECT id FROM new_run),\n         reading.site, reading.hall, reading.\"row\", reading.rack_id, reading.temperature_c, reading.humidity_pct\n  FROM incoming_readings reading\n  ORDER BY reading.sensor_id, reading.wall_clock_time\n  ON CONFLICT (sensor_id, recorded_at) DO UPDATE SET\n    run_id = EXCLUDED.run_id, site = EXCLUDED.site, hall = EXCLUDED.hall, row_label = EXCLUDED.row_label,\n    rack_id = EXCLUDED.rack_id, temperature_c = EXCLUDED.temperature_c, humidity_pct = EXCLUDED.humidity_pct\n  WHERE NOT EXISTS (\n    SELECT 1 FROM findings\n    WHERE findings.module = 'temperature' AND findings.asset = rack_readings.sensor_id\n      AND rack_readings.recorded_at BETWEEN findings.created_at - interval '12 hours' AND findings.created_at + interval '10 minutes')\n  RETURNING 1\n), pruned_readings AS (\n  DELETE FROM rack_readings WHERE recorded_at < now() - interval '30 days' RETURNING 1\n)\nSELECT (SELECT id FROM new_run) AS run_id,\n       (SELECT count(*) FROM saved_readings) AS saved_reading_count,\n       (SELECT document FROM payload) AS payload;",
         "options": {
           "queryReplacement": "={{ JSON.stringify({ ...$json, run_id: $execution.id }) }}"
         }
@@ -211,7 +211,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1440,
+        1680,
         120
       ]
     },
@@ -246,7 +246,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1680,
+        1920,
         120
       ],
       "credentials": {
@@ -270,14 +270,14 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1920,
+        2160,
         120
       ]
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO findings (created_at, run_id, rule_finding_id, module, risk, asset, location, data_time, severity, risk_score,\n                      rules, facts, analysis, data_source, analysis_source, ai_note, token_usage)\nSELECT COALESCE(finding.detected_at, now()), finding.run_id, finding.rule_finding_id, finding.module, finding.risk, finding.asset, finding.location, finding.data_time,\n       finding.analysis->>'severity', finding.risk_score, finding.rules, finding.facts, finding.analysis,\n       finding.run_summary->>'source', finding.analysis_source, finding.ai_note, finding.token_usage\nFROM jsonb_to_record($1::jsonb) AS finding(detected_at timestamptz, run_id text, rule_finding_id text, module text, risk text, asset text, location text,\n     data_time text, risk_score numeric, rules jsonb, facts jsonb, analysis jsonb, run_summary jsonb, analysis_source text,\n     ai_note text, token_usage jsonb)\nRETURNING *;",
+        "query": "INSERT INTO findings (created_at, run_id, rule_finding_id, module, risk, asset, location, data_time, severity, risk_score,\n                      rules, facts, analysis, data_source, analysis_source, ai_note, token_usage, asset_profile, procedures)\nSELECT COALESCE(finding.detected_at, now()), finding.run_id, finding.rule_finding_id, finding.module, finding.risk, finding.asset, finding.location, finding.data_time,\n       finding.analysis->>'severity', finding.risk_score, finding.rules, finding.facts, finding.analysis,\n       finding.run_summary->>'source', finding.analysis_source, finding.ai_note, finding.token_usage, finding.asset_profile, finding.procedures\nFROM jsonb_to_record($1::jsonb) AS finding(detected_at timestamptz, run_id text, rule_finding_id text, module text, risk text, asset text, location text,\n     data_time text, risk_score numeric, rules jsonb, facts jsonb, analysis jsonb, run_summary jsonb, analysis_source text,\n     ai_note text, token_usage jsonb, asset_profile jsonb, procedures jsonb)\nRETURNING *;",
         "options": {
           "queryReplacement": "={{ JSON.stringify({ ...$json, run_id: $execution.id }) }}"
         }
@@ -287,7 +287,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
       "position": [
-        2160,
+        2400,
         120
       ],
       "credentials": {
@@ -307,7 +307,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2400,
+        2640,
         120
       ]
     },
@@ -349,7 +349,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        2640,
+        2880,
         20
       ]
     },
@@ -362,7 +362,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2880,
+        3120,
         0
       ]
     },
@@ -390,7 +390,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3120,
+        3360,
         0
       ],
       "credentials": {
@@ -439,7 +439,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        2640,
+        2880,
         240
       ]
     },
@@ -459,7 +459,7 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        2880,
+        3120,
         220
       ],
       "credentials": {
@@ -504,9 +504,9 @@
     },
     {
       "parameters": {
-        "content": "## 3. Claude analysis and storage\nProblem, causes, SOP steps, owner and cost, each citing a document id.\nIf the API fails, the SOP template is used. Results go to the `findings` table.",
+        "content": "## 3. Asset context, Claude analysis and storage\n`Attach asset & procedures` adds the asset record (assets.json: model, age vs design life, PM, unit price) and the procedures (playbook card, EOP on standby or to run now).\nClaude writes problem, causes, SOP steps, owner and cost, each citing a document id.\nIf the API fails, the SOP template is used. Results go to the `findings` table.",
         "height": 640,
-        "width": 920,
+        "width": 1160,
         "color": 6
       },
       "id": "a0000000-0000-4000-8000-000000000024",
@@ -530,8 +530,22 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2360,
+        2600,
         -200
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "@code:attach-asset-context.js"
+      },
+      "id": "a0000000-0000-4000-8000-000000000026",
+      "name": "Attach asset & procedures",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        120
       ]
     }
   ],
@@ -633,7 +647,7 @@
       "main": [
         [
           {
-            "node": "Build Claude request",
+            "node": "Attach asset & procedures",
             "type": "main",
             "index": 0
           }
@@ -734,6 +748,17 @@
         [
           {
             "node": "Email supervisor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach asset & procedures": {
+      "main": [
+        [
+          {
+            "node": "Build Claude request",
             "type": "main",
             "index": 0
           }
