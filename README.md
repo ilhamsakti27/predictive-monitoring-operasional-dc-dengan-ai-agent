@@ -70,6 +70,34 @@ Matriks severity SOP menentukan batas waktu tindakan, eskalasi, dan saluran noti
 
 ![Matriks severity dan notifikasi](docs/images/matriks-severity.svg)
 
+### Statistika dan AI agent: apa bedanya
+
+Sistem memakai statistika dan AI agent untuk pertanyaan yang berbeda. **Statistika mengukur dan memprediksi. AI agent menyelidiki dan menjelaskan.** Agent tidak menggantikan statistika. Agent membaca hasil statistika lewat tool `run_forecast`, lalu menggabungkannya dengan data lain.
+
+| | Statistika (`n8n/code/analyze-assets.js`) | AI agent (service `ews-agent`) |
+|---|---|---|
+| Metode | Theil-Sen (kemiringan tren), uji Mann-Kendall (apakah tren nyata), interval 95 %, backtest | Claude memilih tools hanya-baca yang dibutuhkan, membaca hasilnya, lalu menyimpulkan |
+| Pertanyaan yang dijawab | Seberapa cepat nilai naik? Kapan tembus batas? Apakah trennya signifikan? | Kenapa ini terjadi? Sensornya rusak atau tidak? Apa yang dilakukan sekarang menurut SOP? |
+| Data yang dilihat | Satu seri data per aset | Riwayat sensor, rak atau blok tetangga, redundansi, prediksi statistik, kasus serupa, dan dokumen SOP |
+| Hasil | Angka: laju, tanggal tembus batas, p-value, galat backtest | Kalimat: kesimpulan, bukti dengan sumber, aksi segera, dan langkah |
+| Konsistensi | Data sama, hasil selalu sama | Hasil bisa sedikit berbeda setiap kali dijalankan |
+| Waktu dan biaya | Dihitung di n8n, tanpa biaya tambahan | Beberapa panggilan Claude, paling lama 150 detik per alarm, berbayar per token (bagian 14) |
+| Risiko salah | Rendah, rumusnya tetap. Bisa meleset bila pola kerusakan tidak linear | Bisa salah tafsir. Karena itu agent tidak boleh mengubah severity, dan setiap bukti menyebut sumbernya |
+| Bila gagal | Prediksi hanya tampil bila trennya signifikan | Sistem memakai satu panggilan Claude, lalu templat SOP |
+
+**Contoh ilustrasi** (bukan data nyata). Suhu inlet rak di sebuah hall naik selama beberapa hari:
+
+- **Statistika:** "Suhu naik 0,4 °C per hari. Tren signifikan (p = 0,01). Perkiraan tembus 27 °C sekitar 18 Desember, rentang ±2 hari."
+- **AI agent:** "Rak tetangga juga naik, jadi sensornya kemungkinan tidak rusak. Redundansi pendingin di hall ini tinggal N. Kasus serupa sebelumnya disebabkan filter kotor. Sesuai SOP, cek filter dan aliran udara sebelum menurunkan setpoint."
+
+**Pembagian tugas:**
+
+1. **Mesin aturan SOP** mendeteksi masalah dan menentukan severity. Hasilnya pasti dan bisa diaudit.
+2. **Statistika** memprediksi kapan aset mencapai batasnya. Hasilnya pasti dan tanpa AI.
+3. **AI agent** menyelidiki penyebab dan menyusun saran berbasis bukti. Agent fleksibel, tetapi dibatasi pagar keamanan (bagian 11).
+
+Keputusan kritis (severity, batas waktu, eskalasi) tetap di lapis 1 tanpa AI. Agent hanya memberi saran, dan teknisi yang memverifikasi.
+
 ## 4. Arsitektur
 
 ![Arsitektur sistem dengan AI agent](docs/images/arsitektur-ai-agent.png)
