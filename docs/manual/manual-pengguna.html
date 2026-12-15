@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Manual Pengguna EWS NeutraDC</title>
+<style>
+@page { size: A4; margin: 20mm 17mm 20mm 17mm;
+  @top-left { content: "EWS-MAN-01 · Manual Pengguna EWS NeutraDC"; font: 8pt 'Segoe UI', sans-serif; color: #86868B; }
+  @top-right { content: "Revisi 1.1 · 14 Desember 2026"; font: 8pt 'Segoe UI', sans-serif; color: #86868B; }
+  @bottom-right { content: "Halaman " counter(page) " dari " counter(pages); font: 8pt 'Segoe UI', sans-serif; color: #86868B; }
+  @bottom-left { content: "Prototipe ALP-18 · data simulasi · bukan dokumen resmi NeutraDC"; font: 8pt 'Segoe UI', sans-serif; color: #86868B; }
+}
+@page :first { @top-left { content: none; } @top-right { content: none; } @bottom-right { content: none; } @bottom-left { content: none; } }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font: 9.6pt/1.5 'Segoe UI', system-ui, sans-serif; color: #1D1D1F; margin: 0; }
+h1 { break-before: page; font-size: 19pt; margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 2px solid #0071E3; }
+h1 .num { color: #0071E3; margin-right: 3mm; }
+h2 { font-size: 12.5pt; margin: 6mm 0 2mm; break-after: avoid; }
+h3 { font-size: 10.5pt; margin: 4mm 0 1.5mm; break-after: avoid; }
+p { margin: 0 0 2.2mm; }
+ul, ol { margin: 0 0 2.5mm; padding-left: 6mm; }
+li { margin: 0 0 1mm; }
+table { width: 100%; border-collapse: collapse; margin: 1mm 0 3.5mm; font-size: 8.8pt; break-inside: auto; }
+th, td { border: 1px solid #D2D2D7; padding: 1.4mm 2mm; text-align: left; vertical-align: top; }
+th { background: #F2F2F7; font-weight: 600; }
+tr { break-inside: avoid; }
+code { font: 8.6pt Consolas, monospace; background: #F2F2F7; padding: 0 1mm; border-radius: 2px; }
+b.ui { font-weight: 600; }
+figure { margin: 3mm 0 4mm; break-inside: avoid; text-align: center; }
+figure img, figure svg { max-width: 100%; border: 1px solid #E5E5EA; border-radius: 4px; }
+figcaption { font-size: 8.4pt; color: #6E6E73; margin-top: 1.5mm; }
+ol.proc { counter-reset: step; list-style: none; padding-left: 0; }
+ol.proc > li { counter-increment: step; position: relative; padding-left: 9mm; margin-bottom: 1.6mm; }
+ol.proc > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 6mm; height: 6mm; line-height: 6mm; text-align: center; border-radius: 50%; background: #0071E3; color: #fff; font-weight: 600; font-size: 8.4pt; }
+.proc-title { font-weight: 600; margin: 3mm 0 1.5mm; break-after: avoid; }
+.proc-title::before { content: "PROSEDUR · "; color: #0071E3; }
+.msg { border-left: 4px solid; border-radius: 3px; padding: 2mm 3mm; margin: 2mm 0 3mm; break-inside: avoid; }
+.msg .t { font-weight: 700; letter-spacing: .03em; display: block; margin-bottom: .5mm; }
+.warning { border-color: #C9342B; background: #FCEDEC; } .warning .t { color: #A42A22; }
+.caution { border-color: #B67300; background: #FFF6E5; } .caution .t { color: #8A5700; }
+.note { border-color: #0071E3; background: #EAF3FD; } .note .t { color: #005BB5; }
+.badge { display: inline-block; padding: 0 2mm; border-radius: 8px; color: #fff; font-weight: 600; font-size: 8.2pt; white-space: nowrap; }
+.s-ok { background: #248A3D; } .s-watch { background: #8F7400; } .s-warning { background: #C25E00; }
+.s-critical { background: #C9342B; } .s-emergency { background: #7E1712; } .s-check { background: #7A3EB1; } .s-none { background: #8E8E93; }
+.cover { height: 257mm; display: flex; flex-direction: column; }
+.cover .band { background: #0B2545; color: #fff; padding: 14mm 12mm 12mm; border-radius: 6px; }
+.cover .kicker { font-size: 10pt; letter-spacing: .12em; opacity: .8; }
+.cover h1.title { break-before: avoid; border: 0; font-size: 30pt; line-height: 1.15; margin: 4mm 0 3mm; color: #fff; padding: 0; }
+.cover .sub { font-size: 12.5pt; opacity: .92; }
+.cover table { margin-top: 10mm; font-size: 9.4pt; }
+.cover .foot { margin-top: auto; font-size: 8.6pt; color: #6E6E73; }
+.toc { columns: 2; column-gap: 8mm; font-size: 9.2pt; }
+.toc a { color: #1D1D1F; text-decoration: none; }
+.toc div { break-inside: avoid; margin-bottom: 1.2mm; }
+.toc .l1 { font-weight: 600; margin-top: 2mm; }
+.toc .l2 { padding-left: 5mm; color: #3A3A3C; }
+.small { font-size: 8.4pt; color: #6E6E73; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.wa { font: 8.6pt/1.45 Consolas, monospace; background: #F2F2F7; border-radius: 4px; padding: 3mm; white-space: pre-wrap; break-inside: avoid; }
+a { color: #0060C0; }
+</style>
+</head>
+<body>
+
+<!-- ============================== SAMPUL ============================== -->
+<section class="cover">
+  <div class="band">
+    <div class="kicker">MANUAL PENGGUNA · EWS-MAN-01</div>
+    <h1 class="title">Sistem Peringatan Dini (EWS) NeutraDC</h1>
+    <div class="sub">Cara membaca dan mengoperasikan dashboard web, termasuk arsitektur sistem dan sistem prediktif</div>
+  </div>
+  <table>
+    <tr><th style="width:38%">Kode dokumen</th><td>EWS-MAN-01</td></tr>
+    <tr><th>Revisi</th><td>1.1 (draf untuk gladi dan presentasi akhir)</td></tr>
+    <tr><th>Tanggal</th><td>14 Desember 2026</td></tr>
+    <tr><th>Berlaku untuk</th><td>EWS NeutraDC versi <code>main</code>, yang berjalan di server Google Cloud (Compute Engine)</td></tr>
+    <tr><th>Site</th><td>NeutraDC Serpong: data hall, baterai UPS-03, genset</td></tr>
+    <tr><th>Penyusun</th><td>Kelompok 18, ALP-18, ALP Telkom × NeutraDC</td></tr>
+    <tr><th>Pengguna</th><td>Teknisi shift, Shift Leader, UMRO Lead, Site Manager, tim Service Delivery, admin sistem</td></tr>
+    <tr><th>Format penulisan</th><td>Aturan ASD-STE100 (Simplified Technical English), diterapkan ke bahasa Indonesia. Lihat bagian 1.4.</td></tr>
+  </table>
+  <div class="msg caution" style="margin-top:8mm"><span class="t">PERHATIAN</span>Sistem ini adalah prototipe. Data rak, harga, pelanggan, dan sebagian dokumen SOP adalah data simulasi atau contoh. Jangan memakai angka di dashboard sebagai dasar keputusan operasi nyata sebelum pilot disetujui NeutraDC.</div>
+  <div class="foot">Manual ini tidak memuat alamat server, nama pengguna, atau kata sandi. Minta data akses kepada admin sistem.</div>
+</section>
+
+<!-- ============================== INFO DOKUMEN ============================== -->
+<h1 style="font-size:15pt">Informasi dokumen</h1>
+<h2>Riwayat revisi</h2>
+<table>
+  <tr><th style="width:14%">Revisi</th><th style="width:20%">Tanggal</th><th>Perubahan</th></tr>
+  <tr><td>1.1</td><td>14 Des 2026</td><td>Bagian 5.3 diperluas: batas Normal, Pantau, Waspada, Kritis, Darurat, dan Cek sensor untuk suhu rak, kelembapan, baterai UPS, dan genset, dengan kode aturan, contoh nilai, tombol simulasi, dan cara mesin aturan menilai. Bagian 3.2 diperjelas: jendela penilaian 6 jam.</td></tr>
+  <tr><td>1.0</td><td>14 Des 2026</td><td>Terbitan pertama. Mencakup semua halaman versi <code>main</code>, arsitektur, sistem prediktif, prosedur harian, dan pemecahan masalah. Lampiran C menjelaskan fitur AI agent yang belum aktif di server.</td></tr>
+</table>
+<h2>Dokumen rujukan</h2>
+<table>
+  <tr><th style="width:30%">Dokumen</th><th>Isi</th></tr>
+  <tr><td>README proyek (<code>README.md</code>)</td><td>Instalasi, konfigurasi, referensi teknis, matriks pengujian, dan biaya</td></tr>
+  <tr><td>SOP UMRO v2 (Desember 2026)</td><td>Matriks tingkat alarm, kualitas data, rule library, dan playbook</td></tr>
+  <tr><td>Menu <b class="ui">Dokumen</b> di dashboard</td><td>SOP, MOP, EOP, playbook C1–C4, H1–H4, U1–U5, standar, datasheet, dan katalog harga</td></tr>
+  <tr><td>Menu <b class="ui">Standar</b> di dashboard</td><td>Semua ambang yang dipakai sistem, beserta dasar rujukannya</td></tr>
+</table>
+
+<h2>Daftar isi</h2>
+<div class="toc">
+  <div class="l1"><a href="#b1">1. Pendahuluan</a></div>
+  <div class="l2"><a href="#b1-4">1.4 Aturan penulisan ASD-STE100</a></div>
+  <div class="l2"><a href="#b1-5">1.5 Pesan keselamatan</a></div>
+  <div class="l1"><a href="#b2">2. Gambaran sistem</a></div>
+  <div class="l1"><a href="#b3">3. Arsitektur sistem dan cara kerja</a></div>
+  <div class="l2"><a href="#b3-1">3.1 Komponen sistem</a></div>
+  <div class="l2"><a href="#b3-2">3.2 Alur kerja satu run</a></div>
+  <div class="l2"><a href="#b3-3">3.3 Mesin aturan</a></div>
+  <div class="l2"><a href="#b3-4">3.4 Analisis Claude dan cadangan</a></div>
+  <div class="l2"><a href="#b3-5">3.5 Matriks tingkat alarm</a></div>
+  <div class="l2"><a href="#b3-6">3.6 Notifikasi dan eskalasi</a></div>
+  <div class="l2"><a href="#b3-7">3.7 Prediksi, data, dan keamanan</a></div>
+  <div class="l1"><a href="#b4">4. Memulai</a></div>
+  <div class="l1"><a href="#b5">5. Membaca tingkat alarm dan status</a></div>
+  <div class="l2"><a href="#b5-3">5.3 Batas severity per equipment</a></div>
+  <div class="l1"><a href="#b6">6. Halaman Beranda</a></div>
+  <div class="l1"><a href="#b7">7. Halaman Monitoring</a></div>
+  <div class="l2"><a href="#b7-2">7.2 Panel Simulasi</a></div>
+  <div class="l2"><a href="#b7-9">7.9 Detail rak</a></div>
+  <div class="l1"><a href="#b8">8. Tiket alarm: menangani alarm</a></div>
+  <div class="l2"><a href="#b8-3">8.3 Menanggapi alarm</a></div>
+  <div class="l2"><a href="#b8-4">8.4 Menjalankan EOP</a></div>
+  <div class="l2"><a href="#b8-6">8.6 Menyusun RCA</a></div>
+  <div class="l2"><a href="#b8-7">8.7 Tangga eskalasi L1–L5</a></div>
+  <div class="l1"><a href="#b9">9. Halaman Prediksi dan sistem prediktif</a></div>
+  <div class="l2"><a href="#b9-3">9.3 Cara kerja prediksi</a></div>
+  <div class="l2"><a href="#b9-4">9.4 Contoh perhitungan</a></div>
+  <div class="l2"><a href="#b9-9">9.9 Rencana penggantian baterai</a></div>
+  <div class="l1"><a href="#b10">10. Halaman Standar</a></div>
+  <div class="l1"><a href="#b11">11. Halaman Dokumen</a></div>
+  <div class="l1"><a href="#b12">12. Halaman Pelanggan</a></div>
+  <div class="l1"><a href="#b13">13. Notifikasi WhatsApp dan email</a></div>
+  <div class="l1"><a href="#b14">14. Prosedur operasi harian</a></div>
+  <div class="l1"><a href="#b15">15. Pemecahan masalah</a></div>
+  <div class="l1"><a href="#lampiran">Lampiran A–C</a></div>
+  <div class="l2"><a href="#la">A. Daftar istilah</a></div>
+  <div class="l2"><a href="#lb">B. Kode playbook dan prosedur</a></div>
+  <div class="l2"><a href="#lc">C. Fitur AI agent (belum aktif di server)</a></div>
+</div>
+
+<!-- ============================== BAB 1 ============================== -->
+<h1 id="b1"><span class="num">1</span>Pendahuluan</h1>
+<h2>1.1 Tujuan manual</h2>
+<p>Manual ini menjelaskan cara membaca dan mengoperasikan dashboard web EWS NeutraDC. Manual ini juga menjelaskan arsitektur sistem dan cara kerja sistem prediktif.</p>
+<p>Setelah membaca manual ini, pengguna dapat:</p>
+<ul>
+  <li>membaca status rak, baterai UPS, dan genset;</li>
+  <li>menangani alarm dari notifikasi sampai RCA;</li>
+  <li>membaca prediksi dan rencana penggantian aset;</li>
+  <li>membuat dan mengirim laporan pelanggan;</li>
+  <li>mengatasi masalah umum.</li>
+</ul>
+
+<h2>1.2 Pengguna manual</h2>
+<table>
+  <tr><th style="width:26%">Peran</th><th>Tugas utama di dashboard</th><th style="width:22%">Bab penting</th></tr>
+  <tr><td>Teknisi shift (L1)</td><td>Memantau status, menanggapi alarm, menjalankan EOP, menilai saran</td><td>5, 7, 8, 13, 14</td></tr>
+  <tr><td>Shift Leader (L2)</td><td>Memimpin EOP Darurat, memeriksa respons tim, menyetujui draf WO</td><td>5, 8, 14</td></tr>
+  <tr><td>UMRO Lead (L3)</td><td>Meninjau prediksi, RCA, dan rencana penggantian; menyetujui revisi EOP</td><td>8.6, 9, 11</td></tr>
+  <tr><td>Site Manager (L4), Head of DC Operations (L5)</td><td>Menerima eskalasi, meninjau risiko dan biaya</td><td>8.7, 9</td></tr>
+  <tr><td>Tim Service Delivery</td><td>Memeriksa dan mengirim laporan bulanan pelanggan</td><td>12</td></tr>
+  <tr><td>Admin sistem</td><td>Menjalankan server, WhatsApp, email, dan akun login</td><td>3, 15</td></tr>
+</table>
+
+<h2>1.3 Cara memakai manual ini</h2>
+<ul>
+  <li>Bab 2 dan 3 menjelaskan sistem dan arsitekturnya. Baca bab ini satu kali.</li>
+  <li>Bab 4 dan 5 menjelaskan cara masuk, cara membaca status, dan batas severity setiap equipment. Semua pengguna harus membaca bab ini.</li>
+  <li>Bab 6 sampai 12 menjelaskan setiap halaman dashboard.</li>
+  <li>Bab 13 dan 14 berisi prosedur kerja harian.</li>
+  <li>Bab 15 berisi gejala masalah dan tindakannya.</li>
+</ul>
+<p>Konvensi tampilan di manual ini:</p>
+<table>
+  <tr><th style="width:30%">Tampilan</th><th>Arti</th></tr>
+  <tr><td><b class="ui">Jalankan</b></td><td>Nama tombol, menu, atau label. Teks sama persis dengan teks di layar.</td></tr>
+  <tr><td><code>T-H1-A-04</code></td><td>Kode, ID, alamat, atau nilai yang diketik</td></tr>
+  <tr><td><span class="badge s-critical">Kritis</span></td><td>Tingkat alarm atau status. Warna selalu disertai teks.</td></tr>
+  <tr><td>[L]</td><td>Nilai ilustratif atau asumsi tim. Ganti dengan data site sebelum pilot.</td></tr>
+</table>
+
+<h2 id="b1-4">1.4 Aturan penulisan ASD-STE100</h2>
+<p>ASD-STE100 adalah standar penulisan dokumen teknis dalam bahasa Inggris. Manual ini menerapkan aturan utamanya ke bahasa Indonesia. Tujuannya adalah satu arti untuk setiap kalimat.</p>
+<table>
+  <tr><th style="width:8%">No.</th><th style="width:40%">Aturan ASD-STE100</th><th>Penerapan di manual ini</th></tr>
+  <tr><td>1</td><td>Satu kata, satu arti</td><td>Setiap istilah punya satu arti. Daftar istilah ada di Lampiran A. Contoh: manual memakai "alarm", bukan "temuan" atau "finding".</td></tr>
+  <tr><td>2</td><td>Kalimat prosedur maksimal 20 kata</td><td>Setiap langkah prosedur maksimal 20 kata.</td></tr>
+  <tr><td>3</td><td>Kalimat deskripsi maksimal 25 kata</td><td>Setiap kalimat penjelasan maksimal 25 kata.</td></tr>
+  <tr><td>4</td><td>Satu instruksi untuk satu langkah</td><td>Satu langkah berisi satu tindakan. Langkah diberi nomor.</td></tr>
+  <tr><td>5</td><td>Kalimat aktif dan bentuk perintah</td><td>Instruksi memakai kata perintah: "Klik", "Isi", "Pilih", "Periksa".</td></tr>
+  <tr><td>6</td><td>Kondisi ditulis sebelum instruksi</td><td>Contoh: "Jika status Kritis, buka tiket dalam 15 menit."</td></tr>
+  <tr><td>7</td><td>Paragraf maksimal 6 kalimat, satu topik</td><td>Setiap paragraf membahas satu topik.</td></tr>
+  <tr><td>8</td><td>Pesan keselamatan sebelum langkah terkait</td><td>PERINGATAN dan PERHATIAN ada sebelum langkah yang berisiko.</td></tr>
+  <tr><td>9</td><td>Daftar vertikal untuk beberapa butir</td><td>Butir berurutan memakai nomor. Butir tidak berurutan memakai tanda butir.</td></tr>
+</table>
+<div class="msg note"><span class="t">CATATAN</span>ASD-STE100 tidak punya kamus resmi bahasa Indonesia. Manual ini memakai aturan penulisannya, bukan sertifikasi STE.</div>
+
+<h2 id="b1-5">1.5 Pesan keselamatan</h2>
+<div class="msg warning"><span class="t">PERINGATAN</span>Memberi tahu tentang bahaya yang dapat melukai orang. Baca sebelum melakukan langkah berikutnya.</div>
+<div class="msg caution"><span class="t">PERHATIAN</span>Memberi tahu tentang risiko kerusakan peralatan, kehilangan data, pesan yang terkirim, atau biaya.</div>
+<div class="msg note"><span class="t">CATATAN</span>Memberi informasi tambahan yang membantu pengguna.</div>
+
+<!-- ============================== BAB 2 ============================== -->
+<h1 id="b2"><span class="num">2</span>Gambaran sistem</h1>
+<h2>2.1 Fungsi sistem</h2>
+<p>EWS NeutraDC adalah sistem peringatan dini untuk operasional data center. Sistem membaca data sensor, mendeteksi masalah, dan memberi saran tindakan. Sistem juga memprediksi kapan aset mencapai batasnya.</p>
+<table>
+  <tr><th style="width:24%">Area</th><th>Data yang dipantau</th><th style="width:24%">Frekuensi data</th></tr>
+  <tr><td>Suhu dan kelembapan rak</td><td>Suhu inlet, kelembapan relatif (RH), dan titik embun dari 136 sensor rak</td><td>Setiap 10 menit</td></tr>
+  <tr><td>Baterai UPS-03</td><td>Tahanan dalam (IR), tegangan blok, dan suhu baterai</td><td>Laporan servis per kuartal</td></tr>
+  <tr><td>Genset</td><td>Tegangan 3 fasa, frekuensi, baterai starter, dan kualitas solar (cetane)</td><td>Uji beban bulanan</td></tr>
+</table>
+
+<h2>2.2 Prinsip utama</h2>
+<div class="msg note"><span class="t">PRINSIP</span>Mesin aturan mendeteksi masalah. Claude memberi saran. Teknisi membuat keputusan.</div>
+<ul>
+  <li><b>Mesin aturan</b> menentukan alarm dan tingkat alarm dari SOP UMRO v2. Mesin aturan tidak memakai AI.</li>
+  <li><b>Statistika</b> memprediksi kapan aset mencapai batasnya. Statistika tidak memakai AI.</li>
+  <li><b>Claude</b> menyusun saran tindakan dari kartu playbook SOP. Claude tidak dapat mengubah tingkat alarm, batas waktu, atau eskalasi.</li>
+  <li><b>Teknisi</b> memeriksa saran, bertindak di lapangan, dan menilai saran.</li>
+</ul>
+
+<h2>2.3 Batas sistem</h2>
+<p>Sistem hanya membaca data. Sistem tidak mengirim perintah ke BMS, UPS, PAC, genset, atau peralatan lain.</p>
+<ul>
+  <li>Sistem melengkapi alarm BMS. Sistem tidak menggantikan alarm BMS.</li>
+  <li>Data masuk setiap 10 menit. Kejadian yang lebih cepat tetap memakai alarm BMS.</li>
+  <li>Saran Claude adalah rekomendasi L1 atau L2. Manusia selalu memutuskan dan bertindak.</li>
+</ul>
+
+<h2>2.4 Asal data</h2>
+<p>Setiap halaman menampilkan asal datanya. Periksa label ini sebelum membaca angka.</p>
+<table>
+  <tr><th style="width:30%">Label</th><th>Arti</th></tr>
+  <tr><td><b class="ui">Data simulasi</b> (latar kuning)</td><td>Angka berasal dari generator simulasi, bukan dari BMS. Pemakaian saat ini: demo dan pengujian.</td></tr>
+  <tr><td><b class="ui">Data BMS</b></td><td>Angka berasal dari ekspor BMS atau service report site.</td></tr>
+</table>
+<p>Label kecil di samping teks menunjukkan sumber isi:</p>
+<table>
+  <tr><th style="width:24%">Label</th><th>Arti</th></tr>
+  <tr><td>Simulasi</td><td>Angka buatan generator simulasi, bukan dari BMS</td></tr>
+  <tr><td>BMS</td><td>Data dari BMS atau service report</td></tr>
+  <tr><td>Claude</td><td>Disusun Claude dari dokumen SOP</td></tr>
+  <tr><td>Templat</td><td>Claude tidak tersedia. Saran berasal dari templat SOP.</td></tr>
+  <tr><td>Contoh</td><td>Dokumen contoh. Ganti dengan dokumen resmi NeutraDC.</td></tr>
+  <tr><td>Ringkasan</td><td>Ringkasan oleh tim. Periksa dokumen asli.</td></tr>
+  <tr><td>Kunjungan</td><td>Disebut narasumber saat kunjungan site</td></tr>
+  <tr><td>Asumsi</td><td>Penempatan oleh tim, belum dari denah resmi</td></tr>
+</table>
+
+<!-- ============================== BAB 3 ============================== -->
+<h1 id="b3"><span class="num">3</span>Arsitektur sistem dan cara kerja</h1>
+<p>Bab ini menjelaskan bagian-bagian sistem dan hubungan antarbagian. Pengguna tidak perlu mengubah arsitektur. Pengetahuan ini membantu pengguna memahami asal setiap angka dan pesan.</p>
+
+<h2 id="b3-1">3.1 Komponen sistem</h2>
+<figure>
+  <img src="../images/arsitektur.png" alt="Diagram arsitektur sistem EWS NeutraDC">
+  <figcaption>Gambar 3-1. Arsitektur sistem EWS NeutraDC versi <code>main</code>. Biru: data dan API. Oranye: permintaan analisis AI. Hijau: notifikasi. Ungu: laporan pelanggan.</figcaption>
+</figure>
+<p>Semua komponen berjalan di satu server dengan Docker Compose. Di server Google Cloud, akses dari internet melewati Cloudflare Tunnel ke dashboard.</p>
+<table>
+  <tr><th style="width:22%">Komponen</th><th style="width:22%">Teknologi</th><th>Fungsi</th></tr>
+  <tr><td>Dashboard</td><td>Vue 3 + nginx</td><td>Menampilkan semua halaman. nginx meminta login dan meneruskan permintaan <code>/api</code> ke n8n.</td></tr>
+  <tr><td>Orkestrasi</td><td>n8n 2.50.6</td><td>Menjalankan alur kerja: terima data, deteksi, analisis, simpan, kirim notifikasi, eskalasi, dan laporan.</td></tr>
+  <tr><td>Mesin aturan</td><td>Kode JavaScript di n8n</td><td>Membandingkan data dengan rule library SOP UMRO v2 tanpa AI</td></tr>
+  <tr><td>Analisis saran</td><td>Claude (Anthropic API)</td><td>Menyusun saran tindakan dengan rujukan dokumen SOP. Layanan cloud di luar server.</td></tr>
+  <tr><td>Database</td><td>PostgreSQL 17</td><td>Menyimpan run, rak, pembacaan sensor, alarm, penilaian, log EOP, eskalasi, RCA, persetujuan dokumen, dan laporan pelanggan</td></tr>
+  <tr><td>Basis pengetahuan</td><td>File JSON di repo</td><td>Dokumen SOP dan playbook, registri aset, tangga eskalasi, serta logo dan font laporan</td></tr>
+  <tr><td>WhatsApp</td><td>WAHA</td><td>Mengirim pesan alarm dari nomor WhatsApp yang sudah ditautkan</td></tr>
+  <tr><td>Email</td><td>Gmail SMTP atau Mailpit</td><td>Mengirim email alarm dan laporan pelanggan. Mailpit menangkap email saat pengujian.</td></tr>
+  <tr><td>PDF</td><td>Gotenberg 8</td><td>Mengubah laporan pelanggan menjadi PDF A4</td></tr>
+  <tr><td>Penampil database</td><td>Adminer</td><td>Menampilkan isi database untuk admin</td></tr>
+</table>
+
+<h2 id="b3-2">3.2 Alur kerja satu run</h2>
+<p>Satu "run" adalah satu kali pemrosesan data. Run dimulai saat data BMS masuk atau saat pengguna menjalankan simulasi.</p>
+<figure>
+  <img src="../images/alur-kerja.svg" alt="Alur kerja satu run">
+  <figcaption>Gambar 3-2. Alur kerja satu run, dari data masuk sampai penilaian teknisi</figcaption>
+</figure>
+<table>
+  <tr><th style="width:6%">No.</th><th style="width:22%">Tahap</th><th>Yang terjadi</th></tr>
+  <tr><td>1</td><td>Terima data</td><td>Webhook <code>ews/ingest</code> menerima data BMS (JSON atau CSV). Tombol <b class="ui">Jalankan</b> di panel Simulasi memanggil webhook <code>ews/simulate</code>.</td></tr>
+  <tr><td>2</td><td>Simpan run</td><td>n8n menyimpan run dan semua pembacaan ke PostgreSQL. Data bukti di sekitar alarm lama tidak ditimpa.</td></tr>
+  <tr><td>3</td><td>Deteksi anomali</td><td>n8n memuat data 12 jam terakhir. Mesin aturan menilai 6 jam terakhir setiap sensor (bagian 5.3.6). Jika tidak ada alarm, run selesai.</td></tr>
+  <tr><td>4</td><td>Lampirkan aset dan prosedur</td><td>Sistem menambahkan data aset (umur, PM, harga) dan prosedur yang sesuai (playbook, EOP).</td></tr>
+  <tr><td>5</td><td>Analisis Claude</td><td>n8n mengirim setiap alarm dan kartu playbook terkait ke Claude. Claude mengembalikan saran dalam format tetap.</td></tr>
+  <tr><td>6</td><td>Matriks tingkat alarm</td><td>Sistem mengisi tingkat alarm, batas waktu, dan eskalasi dari matriks SOP.</td></tr>
+  <tr><td>7</td><td>Simpan alarm</td><td>n8n menyimpan alarm, saran, bukti sensor, dan salinan data aset.</td></tr>
+  <tr><td>8</td><td>Kirim notifikasi</td><td>WhatsApp untuk Waspada ke atas dan Cek sensor. Email untuk Kritis dan Darurat.</td></tr>
+</table>
+<p>Setelah run, teknisi membuka tiket, bertindak, dan menilai saran <b class="ui">Tepat</b> atau <b class="ui">Keliru</b>.</p>
+
+<h2 id="b3-3">3.3 Mesin aturan</h2>
+<p>Mesin aturan membandingkan data dengan ambang SOP UMRO v2. Mesin aturan membaca empat hal: nilai sekarang, durasi, laju kenaikan, dan tren.</p>
+<ul>
+  <li>Setiap alarm menyebut kode aturan dan standar sumbernya, misalnya C1 atau U1.</li>
+  <li>Setiap ambang punya pre-alarm sedikit di bawah batas. Contoh: Waspada pada 26,5 °C sebelum Kritis pada 27 °C.</li>
+  <li>Tingkat alarm mengikuti dampak: baterai UPS dampak tinggi, kelembapan dampak sedang, suhu di bawah rentang dampak rendah.</li>
+  <li>Aturan kualitas data memisahkan sensor rusak dari alarm nyata. Hasilnya adalah status <span class="badge s-check">Cek sensor</span>.</li>
+</ul>
+<p>Aturan aktif saat ini: C1, C3, H1, H2, U1, U2, U3, dan aturan genset. Aturan C2, C4, H3, H4, U4, dan U5 belum aktif karena datanya belum tersedia.</p>
+
+<h2 id="b3-4">3.4 Analisis Claude dan cadangan</h2>
+<p>Claude menerima alarm, bukti sensor, data aset, dan kartu playbook yang sesuai. Claude harus mengikuti kartu playbook dan menyebut ID dokumen sumber. Claude tidak boleh membuat prosedur baru.</p>
+<p>Jika Claude gagal atau internet terputus, sistem memakai templat dari kartu playbook. Notifikasi tetap terkirim. Tiket menampilkan label <b class="ui">Templat</b>.</p>
+
+<h2 id="b3-5">3.5 Matriks tingkat alarm</h2>
+<p>Matriks SOP menentukan batas waktu tindakan, penanggung jawab, eskalasi, dan saluran notifikasi. AI tidak dapat mengubah nilai ini.</p>
+<figure>
+  <img src="../images/matriks-severity.svg" alt="Matriks tingkat alarm dan notifikasi">
+  <figcaption>Gambar 3-3. Matriks tingkat alarm, waktu respons, dan saluran notifikasi</figcaption>
+</figure>
+<p>Batas waktu tindakan = waktu terdeteksi + waktu respons. Dashboard, WhatsApp, dan email memakai batas waktu yang sama. Rincian tingkat alarm ada di bab 5.</p>
+
+<h2 id="b3-6">3.6 Notifikasi dan eskalasi</h2>
+<ul>
+  <li>Sistem mengirim satu pesan WhatsApp untuk setiap tujuan, dengan jeda 2 detik.</li>
+  <li>Sistem tidak mengulang notifikasi untuk aset dan tingkat yang sama dalam 60 menit.</li>
+  <li>Setiap 5 menit, jadwal eskalasi memeriksa alarm yang belum ditanggapi. Alarm naik ke level berikutnya menurut tangga eskalasi (bagian 8.7).</li>
+  <li>Pengaturan bawaan mencatat eskalasi di tiket saja. Admin dapat mengaktifkan pesan eskalasi dengan <code>ESCALATION_NOTIFY=on</code>.</li>
+</ul>
+
+<h2 id="b3-7">3.7 Prediksi, data, dan keamanan</h2>
+<h3>Prediksi</h3>
+<p>Kode prediksi menghitung tren dari data terukur dengan metode statistik. Hasilnya tampil di halaman <b class="ui">Prediksi</b> dan diperbarui setiap 5 menit. Bab 9 menjelaskan metodenya.</p>
+<h3>Penyimpanan dan jejak audit</h3>
+<ul>
+  <li>Database menyimpan pembacaan sensor 30 hari.</li>
+  <li>Log EOP, tanggapan alarm, dan eskalasi tidak dapat diubah atau dihapus.</li>
+  <li>RCA final terkunci.</li>
+  <li>Setiap tiket menyimpan salinan data aset pada saat alarm terjadi.</li>
+</ul>
+<h3>Keamanan akses</h3>
+<ul>
+  <li>nginx meminta login untuk seluruh dashboard dan API.</li>
+  <li>Hanya port dashboard yang terbuka. n8n, WAHA, Mailpit, Adminer, dan PostgreSQL hanya dapat dibuka dari server itu sendiri.</li>
+  <li>Tombol simulasi dibatasi 6 permintaan per menit untuk setiap klien.</li>
+  <li>Data pribadi dan data pelanggan tidak dikirim ke Claude.</li>
+</ul>
+
+<!-- ============================== BAB 4 ============================== -->
+<h1 id="b4"><span class="num">4</span>Memulai</h1>
+<h2>4.1 Kebutuhan</h2>
+<ul>
+  <li>Browser versi terbaru: Chrome, Edge, Firefox, atau Safari, di komputer atau HP.</li>
+  <li>Alamat dashboard, nama pengguna, dan kata sandi dari admin sistem.</li>
+  <li>Koneksi internet.</li>
+</ul>
+<div class="msg caution"><span class="t">PERHATIAN</span>Jangan membagikan kata sandi dashboard di grup chat atau dokumen. Semua orang yang tahu alamat dan kata sandi dapat membuka data site.</div>
+
+<div class="proc-title">Masuk ke dashboard</div>
+<ol class="proc">
+  <li>Buka browser.</li>
+  <li>Ketik alamat dashboard dari admin sistem di kolom alamat.</li>
+  <li>Tekan Enter. Browser menampilkan jendela login.</li>
+  <li>Isi nama pengguna.</li>
+  <li>Isi kata sandi.</li>
+  <li>Klik tombol masuk di jendela login. Halaman <b class="ui">Beranda</b> terbuka.</li>
+</ol>
+<div class="msg note"><span class="t">CATATAN</span>Alamat Cloudflare quick tunnel berubah jika tunnel dijalankan ulang. Jika alamat lama tidak terbuka, minta alamat baru kepada admin sistem.</div>
+
+<h2>4.2 Bagian layar</h2>
+<p>Bagian atas setiap halaman berisi toolbar. Toolbar sama di semua halaman.</p>
+<table>
+  <tr><th style="width:28%">Bagian toolbar</th><th>Fungsi</th></tr>
+  <tr><td>Menu utama</td><td><b class="ui">Beranda</b>, <b class="ui">Monitoring</b>, <b class="ui">Prediksi</b>, <b class="ui">Standar</b>, <b class="ui">Dokumen</b>, <b class="ui">Pelanggan</b>. Klik nama menu untuk membuka halaman.</td></tr>
+  <tr><td><b class="ui">Tidak terhubung</b></td><td>Muncul jika dashboard tidak dapat mengambil data dari server. Lihat bab 15.</td></tr>
+  <tr><td>Jam</td><td>Waktu sekarang (WIB). Jam diperbarui setiap 10 detik.</td></tr>
+  <tr><td><b class="ui">Tampilan</b></td><td><b class="ui">Otomatis</b>, <b class="ui">Terang</b>, atau <b class="ui">Gelap</b>. Otomatis mengikuti pengaturan perangkat.</td></tr>
+  <tr><td><b class="ui">Bahasa</b> (ID | EN)</td><td>Mengubah bahasa antarmuka. Saran Claude dan dokumen SOP tetap berbahasa Indonesia.</td></tr>
+</table>
+<p>Dashboard mengambil data baru setiap 30 detik. Saat simulasi berjalan, dashboard mengambil data setiap 3 detik. Pengguna tidak perlu memuat ulang halaman.</p>
+
+<h2>4.3 Tautan langsung</h2>
+<p>Tautan langsung membuka satu objek tanpa langkah tambahan. Pesan WhatsApp dan email memakai tautan ini.</p>
+<table>
+  <tr><th style="width:42%">Tautan (setelah alamat dashboard)</th><th>Yang terbuka</th></tr>
+  <tr><td><code>/?rack=H3-A-05</code></td><td>Rak H3-A-05 di denah Beranda</td></tr>
+  <tr><td><code>/monitoring?finding=&lt;ID&gt;</code></td><td>Tiket satu alarm</td></tr>
+  <tr><td><code>/monitoring?asset=&lt;ID&gt;</code></td><td>Grafik satu aset</td></tr>
+  <tr><td><code>/predictions?id=battery:UPS-03-S1-B5</code></td><td>Detail satu prediksi</td></tr>
+  <tr><td><code>/standards?topic=battery</code></td><td>Satu parameter di halaman Standar</td></tr>
+  <tr><td><code>/documents?id=PB-U1</code></td><td>Satu dokumen</td></tr>
+  <tr><td><code>/customers?customer=CUST-01</code></td><td>Detail satu pelanggan</td></tr>
+  <tr><td>Tambahan <code>&amp;lang=en</code> atau <code>?lang=en</code></td><td>Halaman dalam bahasa Inggris</td></tr>
+</table>
+
+<!-- ============================== BAB 5 ============================== -->
+<h1 id="b5"><span class="num">5</span>Membaca tingkat alarm dan status</h1>
+<h2>5.1 Tingkat alarm</h2>
+<p>Setiap alarm punya satu tingkat. Tingkat menentukan batas waktu tindakan, penanggung jawab, eskalasi, dan saluran notifikasi.</p>
+<table>
+  <tr><th style="width:14%">Tingkat</th><th style="width:22%">Arti</th><th style="width:14%">Tangani dalam</th><th style="width:18%">Notifikasi</th><th>Penanggung jawab dan eskalasi</th></tr>
+  <tr><td><span class="badge s-emergency">Darurat</span></td><td>Gangguan terjadi atau sangat dekat</td><td>&lt; 5 menit (EOP, kondisi aman pertama)</td><td>Dashboard, WhatsApp, email</td><td>Shift Leader memimpin EOP. Eskalasi: UMRO Lead, vendor, pelanggan.</td></tr>
+  <tr><td><span class="badge s-critical">Kritis</span></td><td>Batas tersentuh pada aset berdampak tinggi</td><td>&lt; 15 menit (ARP + MOP)</td><td>Dashboard, WhatsApp, email</td><td>Teknisi shift. Eskalasi: Shift Leader, lalu UMRO Lead.</td></tr>
+  <tr><td><span class="badge s-warning">Waspada</span></td><td>Pre-alarm, atau batas aset berdampak sedang</td><td>&lt; 4 jam (verifikasi lapangan)</td><td>Dashboard, WhatsApp</td><td>Teknisi shift. Eskalasi: Shift Leader.</td></tr>
+  <tr><td><span class="badge s-watch">Pantau</span></td><td>Tren awal, atau pre-alarm berdampak rendah</td><td>&lt; 24 jam (review tren)</td><td>Dashboard saja</td><td>Teknisi shift. Tidak ada eskalasi.</td></tr>
+  <tr><td><span class="badge s-check">Cek sensor</span></td><td>Data sensor diragukan</td><td>&lt; 4 jam (verifikasi sensor, WO kalibrasi)</td><td>Dashboard, WhatsApp</td><td>Teknisi instrumen. Eskalasi: ITAS atau vendor BMS.</td></tr>
+</table>
+<div class="msg note"><span class="t">CATATAN</span>Pantau tidak dikirim ke WhatsApp. Aturan ini mengurangi alarm fatigue (SOP UMRO v2 §11).</div>
+
+<h2>5.2 Status aset</h2>
+<p>Rak, blok baterai, genset, dan subsistem menampilkan status dengan warna dan teks.</p>
+<table>
+  <tr><th style="width:20%">Status</th><th>Arti</th></tr>
+  <tr><td><span class="badge s-ok">Normal</span></td><td>Nilai berada di rentang normal</td></tr>
+  <tr><td><span class="badge s-watch">Pantau</span></td><td>Nilai mendekati batas. Tinjau tren dalam 24 jam.</td></tr>
+  <tr><td><span class="badge s-warning">Waspada</span></td><td>Pre-alarm tersentuh. Verifikasi di lapangan dalam 4 jam.</td></tr>
+  <tr><td><span class="badge s-critical">Kritis</span></td><td>Batas tersentuh. Bertindak dalam 15 menit.</td></tr>
+  <tr><td><span class="badge s-emergency">Darurat</span></td><td>Batas darurat tersentuh. Jalankan EOP dalam 5 menit.</td></tr>
+  <tr><td><span class="badge s-check">Cek sensor</span></td><td>Data sensor diragukan. Periksa sensor sebelum memercayai nilainya.</td></tr>
+  <tr><td><span class="badge s-none">Tidak ada data</span></td><td>Sistem belum menerima data untuk aset ini</td></tr>
+</table>
+<div class="msg note"><span class="t">CATATAN</span>Warna status di grafik dan panel adalah indikator tampilan. Alarm resmi selalu berasal dari mesin aturan. Mesin aturan juga memeriksa durasi, laju kenaikan, tren, dan rak tetangga.</div>
+
+<h2 id="b5-3">5.3 Batas severity per equipment</h2>
+<p>Bagian ini berisi semua batas yang dipakai mesin aturan untuk empat equipment: suhu rak, kelembapan, baterai UPS, dan genset. Nilai di bagian ini sama dengan <code>THRESHOLDS</code> di <code>n8n/code/detect-anomalies.js</code>.</p>
+<p>Kolom "Kode" menunjukkan kode aturan. Kode yang sama tampil di bagian <b class="ui">Bukti sensor</b> pada tiket dan di pesan WhatsApp.</p>
+
+<h3>5.3.1 Ringkasan: equipment × severity</h3>
+<table style="font-size:8.2pt">
+  <tr><th style="width:11%">Severity</th><th style="width:23%">Suhu rak (inlet)</th><th style="width:22%">Kelembapan</th><th style="width:22%">Baterai UPS</th><th>Genset</th></tr>
+  <tr><td><span class="badge s-ok">Normal</span></td><td>Di atas 17,5 °C dan di bawah 26 °C</td><td>RH 8–58 % dan titik embun di atas −8 °C dan di bawah 14,5 °C</td><td>IR &lt; +15 % dari baseline, tegangan float ±0,2 V dari target, suhu &lt; 27 °C</td><td>Tegangan fasa 207–253 V, rata-rata 224,25–235,75 V, 49,5–50,5 Hz, starter ≥ 25,2 V, cetane ≥ 40</td></tr>
+  <tr><td><span class="badge s-watch">Pantau</span></td><td>≥ 26 °C selama 2 jam; naik ≥ 1 °C/jam; proyeksi 27 °C dalam ≤ 1 jam; &gt; 1,5 °C lebih panas dari rak sebaris; sisi bawah ≤ 17,5 °C</td><td>RH ≥ 58 % atau titik embun ≥ 14,5 °C; udara kering: titik embun ≤ −8 °C</td><td>IR ≥ +15 %; IR menyimpang dari blok lain di string</td><td>Tidak ada aturan Pantau</td></tr>
+  <tr><td><span class="badge s-warning">Waspada</span></td><td>≥ 26,5 °C (pre-alarm); sisi bawah &lt; 17 °C</td><td>RH ≥ 60 % atau titik embun ≥ 15 °C; titik embun &lt; −9 °C</td><td>IR ≥ +25 %; proyeksi +50 % dalam ≤ 2 kuartal; float menyimpang; suhu ≥ 27 °C; temuan onsite</td><td>Deviasi rata-rata &gt; 2,5 %; tidak seimbang &gt; 2 %; starter &lt; 25,2 V; cetane &lt; 40; tren tembus batas ≤ 3 uji</td></tr>
+  <tr><td><span class="badge s-critical">Kritis</span></td><td>≥ 27 °C</td><td>RH &gt; 80 % atau titik embun &gt; 17 °C; RH &lt; 8 % atau titik embun &lt; −12 °C</td><td>IR ≥ +50 %; tegangan &lt; 13,0 V; suhu &gt; 28 °C</td><td>Tegangan fasa &lt; 207 V atau &gt; 253 V; frekuensi di luar 49,5–50,5 Hz</td></tr>
+  <tr><td><span class="badge s-emergency">Darurat</span></td><td>&gt; 32 °C; atau naik &gt; 5 °C/15 menit di ≥ 3 sensor satu hall</td><td>Tidak ada (dampak sedang)</td><td>Suhu baterai &gt; 35 °C</td><td>Tidak ada aturan aktif</td></tr>
+  <tr><td><span class="badge s-check">Cek sensor</span></td><td>Nilai datar &gt; 30 menit; di luar 0–60 °C; lonjakan &gt; 5 °C/15 menit di 1–2 sensor</td><td>RH di luar 0–100 %; nilai datar &gt; 30 menit</td><td>IR &gt; 20 (kemungkinan salah satuan)</td><td>Tidak ada aturan</td></tr>
+</table>
+<p class="small">Tanda "≥" berarti sama dengan atau lebih. Tanda "&gt;" berarti lebih dari. Contoh: 27,0 °C sudah Kritis, tetapi 32,0 °C belum Darurat.</p>
+
+<h3>5.3.2 Suhu inlet rak (aturan C1, C3)</h3>
+<p>Data: 136 sensor rak, setiap 10 menit. Dampak sisi atas tinggi, karena server panas. Dampak sisi bawah rendah, karena overcooling tidak merusak server.</p>
+<table>
+  <tr><th style="width:13%">Severity</th><th>Kondisi</th><th style="width:10%">Kode</th><th style="width:25%">Contoh atau tombol simulasi</th></tr>
+  <tr><td><span class="badge s-ok">Normal</span></td><td>Suhu di atas 17,5 °C dan di bawah 26 °C, tanpa sinyal tren</td><td>-</td><td>22,9 °C (rak H1-A-04, Gambar 7-1)</td></tr>
+  <tr><td><span class="badge s-watch">Pantau</span></td><td>Suhu ≥ 26 °C bertahan 2 jam atau lebih, dan masih &lt; 26,5 °C</td><td>S-W1</td><td>26,2 °C selama 2 jam</td></tr>
+  <tr><td><span class="badge s-watch">Pantau</span></td><td>Suhu naik ≥ 1 °C per jam, dan masih &lt; 26,5 °C</td><td>S-W2</td><td>24,0 → 25,2 °C dalam 1 jam</td></tr>
+  <tr><td><span class="badge s-watch">Pantau</span></td><td>Suhu ≥ 25 °C dan proyeksi tembus 27 °C dalam 1 jam atau kurang</td><td>S-W6</td><td>26,2 °C, naik 1 °C/jam</td></tr>
+  <tr><td><span class="badge s-watch">Pantau</span></td><td>Lebih panas &gt; 1,5 °C dari median rak sebaris, selama 1 jam</td><td>S-W4</td><td>Rak 25 °C, rak sebaris 23 °C</td></tr>
+  <tr><td><span class="badge s-watch">Pantau</span></td><td>Sisi bawah: suhu ≤ 17,5 °C</td><td>C1</td><td>17,4 °C</td></tr>
+  <tr><td><span class="badge s-warning">Waspada</span></td><td>Pre-alarm: suhu ≥ 26,5 °C</td><td>C1</td><td>Tombol <b class="ui">Warning</b>: 26,5–26,9 °C</td></tr>
+  <tr><td><span class="badge s-warning">Waspada</span></td><td>Sisi bawah: suhu &lt; 17 °C (overcooling)</td><td>C1</td><td>16,8 °C</td></tr>
+  <tr><td><span class="badge s-critical">Kritis</span></td><td>Alarm: suhu ≥ 27 °C (batas rekomendasi ASHRAE)</td><td>C1</td><td>Tombol <b class="ui">Critical</b>: naik sampai 28,3 °C</td></tr>
+  <tr><td><span class="badge s-emergency">Darurat</span></td><td>Suhu &gt; 32 °C (batas allowable A1)</td><td>C1</td><td>33 °C</td></tr>
+  <tr><td><span class="badge s-emergency">Darurat</span></td><td>Naik &gt; 5 °C per 15 menit, serentak di 3 sensor atau lebih dalam satu hall (loss of cooling)</td><td>C3</td><td>3 rak H3 naik 6 °C dalam 15 menit</td></tr>
+  <tr><td><span class="badge s-check">Cek sensor</span></td><td>Naik &gt; 5 °C per 15 menit, tetapi hanya di 1–2 sensor</td><td>S-Q3</td><td>Satu rak naik 6 °C dalam 15 menit, rak lain normal</td></tr>
+  <tr><td><span class="badge s-check">Cek sensor</span></td><td>Suhu dan RH sama persis lebih dari 30 menit (flatline)</td><td>S-Q1</td><td>23,5 °C / 50 % selama 40 menit</td></tr>
+  <tr><td><span class="badge s-check">Cek sensor</span></td><td>Suhu di luar rentang fisik 0–60 °C</td><td>S-Q2</td><td>Satu pembacaan 85 °C</td></tr>
+</table>
+<p class="small">Dasar batas suhu:</p>
+<ul class="small">
+  <li>ASHRAE TC9.9: rekomendasi 18–27 °C, allowable A1 15–32 °C.</li>
+  <li>Site NeutraDC: batas 17–27 °C, peringatan dini 26 °C (kunjungan 23 Nov 2026).</li>
+  <li>Arahan mentor 7 Des 2026: pre-alarm sebelum 27 °C.</li>
+</ul>
+
+<h3>5.3.3 Kelembapan dan titik embun (aturan H1, H2)</h3>
+<p>Data: sensor yang sama dengan suhu rak. Sistem menghitung titik embun dari suhu dan RH dengan rumus Magnus. Dampak kelembapan sedang, karena kondensasi dan korosi berkembang lambat. Karena itu kelembapan tidak punya tingkat Darurat.</p>
+<table>
+  <tr><th style="width:13%">Severity</th><th>Kondisi</th><th style="width:10%">Kode</th><th style="width:25%">Contoh atau tombol simulasi</th></tr>
+  <tr><td><span class="badge s-ok">Normal</span></td><td>RH ≥ 8 % dan &lt; 58 %, dan titik embun di atas −8 °C dan di bawah 14,5 °C</td><td>-</td><td>23 °C, RH 50 % → titik embun 12,0 °C</td></tr>
+  <tr><td><span class="badge s-watch">Pantau</span></td><td>Pre-alarm lembap: RH ≥ 58 % atau titik embun ≥ 14,5 °C</td><td>H1</td><td>RH 58,5 %</td></tr>
+  <tr><td><span class="badge s-watch">Pantau</span></td><td>Pre-alarm kering: titik embun ≤ −8 °C</td><td>H2</td><td>Titik embun −8,5 °C</td></tr>
+  <tr><td><span class="badge s-warning">Waspada</span></td><td>Alarm lembap: RH ≥ 60 % atau titik embun ≥ 15 °C</td><td>H1</td><td>Tombol <b class="ui">Warning</b>: RH 62–64 %, titik embun &gt; 15 °C</td></tr>
+  <tr><td><span class="badge s-warning">Waspada</span></td><td>Alarm kering: titik embun &lt; −9 °C (risiko ESD)</td><td>H2</td><td>Titik embun −10 °C</td></tr>
+  <tr><td><span class="badge s-critical">Kritis</span></td><td>RH &gt; 80 % atau titik embun &gt; 17 °C (batas allowable A1)</td><td>H1</td><td>Tombol <b class="ui">Critical</b>: RH &gt; 80 %</td></tr>
+  <tr><td><span class="badge s-critical">Kritis</span></td><td>Sangat kering: RH &lt; 8 % atau titik embun &lt; −12 °C</td><td>H2</td><td>RH 6 %</td></tr>
+  <tr><td><span class="badge s-emergency">Darurat</span></td><td>Tidak ada aturan Darurat untuk kelembapan</td><td>-</td><td>-</td></tr>
+  <tr><td><span class="badge s-check">Cek sensor</span></td><td>RH di luar rentang fisik 0–100 %</td><td>S-Q2</td><td>Satu pembacaan RH 120 %</td></tr>
+  <tr><td><span class="badge s-check">Cek sensor</span></td><td>Suhu dan RH sama persis lebih dari 30 menit (flatline)</td><td>S-Q1</td><td>RH 50 % tidak berubah 40 menit</td></tr>
+</table>
+<div class="msg note"><span class="t">CATATAN</span>Titik embun bergantung pada suhu. Contoh: pada 24 °C, RH 60 % memberi titik embun 15,8 °C. Hasilnya Waspada karena dua syarat terpenuhi. Rentang RH site NeutraDC adalah 35–65 %.</div>
+<p class="small">Dasar: ASHRAE TC9.9 (rekomendasi titik embun −9 s/d 15 °C dan RH ≤ 60 %; allowable A1 titik embun ≤ 17 °C, RH 8–80 %) dan SOP UMRO v2 §5.2.</p>
+
+<h3>5.3.4 Baterai UPS (aturan U1, U2, U3)</h3>
+<p>Data: laporan servis per kuartal untuk setiap blok baterai UPS-03 (EnerRocket ESC 150-12, 12 V 150 Ah). Dampak baterai tinggi, karena baterai menanggung beban IT saat listrik PLN padam.</p>
+<table>
+  <tr><th style="width:13%">Severity</th><th>Kondisi</th><th style="width:10%">Kode</th><th style="width:25%">Contoh atau tombol simulasi</th></tr>
+  <tr><td><span class="badge s-ok">Normal</span></td><td>IR naik &lt; 15 % dari baseline; tegangan ≥ 13,0 V, dalam ±0,2 V dari target dan ±0,15 V dari median string; suhu &lt; 27 °C; tidak ada temuan onsite</td><td>-</td><td>IR 3,1 mΩ (baseline 3,0); 13,58 V pada 25 °C</td></tr>
+  <tr><td><span class="badge s-watch">Pantau</span></td><td>IR naik ≥ 15 % dari baseline</td><td>U1</td><td>Baseline 3,0 → IR ≥ 3,45 mΩ</td></tr>
+  <tr><td><span class="badge s-watch">Pantau</span></td><td>IR menyimpang dari blok lain di string yang sama (modified z-score ≥ 3,5)</td><td>B-W3</td><td>Satu blok jauh lebih tinggi dari lima blok lain</td></tr>
+  <tr><td><span class="badge s-warning">Waspada</span></td><td>IR naik ≥ 25 % dari baseline</td><td>U1</td><td>Tombol <b class="ui">Warning</b>: IR +28 %</td></tr>
+  <tr><td><span class="badge s-warning">Waspada</span></td><td>Pre-alarm prediktif: tren IR tembus +50 % dalam 2 kuartal atau kurang (minimal 3 laporan)</td><td>B-W2</td><td>IR +40 %, naik 6 % per kuartal</td></tr>
+  <tr><td><span class="badge s-warning">Waspada</span></td><td>Tegangan float menyimpang &gt; 0,2 V dari target terkompensasi suhu, atau &gt; 0,15 V dari median string</td><td>U2</td><td>13,85 V pada 25 °C</td></tr>
+  <tr><td><span class="badge s-warning">Waspada</span></td><td>Pre-alarm suhu baterai: 27–28 °C</td><td>U3</td><td>27,5 °C</td></tr>
+  <tr><td><span class="badge s-warning">Waspada</span></td><td>Temuan onsite tertulis di service report (misalnya bocor atau menggembung)</td><td>B-W6</td><td>"Terminal berkarat"</td></tr>
+  <tr><td><span class="badge s-critical">Kritis</span></td><td>IR naik ≥ 50 % dari baseline (kandidat ganti)</td><td>U1</td><td>Tombol <b class="ui">Critical</b>: IR +52 %</td></tr>
+  <tr><td><span class="badge s-critical">Kritis</span></td><td>Tegangan blok &lt; 13,0 V</td><td>U2</td><td>Tombol <b class="ui">Critical</b>: 12,92 V</td></tr>
+  <tr><td><span class="badge s-critical">Kritis</span></td><td>Suhu baterai &gt; 28 °C (batas pabrikan)</td><td>U3</td><td>30 °C</td></tr>
+  <tr><td><span class="badge s-emergency">Darurat</span></td><td>Suhu baterai &gt; 35 °C (risiko thermal runaway)</td><td>U3</td><td>36 °C</td></tr>
+  <tr><td><span class="badge s-check">Cek sensor</span></td><td>IR &gt; 20: kemungkinan tertulis dalam Ohm, bukan mΩ. Aturan lain untuk blok itu tidak dinilai.</td><td>B-Q1</td><td>IR "3500"</td></tr>
+</table>
+<p>Cara menghitung batas baterai:</p>
+<ul>
+  <li>Baseline IR = median dua laporan pertama blok yang sama.</li>
+  <li>Target float = 13,6 V − 0,020 V × (suhu baterai − 25 °C). Contoh: pada 25 °C target 13,6 V, sehingga rentang normal 13,4–13,8 V.</li>
+  <li>Jika suhu baterai tidak tercatat, sistem memakai 25 °C.</li>
+</ul>
+<p class="small">Dasar batas baterai:</p>
+<ul class="small">
+  <li>Datasheet ESC 150-12: IR baru ≤ 4,0 mΩ, float 13,4–13,8 V, 25 ± 3 °C, −20 mV/°C.</li>
+  <li>IEEE 1188: tren ohmic terhadap baseline blok.</li>
+  <li>SOP UMRO v2 §5.3 dan arahan mentor 7 Des 2026: alarm baterai = Kritis.</li>
+</ul>
+
+<h3>5.3.5 Genset (uji beban bulanan)</h3>
+<p>Data: hasil uji beban bulanan GEN-01 dan GEN-02. Genset berada di luar SOP UMRO v2, sehingga batasnya memakai EN 50160 dan ISO 8528-5. Genset tidak punya aturan Pantau, Darurat, atau Cek sensor.</p>
+<table>
+  <tr><th style="width:13%">Severity</th><th>Kondisi</th><th style="width:10%">Kode</th><th style="width:25%">Contoh atau tombol simulasi</th></tr>
+  <tr><td><span class="badge s-ok">Normal</span></td><td>Semua tegangan fasa 207–253 V; rata-rata 224,25–235,75 V (230 V ± 2,5 %); tidak seimbang ≤ 2 %; frekuensi 49,5–50,5 Hz; starter ≥ 25,2 V; cetane ≥ 40</td><td>-</td><td>229, 231, 230 V; 50,0 Hz; 26,1 V; cetane 45</td></tr>
+  <tr><td><span class="badge s-watch">Pantau</span></td><td>Tidak ada aturan Pantau untuk genset</td><td>-</td><td>-</td></tr>
+  <tr><td><span class="badge s-warning">Waspada</span></td><td>Tegangan rata-rata menyimpang &gt; 2,5 % dari 230 V (di bawah 224,25 V atau di atas 235,75 V)</td><td>G-W2</td><td>Tombol <b class="ui">Warning</b>: deviasi &gt; 2,5 %</td></tr>
+  <tr><td><span class="badge s-warning">Waspada</span></td><td>Ketidakseimbangan tegangan &gt; 2 % dari rata-rata 3 fasa</td><td>G-W1</td><td>220, 230, 236 V</td></tr>
+  <tr><td><span class="badge s-warning">Waspada</span></td><td>Tegangan baterai starter &lt; 25,2 V (risiko gagal start)</td><td>G-W4</td><td>Tombol <b class="ui">Warning</b>: starter &lt; 25,2 V</td></tr>
+  <tr><td><span class="badge s-warning">Waspada</span></td><td>Cetane bahan bakar &lt; 40</td><td>G-W5</td><td>Tombol <b class="ui">Warning</b>: cetane &lt; 40</td></tr>
+  <tr><td><span class="badge s-warning">Waspada</span></td><td>Tren tegangan berbeban tembus 207 V atau 253 V dalam 3 uji atau kurang (minimal 4 uji berbeban)</td><td>G-W3</td><td>Rata-rata turun 4 V setiap uji</td></tr>
+  <tr><td><span class="badge s-critical">Kritis</span></td><td>Salah satu tegangan fasa &lt; 207 V atau &gt; 253 V (230 V ± 10 %)</td><td>G-R1</td><td>Tombol <b class="ui">Critical</b>: tegangan &lt; 207 V</td></tr>
+  <tr><td><span class="badge s-critical">Kritis</span></td><td>Frekuensi di luar 49,5–50,5 Hz (50 Hz ± 1 %)</td><td>G-R2</td><td>Tombol <b class="ui">Critical</b>: 49,3 Hz</td></tr>
+  <tr><td><span class="badge s-emergency">Darurat</span></td><td>Tidak ada aturan aktif. Genset gagal start (playbook U4) belum punya data.</td><td>-</td><td>-</td></tr>
+</table>
+<p class="small">Dasar batas genset:</p>
+<ul class="small">
+  <li>EN 50160 / SPLN: tegangan ± 10 %, frekuensi 50 Hz ± 1 %, ketidakseimbangan 2 %.</li>
+  <li>ISO 8528-5 kelas G2: regulasi tegangan ± 2,5 %.</li>
+  <li>Kunjungan site 23 Nov 2026: cetane minimal 40.</li>
+</ul>
+
+<h3>5.3.6 Cara mesin aturan menilai</h3>
+<ul>
+  <li>Untuk suhu dan kelembapan, mesin aturan menilai 6 jam data terakhir setiap sensor.</li>
+  <li>Setiap nilai dihaluskan dengan median tiga sampel. Satu lonjakan tunggal tidak memicu alarm.</li>
+  <li>Batas suhu dan kelembapan harus terlewati pada dua sampel berturut-turut, yaitu sekitar 20 menit.</li>
+  <li>Untuk baterai, mesin aturan menilai laporan kuartal terbaru terhadap baseline blok.</li>
+  <li>Untuk genset, mesin aturan menilai uji beban terbaru dan tren semua uji berbeban.</li>
+</ul>
+<p>Satu aset dapat memicu beberapa aturan sekaligus. Severity alarm mengikuti aturan yang paling berat:</p>
+<p><span class="badge s-emergency">Darurat</span> &gt; <span class="badge s-critical">Kritis</span> &gt; <span class="badge s-warning">Waspada</span> &gt; <span class="badge s-watch">Pantau</span> &gt; <span class="badge s-check">Cek sensor</span></p>
+<p>Cek sensor punya bobot paling rendah. Jika aset juga memicu aturan lain, alarm memakai severity aturan itu. Aturan Cek sensor tetap tampil di <b class="ui">Bukti sensor</b> sebagai peringatan untuk teknisi.</p>
+<p>Contoh: satu rak melonjak dari 23 °C ke 29 °C, dan rak lain normal. Lonjakan itu memberi Cek sensor. Jika suhu rak tetap ≥ 27 °C selama dua sampel, alarm menjadi Kritis dengan bukti Cek sensor. Verifikasi sensor dengan alat ukur terkalibrasi sebelum menjalankan EOP.</p>
+<div class="msg note"><span class="t">CATATAN</span>Warna status di panel menilai satu pembacaan saja. Alarm resmi juga memeriksa durasi dan tren. Contoh: panel langsung menampilkan Pantau pada 26 °C, tetapi alarm Pantau baru muncul setelah 2 jam.</div>
+<div class="msg note"><span class="t">CATATAN</span>Panel Simulasi hanya membuat kondisi Normal, Waspada, dan Kritis. Pantau, Darurat, dan Cek sensor muncul dari pola data pada tabel di atas, misalnya dari data BMS nyata.</div>
+<p>Halaman <b class="ui">Standar</b> menampilkan batas yang sama dengan sumbu warna.</p>
+
+<!-- ============================== BAB 6 ============================== -->
+<h1 id="b6"><span class="num">6</span>Halaman Beranda</h1>
+<p>Halaman Beranda menampilkan kondisi site pada denah gedung. Pakai halaman ini untuk menemukan lokasi fisik rak dan ruang.</p>
+<h2>6.1 Isi halaman</h2>
+<table>
+  <tr><th style="width:26%">Bagian</th><th>Isi</th></tr>
+  <tr><td><b class="ui">Status subsistem</b></td><td>Tiga kartu: Suhu dan kelembapan (jumlah rak dan data hall), Baterai UPS-03 (lantai 3), dan Genset (power house, lantai 1). Setiap kartu menampilkan status terburuk dari run terakhir.</td></tr>
+  <tr><td><b class="ui">Lantai</b></td><td>Gambar gedung isometrik per lantai. Warna ruang menunjukkan status terburuk di ruang itu.</td></tr>
+  <tr><td>Denah lantai</td><td>Denah lantai yang dipilih. Arah utara bertanda <b>U</b>. Klik ruang atau rak untuk melihat detailnya.</td></tr>
+  <tr><td>Info rak</td><td>Rak, lantai, ruang, baris, posisi, sensor, nilai terkini, grafik suhu inlet 6 jam, dan alarm aktif</td></tr>
+  <tr><td>Daftar rak per hall</td><td>Semua rak di hall yang dipilih, dengan suhu inlet dan kelembapan. Pilih rak untuk melihat detail.</td></tr>
+</table>
+<div class="proc-title">Menemukan rak di denah</div>
+<ol class="proc">
+  <li>Klik <b class="ui">Beranda</b> di menu utama.</li>
+  <li>Klik lantai pada gambar gedung isometrik.</li>
+  <li>Klik ruang data hall pada denah lantai.</li>
+  <li>Klik rak di denah atau di daftar rak. Info rak terbuka.</li>
+  <li>Periksa status, nilai terkini, dan alarm di info rak.</li>
+  <li>Jika perlu riwayat lebih panjang, klik <b class="ui">Lihat grafik 7 hari</b>.</li>
+</ol>
+<div class="msg note"><span class="t">CATATAN</span>Ruang dengan label <b class="ui">Asumsi</b> belum berasal dari denah resmi NeutraDC. Periksa lokasi fisiknya di site.</div>
+
+<!-- ============================== BAB 7 ============================== -->
+<h1 id="b7"><span class="num">7</span>Halaman Monitoring</h1>
+<p>Halaman Monitoring adalah halaman kerja utama teknisi shift. Halaman ini menampilkan status semua aset, alarm, dan tiket.</p>
+<h2>7.1 Tata letak</h2>
+<table>
+  <tr><th style="width:6%">No.</th><th style="width:30%">Panel</th><th>Fungsi</th></tr>
+  <tr><td>1</td><td><b class="ui">Simulasi</b></td><td>Membuat data uji dan menjalankan satu run (bagian 7.2)</td></tr>
+  <tr><td>2</td><td><b class="ui">Ekspor data (CSV)</b></td><td>Mengunduh data untuk laporan atau audit (bagian 7.3)</td></tr>
+  <tr><td>3</td><td>Asal data</td><td>Label Data simulasi atau Data BMS, dan waktu pembaruan</td></tr>
+  <tr><td>4</td><td><b class="ui">Ringkasan alarm</b></td><td>Jumlah alarm per tingkat dan kinerja saran (bagian 7.4)</td></tr>
+  <tr><td>5</td><td><b class="ui">Rak server</b></td><td>Status setiap rak per data hall (bagian 7.5)</td></tr>
+  <tr><td>6</td><td><b class="ui">Kinerja PAC per hall</b></td><td>Diagnosis pendinginan per hall (bagian 7.6)</td></tr>
+  <tr><td>7</td><td>Baterai dan Genset</td><td>Status blok baterai UPS-03 dan genset (bagian 7.7)</td></tr>
+  <tr><td>8</td><td><b class="ui">Alarm</b></td><td>Daftar alarm terkini dan riwayat (bagian 7.8)</td></tr>
+</table>
+
+<h2 id="b7-2">7.2 Panel Simulasi</h2>
+<p>Panel Simulasi membuat data uji untuk empat subsistem. Setiap subsistem dapat diberi kondisi Normal, Waspada, atau Kritis.</p>
+<table>
+  <tr><th style="width:22%">Subsistem</th><th>Waspada</th><th>Kritis</th></tr>
+  <tr><td>Suhu rak (1 rak acak)</td><td>Inlet 26,5–26,9 °C (C1 pre-alarm)</td><td>Inlet naik sampai 28,3 °C (C1 alarm)</td></tr>
+  <tr><td>Kelembapan (1 rak acak lain)</td><td>RH 62–64 %, titik embun &gt; 15 °C (H1)</td><td>RH &gt; 80 % (H1)</td></tr>
+  <tr><td>Baterai UPS-03</td><td>IR +28 % dari baseline (U1)</td><td>IR +52 % dan tegangan 12,92 V (U1, U2)</td></tr>
+  <tr><td>Genset GEN-01/02</td><td>Deviasi tegangan &gt; 2,5 %, starter &lt; 25,2 V, cetane &lt; 40</td><td>Tegangan &lt; 207 V, frekuensi 49,3 Hz</td></tr>
+</table>
+<p>Simulasi membuat pembacaan 136 rak setiap 10 menit selama 14 hari, laporan baterai 6 kuartal, dan 12 uji beban genset.</p>
+<table>
+  <tr><th style="width:28%">Kontrol</th><th>Fungsi</th></tr>
+  <tr><td><b class="ui">Semua normal</b></td><td>Semua subsistem Normal. Run selesai tanpa alarm dan tanpa notifikasi.</td></tr>
+  <tr><td><b class="ui">Demo</b></td><td>Suhu Waspada, kelembapan Waspada, baterai Kritis, genset Waspada</td></tr>
+  <tr><td><b class="ui">Semua kritis</b></td><td>Semua subsistem Kritis</td></tr>
+  <tr><td><b class="ui">Acak</b></td><td>Kondisi setiap subsistem dipilih acak</td></tr>
+  <tr><td><b class="ui">Degradasi bertahap 14 hari</b></td><td>Pendinginan hall H3 menurun 0,08–0,11 °C per hari. Blok baterai 2 dan 5 menua lebih cepat. Kondisi ini tidak memicu alarm, tetapi terlihat di halaman Prediksi.</td></tr>
+</table>
+<div class="msg caution"><span class="t">PERHATIAN</span>Setiap run dengan alarm memanggil Claude (berbayar) dan mengirim WhatsApp dan email ke tujuan sebenarnya. Beri tahu penerima sebelum menjalankan simulasi. Untuk uji kecil, pilih satu subsistem saja.</div>
+<div class="proc-title">Menjalankan simulasi</div>
+<ol class="proc">
+  <li>Klik <b class="ui">Monitoring</b> di menu utama.</li>
+  <li>Di panel <b class="ui">Simulasi</b>, pilih kondisi untuk setiap subsistem. Atau klik satu preset.</li>
+  <li>Jika Anda ingin menguji prediksi, centang <b class="ui">Degradasi bertahap 14 hari</b>.</li>
+  <li>Klik <b class="ui">Jalankan</b>.</li>
+  <li>Tunggu sampai status berubah dari <b class="ui">Membuat data</b>, <b class="ui">Mendeteksi</b>, dan <b class="ui">Menganalisis</b> menjadi jumlah alarm.</li>
+  <li>Periksa alarm baru di daftar <b class="ui">Alarm</b>.</li>
+  <li>Periksa pesan WhatsApp dan email.</li>
+</ol>
+<div class="msg note"><span class="t">CATATAN</span>Simulasi memilih aset rusak secara acak, kecuali rak dengan alarm dalam 24 jam terakhir. Data sensor di sekitar alarm lama tidak ditimpa, sehingga tiket dan RCA tetap cocok dengan buktinya.</div>
+
+<h2 id="b7-3">7.3 Ekspor data (CSV)</h2>
+<table>
+  <tr><th style="width:30%">Data</th><th>Isi</th></tr>
+  <tr><td><b class="ui">Pembacaan sensor rak</b></td><td>Semua rak di satu hall, setiap 10 menit. Pilih hall.</td></tr>
+  <tr><td><b class="ui">Alarm, respons, dan RCA</b></td><td>Satu baris untuk setiap alarm</td></tr>
+  <tr><td><b class="ui">Log pelaksanaan EOP</b></td><td>Satu baris untuk setiap langkah EOP</td></tr>
+  <tr><td><b class="ui">Respons dan eskalasi</b></td><td>Tanggapan dan eskalasi L2–L5</td></tr>
+  <tr><td><b class="ui">Register RCA</b></td><td>RCA dari alarm pada rentang tanggal</td></tr>
+</table>
+<div class="proc-title">Mengunduh data CSV</div>
+<ol class="proc">
+  <li>Di panel <b class="ui">Ekspor data (CSV)</b>, pilih jenis data di kolom <b class="ui">Data</b>.</li>
+  <li>Jika data adalah pembacaan sensor rak, pilih <b class="ui">Hall</b>.</li>
+  <li>Isi tanggal <b class="ui">Dari</b> dan <b class="ui">Sampai</b>. Rentang maksimal 31 hari.</li>
+  <li>Klik <b class="ui">Unduh CSV</b>.</li>
+</ol>
+<p>File CSV memakai UTF-8 dan waktu WIB. File dapat dibuka di Excel.</p>
+
+<h2 id="b7-4">7.4 Ringkasan alarm</h2>
+<table>
+  <tr><th style="width:28%">Kotak</th><th>Arti</th></tr>
+  <tr><td><b class="ui">Darurat &amp; kritis</b></td><td>Jumlah alarm Darurat dan Kritis</td></tr>
+  <tr><td><b class="ui">Waspada</b></td><td>Jumlah alarm Waspada</td></tr>
+  <tr><td><b class="ui">Pantau</b></td><td>Jumlah alarm Pantau</td></tr>
+  <tr><td><b class="ui">Belum dinilai</b></td><td>Alarm yang sarannya belum dinilai teknisi. Targetnya nol pada akhir shift.</td></tr>
+  <tr><td><b class="ui">Saran tepat</b></td><td>Persentase saran yang dinilai Tepat. Target KPI MVP: 70 % atau lebih.</td></tr>
+</table>
+
+<h2 id="b7-5">7.5 Panel Rak server</h2>
+<p>Judul panel menampilkan jumlah rak, jumlah rak Kritis, dan jumlah rak Waspada. Pilih hall di <b class="ui">Data hall</b> untuk melihat rak di hall itu.</p>
+<ul>
+  <li>Setiap kotak rak menampilkan suhu inlet dan kelembapan terkini.</li>
+  <li>Warna kotak menunjukkan status rak.</li>
+  <li>Grafik kecil menampilkan 6 jam terakhir.</li>
+  <li>Klik kotak rak untuk membuka detail rak (bagian 7.9).</li>
+</ul>
+
+<h2 id="b7-6">7.6 Kinerja PAC per hall</h2>
+<p>Panel ini menilai seberapa baik unit pendingin (PAC) menahan setpoint di setiap hall. Panel memakai data 24 jam terakhir.</p>
+<table>
+  <tr><th style="width:26%">Kolom</th><th>Arti</th></tr>
+  <tr><td><b class="ui">Inlet rata-rata</b></td><td>Rata-rata suhu inlet semua rak di hall itu</td></tr>
+  <tr><td><b class="ui">Selisih setpoint</b></td><td>Inlet dikurangi setpoint suplai PAC. Selisih besar berarti PAC tidak menahan setpoint.</td></tr>
+  <tr><td><b class="ui">Sebaran rak</b></td><td>Selisih antara rak terpanas dan rak terdingin. Sebaran besar berarti aliran udara tidak merata.</td></tr>
+  <tr><td><b class="ui">Tren 14 hari</b></td><td>Kenaikan suhu per hari. Jika tren cukup, panel menampilkan perkiraan tembus 27 °C.</td></tr>
+  <tr><td><b class="ui">Diagnosis</b></td><td><span class="badge s-ok">Baik</span>, <span class="badge s-warning">Perlu perhatian</span>, atau <span class="badge s-critical">Buruk</span>, dengan alasannya</td></tr>
+</table>
+<p>Status Baik jika selisih ≤ 1,5 °C dan sebaran ≤ 1,5 °C. Status Buruk jika salah satunya &gt; 3 °C. Tren ≥ 0,05 °C/hari atau PM PAC terlambat memberi status Perlu perhatian. Semua ambang ini bertanda [L].</p>
+<p>Klik <b class="ui">Lihat prediksi</b> untuk membuka prediksi hall itu.</p>
+<div class="msg note"><span class="t">CATATAN</span>Titik internal PAC (suplai, return, kompresor) belum terhubung ke EWS. Diagnosis ini tidak langsung, karena memakai suhu inlet rak.</div>
+
+<h2 id="b7-7">7.7 Panel Baterai dan Genset</h2>
+<h3>Baterai UPS-03</h3>
+<p>Panel menampilkan blok baterai dari laporan servis terbaru. Setiap blok menampilkan status dan grafik IR 6 kuartal. Klik blok untuk membuka detail blok.</p>
+<p>Detail blok berisi grafik tahanan dalam (IR) dan tegangan blok per kuartal. Garis referensi menunjukkan batas Waspada dan Kritis. Statistik menampilkan tegangan, IR, IR baseline, dan kenaikan IR.</p>
+<h3>Genset</h3>
+<p>Panel menampilkan hasil uji beban bulanan: tegangan rata-rata, frekuensi, baterai starter, dan cetane. Klik genset untuk membuka detail genset.</p>
+<p>Detail genset berisi empat grafik dari 12 uji terakhir: tegangan rata-rata 3 fasa, frekuensi, baterai starter, dan cetane bahan bakar.</p>
+
+<h2 id="b7-8">7.8 Daftar alarm</h2>
+<ul>
+  <li>Tab <b class="ui">Terkini</b> menampilkan alarm dari run terakhir.</li>
+  <li>Tab <b class="ui">Riwayat</b> menampilkan alarm sebelumnya.</li>
+  <li>Label <b class="ui">simulasi</b> menandai alarm dari data simulasi.</li>
+  <li>Label <b class="ui">dinilai tepat</b> atau <b class="ui">dinilai keliru</b> menandai alarm yang sudah dinilai.</li>
+</ul>
+<p>Klik satu alarm untuk membuka tiketnya. Bab 8 menjelaskan tiket.</p>
+
+<h2 id="b7-9">7.9 Detail rak</h2>
+<figure>
+  <img src="images/detail-rak.png" alt="Contoh detail rak H1-A-04" style="max-height:150mm">
+  <figcaption>Gambar 7-1. Contoh detail rak H1-A-04, rentang 7 hari (data simulasi)</figcaption>
+</figure>
+<table>
+  <tr><th style="width:30%">Bagian</th><th>Arti</th></tr>
+  <tr><td>Status (contoh: <span class="badge s-ok">Normal</span>)</td><td>Status rak dari pembacaan terakhir</td></tr>
+  <tr><td><b class="ui">Rak H1-A-04</b></td><td>Kode rak: hall H1, baris A, posisi 04</td></tr>
+  <tr><td>Lokasi</td><td>Lantai, data hall, baris dan sisinya, serta urutan rak dari ujung baris</td></tr>
+  <tr><td><b class="ui">Lihat di denah</b></td><td>Membuka rak ini di denah Beranda</td></tr>
+  <tr><td><b class="ui">Sensor T-H1-A-04</b></td><td>Kode sensor suhu dan kelembapan di rak ini. Format: <code>T-</code> + kode rak. Sistem memakai kode ini untuk data masuk, grafik, ekspor, dan alarm.</td></tr>
+  <tr><td><b class="ui">6 jam</b>, <b class="ui">24 jam</b>, <b class="ui">7 hari</b></td><td>Rentang waktu grafik. Rentang 6 dan 24 jam memakai rata-rata 10 menit. Rentang 7 hari memakai rata-rata 30 menit.</td></tr>
+  <tr><td><b class="ui">Suhu inlet</b></td><td>Suhu udara dingin yang masuk ke depan rak. Statistik: Sekarang, Terendah, Tertinggi, Rata-rata.</td></tr>
+  <tr><td><b class="ui">Di atas 26 °C</b></td><td>Total waktu suhu ≥ 26 °C (level Pantau) pada rentang yang dipilih</td></tr>
+  <tr><td>Garis <b class="ui">Pre-alarm 26,5 °C</b> dan <b class="ui">Alarm 27 °C</b></td><td>Batas Waspada dan batas Kritis</td></tr>
+  <tr><td><b class="ui">Kelembapan relatif</b></td><td>RH rak, dengan garis <b class="ui">Alarm 60 %</b> (Waspada) dan <b class="ui">Kritis 80 %</b></td></tr>
+  <tr><td><b class="ui">Tabel data</b></td><td>Angka di balik grafik. Contoh: 7 hari × 48 titik = 336 baris.</td></tr>
+  <tr><td><b class="ui">Detail aset</b></td><td>PAC yang melayani hall: kritikalitas, model, umur terhadap design life, dan status penggantian</td></tr>
+  <tr><td><b class="ui">Selesai</b></td><td>Menutup panel detail</td></tr>
+</table>
+<p>Contoh pembacaan Gambar 7-1: suhu rak 22–23,4 °C dan RH 48–53 %. Rak sehat. PAC-H1-01 sudah memakai 85 % design life, sehingga statusnya <b class="ui">Rencanakan penggantian</b>.</p>
+<div class="msg note"><span class="t">CATATAN</span>Pola naik-turun harian pada data simulasi meniru siklus beban siang dan malam. Pola ini bukan data nyata DC Serpong.</div>
+
+<!-- ============================== BAB 8 ============================== -->
+<h1 id="b8"><span class="num">8</span>Tiket alarm: menangani alarm</h1>
+<p>Tiket adalah lembar detail satu alarm. Tiket berisi masalah, batas waktu, saran, prosedur, bukti, respons, RCA, dan penilaian.</p>
+<h2>8.1 Membuka tiket</h2>
+<p>Pengguna dapat membuka tiket dengan tiga cara:</p>
+<ul>
+  <li>Klik tautan detail alarm di pesan WhatsApp atau email.</li>
+  <li>Klik alarm di daftar <b class="ui">Alarm</b> di halaman Monitoring.</li>
+  <li>Klik alarm di bagian <b class="ui">Alarm untuk aset ini</b> pada detail rak, blok baterai, atau genset.</li>
+</ul>
+
+<h2>8.2 Isi tiket</h2>
+<table>
+  <tr><th style="width:28%">Bagian</th><th>Isi dan cara membaca</th></tr>
+  <tr><td>Kepala tiket</td><td>Tingkat alarm, nama masalah, kode playbook, waktu terdeteksi, dan waktu data. Klik <b class="ui">Lihat grafik aset</b> untuk membuka grafik aset.</td></tr>
+  <tr><td><b class="ui">Batas waktu</b></td><td>Jam batas tindakan dengan hitung mundur (<i>sisa</i>) atau keterlambatan (<i>lewat</i>). Hitung mundur diperbarui setiap 30 detik.</td></tr>
+  <tr><td><b class="ui">Penanggung jawab</b>, <b class="ui">PIC</b>, <b class="ui">Eskalasi</b></td><td>Peran yang bertindak dan peran tujuan eskalasi, dari matriks SOP</td></tr>
+  <tr><td><b class="ui">Otonomi</b></td><td>L1: sistem merekomendasikan, manusia memutuskan dan bertindak. L2: rekomendasi dan draf WO, disetujui Shift Leader.</td></tr>
+  <tr><td><b class="ui">Respons dan eskalasi</b></td><td>Tombol <b class="ui">Tanggapi alarm</b> dan tangga eskalasi (bagian 8.3 dan 8.7)</td></tr>
+  <tr><td><b class="ui">Aksi segera</b></td><td>Satu tindakan pertama yang paling penting</td></tr>
+  <tr><td><b class="ui">Prosedur</b></td><td><b class="ui">Jalankan EOP sekarang</b> (Darurat), <b class="ui">Respons alarm</b> (kartu playbook), atau <b class="ui">EOP siaga</b> dengan kondisi <b class="ui">Jalankan bila</b>. Status persetujuan prosedur juga tampil.</td></tr>
+  <tr><td><b class="ui">Deskripsi</b></td><td>Ringkasan masalah</td></tr>
+  <tr><td><b class="ui">Keputusan</b></td><td>Rekomendasi keputusan. Keputusan tetap di manusia.</td></tr>
+  <tr><td><b class="ui">Langkah penanganan</b></td><td>Langkah SOP berurutan, dengan pelaksana dan output setiap langkah</td></tr>
+  <tr><td><b class="ui">Bukti sensor</b>, <b class="ui">Data pendukung</b></td><td>Aturan yang terpicu (dengan kode) dan angka pendukung, misalnya suhu, laju naik, atau IR</td></tr>
+  <tr><td><b class="ui">Kemungkinan penyebab</b></td><td>Daftar penyebab yang perlu diperiksa di lapangan</td></tr>
+  <tr><td><b class="ui">Dampak jika dibiarkan</b></td><td>Akibat jika alarm tidak ditangani</td></tr>
+  <tr><td><b class="ui">Estimasi biaya</b></td><td>Rentang biaya dan waktu pengadaan, dari katalog harga</td></tr>
+  <tr><td><b class="ui">Detail aset</b></td><td>Salinan data aset saat alarm terjadi: model, umur, PM, garansi, harga satuan (KHS), lead time, datasheet</td></tr>
+  <tr><td><b class="ui">Berulang</b></td><td>Jumlah alarm lain di aset yang sama dalam 90 hari. Alarm berulang perlu RCA.</td></tr>
+  <tr><td><b class="ui">Analisis akar masalah (RCA)</b></td><td>Formulir 5-Why dan tindakan korektif dan preventif (bagian 8.6)</td></tr>
+  <tr><td><b class="ui">Penilaian teknisi</b></td><td>Tombol <b class="ui">Tepat</b> dan <b class="ui">Keliru</b> (bagian 8.5)</td></tr>
+  <tr><td>Catatan kaki</td><td>Asal saran (disusun Claude atau dari templat SOP), tingkat keyakinan, dan tanda data simulasi</td></tr>
+</table>
+
+<h2 id="b8-3">8.3 Menanggapi alarm</h2>
+<p>Tanggapan memberi tahu tim bahwa seseorang sudah menangani alarm. Tanggapan menghentikan eskalasi berikutnya.</p>
+<div class="proc-title">Menanggapi alarm</div>
+<ol class="proc">
+  <li>Buka tiket alarm.</li>
+  <li>Di bagian <b class="ui">Respons dan eskalasi</b>, isi nama Anda di kolom <b class="ui">Nama yang menanggapi</b>.</li>
+  <li>Jika perlu, isi <b class="ui">Catatan</b>. Contoh: "menuju lokasi".</li>
+  <li>Klik <b class="ui">Tanggapi alarm</b>.</li>
+  <li>Periksa teks <b class="ui">Ditanggapi</b>, nama Anda, dan waktu respons.</li>
+</ol>
+<div class="msg note"><span class="t">CATATAN</span>Setiap alarm hanya dapat ditanggapi satu kali. Penilaian teknisi dan EOP yang dimulai juga dihitung sebagai tanggapan.</div>
+
+<h2 id="b8-4">8.4 Menjalankan EOP</h2>
+<p>EOP (Emergency Operating Procedure) dijalankan sebagai checklist di tiket. Langkahnya diambil persis dari EOP yang disetujui. Setiap catatan tidak dapat diubah atau dihapus.</p>
+<div class="msg warning"><span class="t">PERINGATAN</span>Ikuti bagian keselamatan di dokumen EOP sebelum bekerja di lapangan. Pakai alat pelindung diri. Dashboard tidak mengendalikan peralatan, sehingga semua tindakan fisik dilakukan manual.</div>
+<div class="msg caution"><span class="t">PERHATIAN</span>Jika tiket menampilkan "Draf rev. …, belum disetujui sebagai prosedur resmi", konfirmasi prosedur kepada Shift Leader sebelum memakainya.</div>
+<div class="proc-title">Menjalankan dan mencatat EOP</div>
+<ol class="proc">
+  <li>Di bagian <b class="ui">Prosedur</b>, buka <b class="ui">Jalankan dan catat EOP</b>.</li>
+  <li>Isi nama <b class="ui">Incident Commander</b>.</li>
+  <li>Klik <b class="ui">Mulai EOP</b>. Sistem mencatat jam mulai.</li>
+  <li>Lakukan langkah pertama di lapangan.</li>
+  <li>Isi nama <b class="ui">Pelaksana</b> untuk langkah itu.</li>
+  <li>Jika langkah perlu two-person rule, isi nama <b class="ui">Verifikator</b>.</li>
+  <li>Centang langkah itu. Sistem mencatat jam, pelaksana, dan verifikator.</li>
+  <li>Ulangi langkah 4 sampai 7 untuk setiap langkah EOP.</li>
+  <li>Jika kriteria selesai terpenuhi, centang <b class="ui">Kriteria selesai sudah terpenuhi</b>.</li>
+  <li>Jika ada langkah yang tidak dijalankan, tulis alasannya di catatan penutupan.</li>
+  <li>Klik <b class="ui">Tutup EOP</b>.</li>
+</ol>
+<p>Ringkasan EOP menampilkan status: <b class="ui">EOP berjalan</b> dengan jumlah langkah selesai, atau <b class="ui">EOP selesai</b>. Catatan ini menjadi jejak audit untuk incident report dan RCA.</p>
+
+<h2 id="b8-5">8.5 Menilai saran</h2>
+<p>Penilaian mengukur ketepatan saran. Data ini dipakai untuk KPI "saran tepat ≥ 70 %" dan kalibrasi ambang.</p>
+<div class="proc-title">Menilai saran</div>
+<ol class="proc">
+  <li>Selesaikan verifikasi di lapangan.</li>
+  <li>Di bagian <b class="ui">Penilaian teknisi</b>, baca pertanyaan <b class="ui">Apakah saran ini tepat?</b></li>
+  <li>Jika perlu, isi <b class="ui">Catatan teknisi</b>. Contoh: penyebab yang sebenarnya.</li>
+  <li>Klik <b class="ui">Tepat</b> atau <b class="ui">Keliru</b>.</li>
+  <li>Periksa pesan <b class="ui">Penilaian disimpan</b>.</li>
+</ol>
+
+<h2 id="b8-6">8.6 Menyusun RCA</h2>
+<p>RCA (Root Cause Analysis) mencari akar masalah dengan metode 5-Why. Buat RCA untuk alarm Kritis, Darurat, dan alarm berulang.</p>
+<div class="proc-title">Menyusun dan memfinalkan RCA</div>
+<ol class="proc">
+  <li>Di tiket, buka bagian <b class="ui">Analisis akar masalah (RCA)</b>.</li>
+  <li>Pilih <b class="ui">Kategori akar masalah</b>.</li>
+  <li>Jawab pertanyaan "Mengapa … terjadi?" di kolom pertama.</li>
+  <li>Klik <b class="ui">Tambah "mengapa"</b> untuk pertanyaan berikutnya. Maksimal lima jawaban.</li>
+  <li>Isi <b class="ui">Akar masalah</b>.</li>
+  <li>Isi <b class="ui">Tindakan korektif</b> untuk insiden ini.</li>
+  <li>Isi <b class="ui">Tindakan preventif</b> agar insiden tidak terulang.</li>
+  <li>Isi <b class="ui">Penanggung jawab tindakan</b> dan <b class="ui">Target selesai</b>.</li>
+  <li>Isi nama Anda di <b class="ui">Disusun oleh</b>.</li>
+  <li>Klik <b class="ui">Simpan draf</b>.</li>
+  <li>Jika RCA sudah disepakati, centang <b class="ui">Final, tidak bisa diubah lagi</b>.</li>
+  <li>Klik <b class="ui">Finalkan RCA</b>.</li>
+</ol>
+<div class="msg caution"><span class="t">PERHATIAN</span>RCA final terkunci dan tidak dapat diubah. Periksa semua isian sebelum memfinalkan.</div>
+<p>Kategori akar masalah: kerusakan peralatan, pemeliharaan, proses atau SOP, faktor manusia, lingkungan, desain atau kapasitas, utilitas atau pihak luar, dan sensor atau data.</p>
+<p>Bagian <b class="ui">Unduh bukti (CSV)</b> menyediakan tiga file: data sensor 12 jam sebelum alarm, log EOP, dan respons dan eskalasi.</p>
+
+<h2 id="b8-7">8.7 Tangga eskalasi L1–L5</h2>
+<p>Jika tidak ada tanggapan, alarm naik ke level berikutnya setelah satu waktu respons. Sistem memeriksa eskalasi setiap 5 menit.</p>
+<table>
+  <tr><th style="width:16%">Tingkat</th><th style="width:20%">Level awal</th><th style="width:16%">Naik setiap</th><th>Level tertinggi</th></tr>
+  <tr><td><span class="badge s-emergency">Darurat</span></td><td>L2 Shift Leader</td><td>5 menit</td><td>L5 Head of DC Operations dan Service Delivery</td></tr>
+  <tr><td><span class="badge s-critical">Kritis</span></td><td>L1 Teknisi shift</td><td>15 menit</td><td>L4 Site Manager</td></tr>
+  <tr><td><span class="badge s-warning">Waspada</span></td><td>L1 Teknisi shift</td><td>4 jam</td><td>L3 UMRO Lead</td></tr>
+  <tr><td><span class="badge s-check">Cek sensor</span></td><td>L1 Teknisi shift</td><td>4 jam</td><td>L2 Shift Leader</td></tr>
+  <tr><td><span class="badge s-watch">Pantau</span></td><td>L1 Teknisi shift</td><td>Tidak dieskalasi</td><td>L1</td></tr>
+</table>
+<figure>
+<svg viewBox="0 0 860 210" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="12">
+  <rect width="860" height="210" fill="#fff"/>
+  <text x="20" y="28" font-weight="600" font-size="13">Contoh: alarm Kritis yang tidak ditanggapi</text>
+  <line x1="60" y1="80" x2="820" y2="80" stroke="#C7C7CC" stroke-width="2"/>
+  <g>
+    <circle cx="90" cy="80" r="9" fill="#C9342B"/><text x="90" y="60" text-anchor="middle" font-weight="600">0 menit</text>
+    <text x="90" y="108" text-anchor="middle" font-weight="600">L1</text><text x="90" y="124" text-anchor="middle" fill="#6E6E73">Teknisi shift</text>
+    <circle cx="330" cy="80" r="9" fill="#C9342B"/><text x="330" y="60" text-anchor="middle" font-weight="600">+15 menit</text>
+    <text x="330" y="108" text-anchor="middle" font-weight="600">L2</text><text x="330" y="124" text-anchor="middle" fill="#6E6E73">Shift Leader</text>
+    <circle cx="570" cy="80" r="9" fill="#C9342B"/><text x="570" y="60" text-anchor="middle" font-weight="600">+30 menit</text>
+    <text x="570" y="108" text-anchor="middle" font-weight="600">L3</text><text x="570" y="124" text-anchor="middle" fill="#6E6E73">UMRO Lead</text>
+    <circle cx="800" cy="80" r="9" fill="#C9342B"/><text x="800" y="60" text-anchor="middle" font-weight="600">+45 menit</text>
+    <text x="800" y="108" text-anchor="middle" font-weight="600">L4</text><text x="800" y="124" text-anchor="middle" fill="#6E6E73">Site Manager</text>
+  </g>
+  <rect x="20" y="150" width="820" height="44" rx="6" fill="#EAF3FD"/>
+  <text x="34" y="170" fill="#005BB5" font-weight="600">Tanggapi alarm, nilai saran, atau mulai EOP → eskalasi berikutnya berhenti.</text>
+  <text x="34" y="187" fill="#3A3A3C">Level berikutnya tercatat di tiket sebagai "Tidak perlu, sudah ditanggapi".</text>
+</svg>
+<figcaption>Gambar 8-1. Waktu eskalasi alarm Kritis</figcaption>
+</figure>
+<p>Status setiap level di tiket:</p>
+<table>
+  <tr><th style="width:40%">Teks di tiket</th><th>Arti</th></tr>
+  <tr><td><b class="ui">Diberi tahu saat terdeteksi</b></td><td>Level awal menerima notifikasi pertama</td></tr>
+  <tr><td><b class="ui">Dieskalasi</b> + waktu + saluran</td><td>Level ini sudah dieskalasi. Teks <i>pesan terkirim</i> atau <i>dicatat di tiket</i> menunjukkan apakah pesan dikirim.</td></tr>
+  <tr><td><b class="ui">Bila belum ditanggapi sampai</b> + jam</td><td>Jam eskalasi berikutnya</td></tr>
+  <tr><td><b class="ui">Jatuh tempo</b></td><td>Eskalasi terjadi pada pemeriksaan 5 menit berikutnya</td></tr>
+  <tr><td><b class="ui">Tidak perlu, sudah ditanggapi</b></td><td>Alarm sudah ditanggapi. Level ini tidak dieskalasi.</td></tr>
+</table>
+<div class="msg note"><span class="t">CATATAN</span>Hanya alarm terbaru dari satu aset dalam 24 jam terakhir yang dieskalasi. Eskalasi yang terlambat lebih dari 30 menit, misalnya setelah server mati, hanya dicatat.</div>
+
+<h2>8.8 Alur penanganan alarm</h2>
+<figure>
+<svg viewBox="0 0 880 250" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="12">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#0071E3"/></marker></defs>
+  <rect width="880" height="250" fill="#fff"/>
+  <g font-weight="600">
+    <rect x="15" y="25" width="190" height="70" rx="8" fill="#F2F2F7" stroke="#D2D2D7"/><text x="110" y="52" text-anchor="middle">1. Terima notifikasi</text><text x="110" y="72" text-anchor="middle" font-weight="400" fill="#6E6E73">WhatsApp, email, dashboard</text>
+    <rect x="235" y="25" width="190" height="70" rx="8" fill="#F2F2F7" stroke="#D2D2D7"/><text x="330" y="52" text-anchor="middle">2. Buka tiket</text><text x="330" y="72" text-anchor="middle" font-weight="400" fill="#6E6E73">Baca batas waktu, aksi segera</text>
+    <rect x="455" y="25" width="190" height="70" rx="8" fill="#EAF3FD" stroke="#0071E3"/><text x="550" y="52" text-anchor="middle">3. Tanggapi alarm</text><text x="550" y="72" text-anchor="middle" font-weight="400" fill="#6E6E73">Eskalasi berhenti</text>
+    <rect x="675" y="25" width="190" height="70" rx="8" fill="#F2F2F7" stroke="#D2D2D7"/><text x="770" y="52" text-anchor="middle">4. Verifikasi di lapangan</text><text x="770" y="72" text-anchor="middle" font-weight="400" fill="#6E6E73">Alat ukur terkalibrasi</text>
+    <rect x="675" y="150" width="190" height="70" rx="8" fill="#FCEDEC" stroke="#C9342B"/><text x="770" y="177" text-anchor="middle">5. Jalankan langkah / EOP</text><text x="770" y="197" text-anchor="middle" font-weight="400" fill="#6E6E73">Catat di checklist EOP</text>
+    <rect x="455" y="150" width="190" height="70" rx="8" fill="#F2F2F7" stroke="#D2D2D7"/><text x="550" y="177" text-anchor="middle">6. Nilai saran</text><text x="550" y="197" text-anchor="middle" font-weight="400" fill="#6E6E73">Tepat atau Keliru</text>
+    <rect x="235" y="150" width="190" height="70" rx="8" fill="#F2F2F7" stroke="#D2D2D7"/><text x="330" y="177" text-anchor="middle">7. Susun RCA</text><text x="330" y="197" text-anchor="middle" font-weight="400" fill="#6E6E73">Kritis, Darurat, berulang</text>
+    <rect x="15" y="150" width="190" height="70" rx="8" fill="#F2F2F7" stroke="#D2D2D7"/><text x="110" y="177" text-anchor="middle">8. Serah terima shift</text><text x="110" y="197" text-anchor="middle" font-weight="400" fill="#6E6E73">Alarm terbuka, EOP berjalan</text>
+  </g>
+  <g stroke="#0071E3" stroke-width="2" marker-end="url(#ar)">
+    <line x1="205" y1="60" x2="233" y2="60"/><line x1="425" y1="60" x2="453" y2="60"/><line x1="645" y1="60" x2="673" y2="60"/>
+    <line x1="770" y1="95" x2="770" y2="148"/><line x1="675" y1="185" x2="647" y2="185"/><line x1="455" y1="185" x2="427" y2="185"/><line x1="235" y1="185" x2="207" y2="185"/>
+  </g>
+</svg>
+<figcaption>Gambar 8-2. Alur penanganan satu alarm, dari notifikasi sampai serah terima shift</figcaption>
+</figure>
+
+<!-- ============================== BAB 9 ============================== -->
+<h1 id="b9"><span class="num">9</span>Halaman Prediksi dan sistem prediktif</h1>
+<h2>9.1 Tujuan</h2>
+<p>Halaman Prediksi menjawab pertanyaan: kapan setiap aset mencapai batasnya, dan apa yang harus dilakukan sebelum itu. Alarm memberi tahu masalah yang sudah terjadi. Prediksi memberi tahu masalah sebelum terjadi.</p>
+<div class="msg note"><span class="t">CATATAN</span>Prediksi memakai statistik dari tren data terukur, bukan AI dan bukan model machine learning. Setiap angka dapat dihitung ulang dan dijelaskan kepada teknisi.</div>
+
+<h2>9.2 Data yang dipakai</h2>
+<table>
+  <tr><th style="width:15%">Sistem</th><th style="width:27%">Parameter</th><th style="width:18%">Batas</th><th style="width:15%">Horizon</th><th>Syarat data</th></tr>
+  <tr><td>Suhu</td><td>Suhu inlet maksimum harian. Per hall memakai persentil 95 rak.</td><td>27 °C (alarm C1)</td><td>90 hari</td><td>Minimal 7 hari penuh. Hari dengan data kurang dari separuh tidak dihitung.</td></tr>
+  <tr><td>Baterai UPS</td><td>Tahanan dalam (IR) per blok, dari laporan kuartal</td><td>+50 % dari baseline (U1)</td><td>3 tahun</td><td>Baseline = median dua laporan pertama blok</td></tr>
+  <tr><td>Genset</td><td>Tegangan saat uji beban dan tegangan baterai starter</td><td>207 V (230 V − 10 %), starter 25,2 V</td><td>2 tahun</td><td>Uji beban bulanan</td></tr>
+</table>
+
+<h2 id="b9-3">9.3 Cara kerja prediksi</h2>
+<p>Sistem melakukan delapan tahap untuk setiap aset. Tahap ini berjalan otomatis setiap 5 menit selama halaman Prediksi terbuka.</p>
+<table>
+  <tr><th style="width:6%">No.</th><th style="width:24%">Tahap</th><th>Penjelasan</th></tr>
+  <tr><td>1</td><td>Kumpulkan data</td><td>Sistem mengambil satu titik untuk setiap hari, kuartal, atau uji. Titik dengan data tidak lengkap dibuang.</td></tr>
+  <tr><td>2</td><td>Hitung garis tren (Theil-Sen)</td><td>Sistem menghitung kemiringan antara setiap pasangan titik. Kemiringan tren = median semua kemiringan itu. Median tidak terpengaruh satu atau dua nilai ekstrem.</td></tr>
+  <tr><td>3</td><td>Hitung rentang 95 % (Sen)</td><td>Sistem menghitung kemiringan terendah dan tertinggi yang masih masuk akal dengan keyakinan 95 %.</td></tr>
+  <tr><td>4</td><td>Uji tren (Mann-Kendall)</td><td>Uji ini memeriksa apakah kenaikan itu nyata atau hanya naik-turun acak. Prediksi hanya dibuat jika p &lt; 0,05.</td></tr>
+  <tr><td>5</td><td>Hitung waktu ke batas</td><td>Waktu = (batas − nilai garis tren sekarang) ÷ kemiringan. Kemiringan curam memberi tanggal paling awal. Kemiringan landai memberi tanggal paling lambat.</td></tr>
+  <tr><td>6</td><td>Uji ketepatan (backtest)</td><td>Sistem menyembunyikan titik terbaru (3 titik; baterai 2 titik), memprediksi titik itu dari data lama, lalu menghitung galat rata-rata.</td></tr>
+  <tr><td>7</td><td>Tentukan urgensi</td><td>Tembus ≤ 7 hari: kritis. ≤ 30 hari: waspada. ≤ 90 hari: pantau. Di luar horizon: "Ada tren, di luar horizon".</td></tr>
+  <tr><td>8</td><td>Tentukan tindakan paling lambat</td><td>Tanggal tindakan = tanggal tembus paling awal − waktu persiapan (bagian 9.8).</td></tr>
+</table>
+<p>Untuk suhu, sistem juga menghitung prediksi setiap rak. Jika satu rak lebih cepat mencapai batas daripada hall, tanggal hall mengikuti rak itu. Satu rak panas sudah cukup untuk menaikkan alarm.</p>
+
+<h2 id="b9-4">9.4 Contoh perhitungan</h2>
+<p>Contoh ini memakai angka ilustrasi, bukan data site.</p>
+<table>
+  <tr><th style="width:44%">Data</th><th>Nilai</th></tr>
+  <tr><td>Suhu inlet maksimum harian hall (garis tren hari ini)</td><td>25,4 °C</td></tr>
+  <tr><td>Batas alarm C1</td><td>27,0 °C</td></tr>
+  <tr><td>Kemiringan Theil-Sen</td><td>0,10 °C per hari</td></tr>
+  <tr><td>Rentang 95 % kemiringan</td><td>0,08–0,13 °C per hari</td></tr>
+  <tr><td>Uji Mann-Kendall</td><td>p = 0,003 (signifikan)</td></tr>
+</table>
+<ol>
+  <li>Jarak ke batas = 27,0 − 25,4 = 1,6 °C.</li>
+  <li>Waktu ke batas = 1,6 ÷ 0,10 = 16 hari.</li>
+  <li>Paling awal = 1,6 ÷ 0,13 ≈ 12 hari. Paling lambat = 1,6 ÷ 0,08 = 20 hari.</li>
+  <li>Halaman menampilkan: "Dalam 16 hari", rentang "12–20 hari".</li>
+  <li>Urgensi: 16 hari ≤ 30 hari, jadi masuk kotak <b class="ui">Tembus ≤ 30 hari</b>.</li>
+  <li>Tindakan paling lambat = hari ke-12 − 1 hari = hari ke-11: periksa PAC hall.</li>
+</ol>
+
+<h2>9.5 Membaca halaman Prediksi</h2>
+<h3>Kotak ringkasan</h3>
+<table>
+  <tr><th style="width:34%">Kotak</th><th>Arti</th></tr>
+  <tr><td><b class="ui">Sudah melewati batas</b></td><td>Nilai terakhir atau garis tren sudah di batas. Mesin aturan sudah menangani kondisi ini sebagai alarm.</td></tr>
+  <tr><td><b class="ui">Tembus ≤ 7 hari</b></td><td>Perkiraan tembus batas dalam 7 hari. Bertindak minggu ini.</td></tr>
+  <tr><td><b class="ui">Tembus ≤ 30 hari</b></td><td>Perkiraan tembus batas dalam 30 hari. Jadwalkan tindakan.</td></tr>
+  <tr><td><b class="ui">Tembus ≤ 90 hari</b></td><td>Perkiraan tembus batas dalam 90 hari. Rencanakan dan anggarkan.</td></tr>
+  <tr><td><b class="ui">Aset perlu rencana ganti</b></td><td>Aset yang sudah memakai 70 % design life atau lebih</td></tr>
+</table>
+<h3>Daftar perkiraan mencapai batas</h3>
+<p>Pakai <b class="ui">Saring per sistem</b> untuk memilih <b class="ui">Semua</b>, <b class="ui">Suhu</b>, <b class="ui">Baterai UPS</b>, atau <b class="ui">Genset</b>. Setiap baris berisi:</p>
+<ul>
+  <li>aset dan parameter, misalnya "Hall H3, Suhu inlet maksimum harian";</li>
+  <li>waktu: "Dalam n hari", rentang paling awal–paling lambat, dan tanggal perkiraan;</li>
+  <li>laju: °C per hari, mΩ per kuartal, atau V per uji bulanan;</li>
+  <li>tingkat keyakinan: tinggi, sedang, atau rendah;</li>
+  <li>tindakan dengan tanggal paling lambat.</li>
+</ul>
+<p>Aset tanpa tren menuju batas disembunyikan. Klik <b class="ui">Tampilkan n aset lain</b> untuk melihatnya.</p>
+
+<h2>9.6 Detail prediksi dan grafik</h2>
+<p>Klik satu baris untuk membuka detail prediksi.</p>
+<figure>
+<svg viewBox="0 0 860 330" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="12">
+  <rect width="860" height="330" fill="#fff"/>
+  <line x1="70" y1="280" x2="820" y2="280" stroke="#8E8E93"/><line x1="70" y1="30" x2="70" y2="280" stroke="#8E8E93"/>
+  <text x="62" y="284" text-anchor="end" fill="#6E6E73">24</text><text x="62" y="184" text-anchor="end" fill="#6E6E73">26</text><text x="62" y="84" text-anchor="end" fill="#6E6E73">28</text>
+  <text x="30" y="160" fill="#6E6E73" transform="rotate(-90 30 160)" text-anchor="middle">°C</text>
+  <polygon points="430,169 780,60 780,120" fill="#0071E3" fill-opacity=".12"/>
+  <line x1="70" y1="134" x2="820" y2="134" stroke="#C9342B" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="815" y="126" text-anchor="end" fill="#C9342B" font-weight="600">Batas 27 °C</text>
+  <line x1="90" y1="232" x2="780" y2="105" stroke="#0071E3" stroke-width="2.5"/>
+  <g fill="#1D1D1F">
+    <circle cx="95" cy="238" r="4"/><circle cx="120" cy="222" r="4"/><circle cx="145" cy="230" r="4"/><circle cx="170" cy="215" r="4"/><circle cx="195" cy="220" r="4"/>
+    <circle cx="220" cy="205" r="4"/><circle cx="245" cy="212" r="4"/><circle cx="270" cy="198" r="4"/><circle cx="295" cy="203" r="4"/><circle cx="320" cy="190" r="4"/>
+    <circle cx="345" cy="196" r="4"/><circle cx="370" cy="183" r="4"/><circle cx="395" cy="186" r="4"/><circle cx="420" cy="176" r="4"/>
+  </g>
+  <line x1="430" y1="40" x2="430" y2="280" stroke="#8E8E93" stroke-dasharray="3 3"/><text x="430" y="298" text-anchor="middle" fill="#6E6E73">Hari ini</text>
+  <line x1="543" y1="134" x2="543" y2="280" stroke="#B67300" stroke-dasharray="3 3"/><text x="543" y="298" text-anchor="middle" fill="#8A5700">paling awal</text>
+  <line x1="622" y1="134" x2="622" y2="280" stroke="#0071E3" stroke-dasharray="3 3"/><text x="622" y="298" text-anchor="middle" fill="#005BB5" font-weight="600">perkiraan</text>
+  <line x1="680" y1="134" x2="680" y2="280" stroke="#B67300" stroke-dasharray="3 3"/><text x="690" y="298" text-anchor="middle" fill="#8A5700">paling lambat</text>
+  <circle cx="622" cy="134" r="6" fill="#fff" stroke="#0071E3" stroke-width="3"/>
+  <g font-weight="700" fill="#fff">
+    <circle cx="250" cy="170" r="11" fill="#1D1D1F"/><text x="250" y="174" text-anchor="middle">1</text>
+    <circle cx="490" cy="136" r="11" fill="#0071E3"/><text x="490" y="140" text-anchor="middle">2</text>
+    <circle cx="752" cy="90" r="11" fill="#5AA0EC"/><text x="752" y="94" text-anchor="middle">3</text>
+    <circle cx="160" cy="134" r="11" fill="#C9342B"/><text x="160" y="138" text-anchor="middle">4</text>
+    <circle cx="430" cy="318" r="0"/>
+  </g>
+  <text x="70" y="322" fill="#3A3A3C">1 Data terukur   2 Garis tren   3 Rentang 95 %   4 Batas   · Garis putus vertikal: hari ini dan tanggal tembus</text>
+</svg>
+<figcaption>Gambar 9-1. Anatomi grafik prediksi (ilustrasi)</figcaption>
+</figure>
+<table>
+  <tr><th style="width:34%">Bagian detail</th><th>Arti</th></tr>
+  <tr><td><b class="ui">Tindakan</b></td><td>Tindakan dan tanggal paling lambat</td></tr>
+  <tr><td><b class="ui">Prosedur</b></td><td>Dokumen yang dipakai: PB-C1 (suhu), PB-U1 (baterai), atau SOP-GEN-01 (genset)</td></tr>
+  <tr><td><b class="ui">Nilai terakhir</b>, <b class="ui">Batas</b></td><td>Nilai terbaru dan batasnya. Untuk baterai, baseline blok juga tampil.</td></tr>
+  <tr><td><b class="ui">Tren</b></td><td>Laju perubahan dengan rentang 95 %</td></tr>
+  <tr><td><b class="ui">Uji tren (Mann-Kendall)</b></td><td>"Signifikan, p = …" atau "Tidak signifikan, p = …". Nilai p kecil berarti tren nyata.</td></tr>
+  <tr><td><b class="ui">Jumlah data</b></td><td>Jumlah hari, laporan kuartal, atau uji bulanan</td></tr>
+  <tr><td><b class="ui">Galat backtest (rata-rata)</b></td><td>Selisih rata-rata antara prediksi dan nilai sebenarnya pada titik terbaru. Galat kecil berarti model cocok dengan data.</td></tr>
+  <tr><td><b class="ui">Rak yang paling cepat mencapai batas</b></td><td>Hanya untuk suhu: rak dengan perkiraan tembus paling awal</td></tr>
+</table>
+
+<h2>9.7 Tingkat keyakinan</h2>
+<table>
+  <tr><th style="width:18%">Keyakinan</th><th>Syarat</th><th style="width:36%">Cara memakai</th></tr>
+  <tr><td>Tinggi</td><td>Tren signifikan dengan p &lt; 0,01 dan minimal 10 titik data</td><td>Pakai tanggal sebagai dasar jadwal kerja</td></tr>
+  <tr><td>Sedang</td><td>Tren signifikan (p &lt; 0,05)</td><td>Pakai rentang tanggal. Pantau perubahan setiap minggu.</td></tr>
+  <tr><td>Rendah</td><td>Tren tidak signifikan</td><td>Jangan memakai tanggal. Sistem tidak membuat tanggal tembus.</td></tr>
+</table>
+
+<h2>9.8 Tindakan paling lambat</h2>
+<table>
+  <tr><th style="width:18%">Sistem</th><th style="width:26%">Waktu persiapan</th><th>Tindakan</th></tr>
+  <tr><td>Suhu</td><td>1 hari sebelum tembus paling awal</td><td>Periksa PAC hall: filter, kondensor, dan aliran udara ke rak tercepat</td></tr>
+  <tr><td>Baterai UPS</td><td>59 hari (lead time 45 hari + cadangan 14 hari)</td><td>Pesan blok pengganti</td></tr>
+  <tr><td>Genset (tegangan)</td><td>7 hari</td><td>Jadwalkan pemeriksaan AVR dan sistem eksitasi</td></tr>
+  <tr><td>Genset (starter)</td><td>7 hari</td><td>Ganti atau isi ulang baterai starter</td></tr>
+</table>
+<p>Jika aset sudah melewati batas, tindakan menunjuk ke tiket alarm yang sesuai, misalnya tiket C1 atau U1.</p>
+
+<h2 id="b9-9">9.9 Rencana penggantian baterai (preskriptif)</h2>
+<p>Bagian ini menyusun jadwal penggantian blok baterai UPS dengan biaya terendah. Setiap blok tetap diganti sebelum perkiraan tembus +50 %.</p>
+<table>
+  <tr><th style="width:30%">Rencana</th><th>Cara kerja</th></tr>
+  <tr><td><b class="ui">Optimal (dikelompokkan)</b></td><td>Blok dikelompokkan agar biaya mobilisasi dan sisa umur yang terbuang paling kecil</td></tr>
+  <tr><td><b class="ui">Ganti per blok saat jatuh tempo</b></td><td>Satu kunjungan vendor untuk setiap blok. Umur blok terpakai penuh.</td></tr>
+  <tr><td><b class="ui">Ganti semua sekaligus sekarang</b></td><td>Satu kunjungan setelah barang tiba. Sisa umur blok terbuang.</td></tr>
+</table>
+<p>Asumsi perhitungan:</p>
+<ul>
+  <li>maksimal 4 blok per jendela MOP;</li>
+  <li>lead time 45 hari;</li>
+  <li>ganti 14 hari sebelum tembus paling awal;</li>
+  <li>mobilisasi vendor Rp15 jt per kunjungan [L];</li>
+  <li>harga blok dari registri aset.</li>
+</ul>
+<p>Bagian <b class="ui">Rekomendasi</b> menampilkan jumlah kunjungan, jumlah blok, total biaya, penghematan, dan tanggal pesan paling lambat. Tabel menampilkan tanggal ganti, blok, tanggal pesan, dan biaya.</p>
+<div class="msg caution"><span class="t">PERHATIAN</span>Jika tampil "Barang tiba setelah perkiraan tembus", percepat pengadaan atau pakai stok darurat.</div>
+
+<h2>9.10 Umur aset terhadap design life</h2>
+<p>Bagian ini membandingkan umur setiap aset dengan design life-nya, sesuai SOP-AST-01.</p>
+<table>
+  <tr><th style="width:24%">Umur terpakai</th><th>Status dan tindakan</th></tr>
+  <tr><td>&lt; 70 %</td><td>Normal. Rencana ganti dimulai pada 70 %.</td></tr>
+  <tr><td>70 % sampai &lt; 90 %</td><td><b class="ui">Rencanakan penggantian</b>. Masukkan biaya ke anggaran.</td></tr>
+  <tr><td>≥ 90 %</td><td><b class="ui">Akhir umur pakai</b>. Ganti sebagai pekerjaan terencana.</td></tr>
+</table>
+<p>Pilih <b class="ui">Hanya yang perlu rencana</b> atau <b class="ui">Semua aset</b>. Tanggal bertanda [L] masih ilustratif.</p>
+
+<h2>9.11 Hubungan prediksi dengan alarm</h2>
+<ul>
+  <li>Prediksi di halaman ini tidak membuat alarm dan tidak mengirim notifikasi.</li>
+  <li>Mesin aturan punya dua proyeksi sendiri: suhu tembus 27 °C dalam 1 jam (Pantau) dan IR tembus +50 % dalam 2 kuartal (Waspada).</li>
+  <li>Prediksi hanya tampil jika tren signifikan. Hasil "Tidak ada tren menuju batas" adalah hasil normal.</li>
+</ul>
+
+<h2>9.12 Batas metode</h2>
+<ul>
+  <li>Metode menganggap tren lurus. Jika kerusakan tiba-tiba memburuk, tanggal dapat meleset.</li>
+  <li>Data saat ini adalah data simulasi. Ketepatan pada data nyata belum diuji.</li>
+  <li>Model machine learning (RUL, Isolation Forest) direncanakan pada tahap T1–T3.</li>
+</ul>
+<div class="proc-title">Meninjau prediksi setiap minggu</div>
+<ol class="proc">
+  <li>Klik <b class="ui">Prediksi</b> di menu utama.</li>
+  <li>Periksa kotak <b class="ui">Tembus ≤ 7 hari</b> dan <b class="ui">Tembus ≤ 30 hari</b>.</li>
+  <li>Klik setiap aset di kotak itu untuk membuka detailnya.</li>
+  <li>Periksa tingkat keyakinan dan galat backtest.</li>
+  <li>Catat tindakan dan tanggal paling lambat di jadwal pemeliharaan.</li>
+  <li>Periksa <b class="ui">Rencana penggantian baterai UPS</b> dan tanggal pesan paling lambat.</li>
+  <li>Periksa aset dengan status <b class="ui">Rencanakan penggantian</b> di bagian umur aset.</li>
+</ol>
+
+<!-- ============================== BAB 10 ============================== -->
+<h1 id="b10"><span class="num">10</span>Halaman Standar</h1>
+<p>Halaman Standar berisi semua ambang yang dipakai sistem dan dasar rujukannya. Halaman ini tidak menampilkan data monitoring.</p>
+<table>
+  <tr><th style="width:30%">Bagian</th><th>Isi</th></tr>
+  <tr><td>Daftar parameter</td><td>Suhu inlet rak, Kelembapan &amp; titik embun, Baterai UPS, Genset, Kualitas data sensor, Respons &amp; eskalasi</td></tr>
+  <tr><td>Alasan</td><td>Mengapa parameter itu penting bagi data center</td></tr>
+  <tr><td><b class="ui">Rentang normal</b></td><td>Rentang nilai tanpa alarm</td></tr>
+  <tr><td>Sumbu ambang</td><td>Garis warna dengan setiap batas pada skala proporsional</td></tr>
+  <tr><td><b class="ui">Kapan sistem bertindak</b></td><td>Tabel tingkat, kondisi, batas waktu, dan saluran notifikasi</td></tr>
+  <tr><td><b class="ui">Dasar ambang</b></td><td>Standar (ASHRAE, IEEE, EN, ISO), pabrikan, site, SOP, dan arahan mentor</td></tr>
+  <tr><td><b class="ui">Playbook terkait</b></td><td>Tautan ke dokumen playbook</td></tr>
+  <tr><td><b class="ui">Istilah</b></td><td>Arti istilah teknis</td></tr>
+</table>
+<div class="proc-title">Memeriksa ambang satu parameter</div>
+<ol class="proc">
+  <li>Klik <b class="ui">Standar</b> di menu utama.</li>
+  <li>Klik nama parameter di daftar kiri.</li>
+  <li>Baca <b class="ui">Rentang normal</b> dan sumbu ambang.</li>
+  <li>Baca tabel <b class="ui">Kapan sistem bertindak</b>.</li>
+  <li>Jika perlu prosedur, klik dokumen di <b class="ui">Playbook terkait</b>.</li>
+</ol>
+
+<!-- ============================== BAB 11 ============================== -->
+<h1 id="b11"><span class="num">11</span>Halaman Dokumen</h1>
+<p>Halaman Dokumen berisi dokumen yang menjadi dasar saran dan prosedur.</p>
+<table>
+  <tr><th style="width:20%">Jenis</th><th>Isi</th></tr>
+  <tr><td>SOP</td><td>Standard Operating Procedure</td></tr>
+  <tr><td>MOP</td><td>Method of Procedure: pekerjaan terencana, misalnya penggantian blok baterai</td></tr>
+  <tr><td>EOP</td><td>Emergency Operating Procedure: prosedur darurat</td></tr>
+  <tr><td>Standar</td><td>Standar dan pedoman, misalnya ASHRAE dan EN 50160</td></tr>
+  <tr><td>Datasheet</td><td>Datasheet peralatan</td></tr>
+  <tr><td>Katalog</td><td>Katalog harga satuan (KHS)</td></tr>
+</table>
+<ul>
+  <li>Pakai kolom <b class="ui">Cari</b> untuk mencari kata kunci.</li>
+  <li>Pakai <b class="ui">Modul</b> untuk menyaring dokumen per subsistem.</li>
+  <li>Label <b class="ui">Contoh</b> berarti dokumen contoh. Ganti dengan dokumen resmi sebelum pilot.</li>
+  <li>Label <b class="ui">Ringkasan</b> berarti ringkasan tim. Periksa dokumen asli.</li>
+  <li>Teks <b class="ui">Dirujuk di n saran</b> menunjukkan jumlah saran yang memakai dokumen itu.</li>
+</ul>
+<h2>11.1 Kontrol dokumen dan persetujuan revisi</h2>
+<p>Prosedur di bawah kontrol dokumen menampilkan status revisi: <b class="ui">Draf · revisi n</b> atau <b class="ui">Disetujui · revisi n</b>. Prosedur draf belum boleh dipakai sebagai prosedur resmi.</p>
+<div class="msg caution"><span class="t">PERHATIAN</span>Hanya UMRO Lead, Site Manager, atau Head of DC Operations yang boleh menyetujui revisi. Persetujuan dicatat permanen dan tidak dapat dibatalkan.</div>
+<div class="proc-title">Menyetujui revisi prosedur</div>
+<ol class="proc">
+  <li>Buka dokumen prosedur di halaman <b class="ui">Dokumen</b>.</li>
+  <li>Baca seluruh isi revisi.</li>
+  <li>Klik <b class="ui">Setujui revisi ini</b>.</li>
+  <li>Isi <b class="ui">Nama penyetuju</b> dengan nama lengkap.</li>
+  <li>Isi <b class="ui">Jabatan</b>.</li>
+  <li>Jika perlu, isi <b class="ui">Catatan</b>. Contoh: hasil drill.</li>
+  <li>Centang pernyataan bahwa Anda sudah meninjau revisi itu.</li>
+  <li>Klik <b class="ui">Setujui</b>.</li>
+</ol>
+<div class="msg note"><span class="t">CATATAN</span>Sampai login SSO terhubung, nama penyetuju diketik manual. Revisi baru memerlukan persetujuan ulang.</div>
+
+<!-- ============================== BAB 12 ============================== -->
+<h1 id="b12"><span class="num">12</span>Halaman Pelanggan</h1>
+<p>Halaman Pelanggan menampilkan penyewa colocation, kontrak, daya, kondisi rak, dan laporan bulanan.</p>
+<div class="msg caution"><span class="t">PERHATIAN</span>Data kontrak, daya, dan pelanggan saat ini adalah contoh [L] dengan alamat email <code>.example</code>. Jangan mengirim laporan ke pelanggan sebelum data CRM dan meter PDU terhubung.</div>
+<h2>12.1 Ringkasan site</h2>
+<table>
+  <tr><th style="width:34%">Kotak</th><th>Arti</th></tr>
+  <tr><td><b class="ui">Kapasitas IT site</b></td><td>Kapasitas site dari kunjungan 23 Nov dan dari rak yang dimodelkan EWS</td></tr>
+  <tr><td><b class="ui">Okupansi rak</b></td><td>Jumlah rak tersewa dari total rak</td></tr>
+  <tr><td><b class="ui">Daya terjual (kontrak)</b></td><td>Daya kontrak dibanding kapasitas rak</td></tr>
+  <tr><td><b class="ui">Beban IT terukur</b></td><td>Beban terukur (PDU) dibanding daya kontrak</td></tr>
+  <tr><td><b class="ui">Kontrak berakhir ≤ 90 hari</b></td><td>Kontrak yang perlu keputusan perpanjangan</td></tr>
+  <tr><td><b class="ui">Alarm aktif di rak pelanggan</b></td><td>Alarm Waspada ke atas dalam 7 hari terakhir</td></tr>
+</table>
+<p>Bagian <b class="ui">Okupansi per data hall</b> menampilkan rak tersewa, daya kontrak, dan beban per hall. <b class="ui">Daftar pelanggan</b> dapat diurutkan menurut kontrak berakhir, daya terbesar, atau nama.</p>
+<p>Status kontrak: <b class="ui">Aktif</b>, <b class="ui">Baru</b>, <b class="ui">Perlu perpanjangan</b>, <b class="ui">Berakhir</b>, atau <b class="ui">Tanpa data</b>.</p>
+<h2>12.2 Detail pelanggan</h2>
+<p>Klik nama pelanggan untuk membuka detail. Detail berisi kontrak, layanan, SLA, rak dan daya, kondisi rak, dan laporan email. <b class="ui">Kondisi rak</b> menampilkan persentase waktu suhu dalam rentang kontrak selama 30 hari.</p>
+<h2>12.3 Laporan bulanan pelanggan</h2>
+<p>Satu laporan terdiri dari isi email dan lampiran PDF A4 delapan halaman. Laporan hanya berisi fakta terukur. Informasi internal tidak dicantumkan: biaya, nama eskalasi, saran AI, dan kode prosedur.</p>
+<table>
+  <tr><th style="width:24%">Mode kirim</th><th>Penerima</th></tr>
+  <tr><td><b class="ui">Mode uji</b> (bawaan)</td><td>Alamat internal (<code>EMAIL_TO</code>), dengan subjek bertanda [UJI]</td></tr>
+  <tr><td><b class="ui">Mode live</b></td><td>Alamat kontak pelanggan</td></tr>
+</table>
+<div class="msg caution"><span class="t">PERHATIAN</span>Laporan yang sudah terkirim tidak dapat dikirim ulang atau ditarik kembali. Periksa isi PDF dan email sebelum mengirim.</div>
+<div class="proc-title">Membuat dan mengirim laporan pelanggan</div>
+<ol class="proc">
+  <li>Klik <b class="ui">Pelanggan</b> di menu utama.</li>
+  <li>Klik nama pelanggan.</li>
+  <li>Di bagian <b class="ui">Buat laporan</b>, pilih <b class="ui">Periode</b>.</li>
+  <li>Pilih <b class="ui">Bahasa laporan</b>.</li>
+  <li>Klik <b class="ui">Buat pratinjau</b>. Sistem menyimpan laporan sebagai draf.</li>
+  <li>Klik <b class="ui">Dokumen PDF</b> dan periksa semua halaman.</li>
+  <li>Klik <b class="ui">Isi email</b> dan periksa isinya.</li>
+  <li>Di <b class="ui">Periksa sebelum kirim</b>, isi nama Anda di kolom <b class="ui">Pemeriksa</b>.</li>
+  <li>Centang pernyataan bahwa isi laporan sudah diperiksa.</li>
+  <li>Klik tombol kirim: <b class="ui">Kirim uji ke …</b> atau <b class="ui">Kirim ke pelanggan (…)</b>.</li>
+  <li>Periksa pesan <b class="ui">Laporan terkirim ke …</b>.</li>
+</ol>
+<div class="msg note"><span class="t">CATATAN</span>Setiap tanggal 1 pukul 08.00 WIB, sistem membuat draf bulan lalu untuk semua pelanggan. Jadwal ini tidak mengirim apa pun. Tim tetap memeriksa dan mengirim. Laporan lama ada di <b class="ui">Arsip laporan</b>.</div>
+
+<!-- ============================== BAB 13 ============================== -->
+<h1 id="b13"><span class="num">13</span>Notifikasi WhatsApp dan email</h1>
+<h2>13.1 Kapan notifikasi dikirim</h2>
+<table>
+  <tr><th style="width:24%">Tingkat</th><th style="width:18%">WhatsApp</th><th style="width:18%">Email</th><th>Tanda di WhatsApp</th></tr>
+  <tr><td><span class="badge s-emergency">Darurat</span></td><td>Ya</td><td>Ya</td><td>🔴</td></tr>
+  <tr><td><span class="badge s-critical">Kritis</span></td><td>Ya</td><td>Ya</td><td>🔴</td></tr>
+  <tr><td><span class="badge s-warning">Waspada</span></td><td>Ya</td><td>Tidak</td><td>🟠</td></tr>
+  <tr><td><span class="badge s-check">Cek sensor</span></td><td>Ya</td><td>Tidak</td><td>🟣</td></tr>
+  <tr><td><span class="badge s-watch">Pantau</span></td><td>Tidak</td><td>Tidak</td><td>Hanya di dashboard</td></tr>
+</table>
+<h2>13.2 Isi pesan WhatsApp</h2>
+<p>Urutan isi pesan selalu sama. Contoh di bawah adalah ilustrasi dengan data simulasi.</p>
+<div class="wa">🔴 *Kritis · Hotspot, inlet rak di atas rentang rekomendasi*
+Lantai 2 · Data hall H3 · Baris A, rak ke-5
+_Playbook C1 · data 14 Des 2026 09.40 · skor risiko 8,2_
+
+*Batas waktu: 09.55 WIB* (&lt; 15 menit)
+Terdeteksi Sen, 14 Des 2026, 09.40 WIB
+PIC: *Teknisi shift* → eskalasi Shift Leader, lalu UMRO Lead
+
+*AKSI SEGERA*   · *PROSEDUR*   · *RINGKASAN*   · *KEPUTUSAN*
+*LANGKAH SOP*   · *BUKTI SENSOR* · *ASET*      · *KEMUNGKINAN PENYEBAB*
+*ESTIMASI BIAYA* · tautan detail alarm · _Rujukan: dokumen SOP_</div>
+<table>
+  <tr><th style="width:30%">Bagian pesan</th><th>Arti</th></tr>
+  <tr><td>Baris 1</td><td>Tanda warna, tingkat, dan nama masalah</td></tr>
+  <tr><td>Baris 2–3</td><td>Lokasi, kode playbook, waktu data, dan skor risiko</td></tr>
+  <tr><td><b>Batas waktu</b></td><td>Jam batas tindakan (WIB) dan waktu respons</td></tr>
+  <tr><td><b>PIC</b></td><td>Peran yang bertindak dan tujuan eskalasi</td></tr>
+  <tr><td><b>AKSI SEGERA</b></td><td>Tindakan pertama</td></tr>
+  <tr><td><b>PROSEDUR</b></td><td>Prosedur yang dipakai. Tanda ▶ <b>JALANKAN SEKARANG</b> menandai EOP yang harus segera dijalankan.</td></tr>
+  <tr><td><b>LANGKAH SOP</b></td><td>Langkah berurutan dengan pelaksananya</td></tr>
+  <tr><td><b>BUKTI SENSOR</b></td><td>Aturan yang terpicu, dengan kode aturan</td></tr>
+  <tr><td><b>ASET</b></td><td>Aset terkait: umur, status PM, harga KHS, lead time</td></tr>
+  <tr><td>Tautan detail</td><td>Membuka tiket di dashboard</td></tr>
+</table>
+<p>Email berisi informasi yang sama dalam format HTML, dengan tautan ke dokumen prosedur.</p>
+<div class="proc-title">Menerima notifikasi alarm</div>
+<ol class="proc">
+  <li>Baca baris pertama: tingkat dan nama masalah.</li>
+  <li>Baca <b>Batas waktu</b>.</li>
+  <li>Baca <b>AKSI SEGERA</b>.</li>
+  <li>Jika ada tanda ▶ <b>JALANKAN SEKARANG</b>, mulai EOP itu.</li>
+  <li>Klik tautan detail untuk membuka tiket.</li>
+  <li>Tanggapi alarm di tiket (bagian 8.3).</li>
+</ol>
+<div class="msg note"><span class="t">CATATAN</span>Sistem tidak mengulang notifikasi untuk aset dan tingkat yang sama dalam 60 menit. Periksa dashboard untuk kondisi terbaru.</div>
+
+<!-- ============================== BAB 14 ============================== -->
+<h1 id="b14"><span class="num">14</span>Prosedur operasi harian</h1>
+<div class="proc-title">Awal shift</div>
+<ol class="proc">
+  <li>Masuk ke dashboard (bagian 4.1).</li>
+  <li>Periksa bahwa toolbar tidak menampilkan <b class="ui">Tidak terhubung</b>.</li>
+  <li>Periksa label asal data: <b class="ui">Data simulasi</b> atau <b class="ui">Data BMS</b>.</li>
+  <li>Di <b class="ui">Beranda</b>, periksa <b class="ui">Status subsistem</b>.</li>
+  <li>Di <b class="ui">Monitoring</b>, periksa <b class="ui">Ringkasan alarm</b>.</li>
+  <li>Buka setiap alarm Darurat, Kritis, dan Waspada yang belum ditanggapi.</li>
+  <li>Periksa EOP yang masih berjalan dari shift sebelumnya.</li>
+  <li>Di <b class="ui">Prediksi</b>, periksa kotak <b class="ui">Tembus ≤ 7 hari</b>.</li>
+</ol>
+<h2>14.1 Tindakan menurut tingkat alarm</h2>
+<table>
+  <tr><th style="width:16%">Tingkat</th><th>Tindakan</th></tr>
+  <tr><td><span class="badge s-emergency">Darurat</span></td><td>Beri tahu Shift Leader. Mulai EOP dalam 5 menit. Capai kondisi aman pertama. Catat setiap langkah di checklist EOP.</td></tr>
+  <tr><td><span class="badge s-critical">Kritis</span></td><td>Tanggapi alarm. Lakukan aksi segera dalam 15 menit. Ikuti langkah playbook. Siapkan EOP siaga jika kondisi pemicunya terjadi.</td></tr>
+  <tr><td><span class="badge s-warning">Waspada</span></td><td>Tanggapi alarm. Verifikasi di lapangan dalam 4 jam. Ikuti langkah playbook.</td></tr>
+  <tr><td><span class="badge s-check">Cek sensor</span></td><td>Ukur nilai dengan alat ukur terkalibrasi dalam 4 jam. Jika sensor rusak, buat WO kalibrasi untuk ITAS atau vendor BMS.</td></tr>
+  <tr><td><span class="badge s-watch">Pantau</span></td><td>Tinjau tren di dashboard dalam 24 jam. Tidak perlu tindakan lapangan jika tren stabil.</td></tr>
+</table>
+<div class="proc-title">Tinjauan mingguan (UMRO Lead)</div>
+<ol class="proc">
+  <li>Tinjau prediksi (prosedur di bagian 9.12).</li>
+  <li>Tinjau panel <b class="ui">Kinerja PAC per hall</b>.</li>
+  <li>Tinjau alarm <b class="ui">Belum dinilai</b> dan persentase <b class="ui">Saran tepat</b>.</li>
+  <li>Tinjau RCA yang masih draf.</li>
+  <li>Unduh <b class="ui">Alarm, respons, dan RCA</b> (CSV) untuk laporan mingguan.</li>
+</ol>
+<div class="proc-title">Tugas bulanan (Service Delivery)</div>
+<ol class="proc">
+  <li>Pada tanggal 1, buka halaman <b class="ui">Pelanggan</b>.</li>
+  <li>Periksa draf laporan bulan lalu untuk setiap pelanggan.</li>
+  <li>Kirim laporan yang sudah diperiksa (bagian 12.3).</li>
+</ol>
+<div class="proc-title">Akhir shift dan serah terima</div>
+<ol class="proc">
+  <li>Pastikan semua alarm shift ini sudah ditanggapi.</li>
+  <li>Nilai semua saran yang sudah diverifikasi.</li>
+  <li>Catat EOP yang masih berjalan.</li>
+  <li>Sampaikan alarm terbuka dan EOP berjalan kepada shift berikutnya.</li>
+</ol>
+
+<!-- ============================== BAB 15 ============================== -->
+<h1 id="b15"><span class="num">15</span>Pemecahan masalah</h1>
+<table>
+  <tr><th style="width:27%">Gejala</th><th style="width:30%">Kemungkinan penyebab</th><th>Tindakan</th></tr>
+  <tr><td>Toolbar menampilkan <b class="ui">Tidak terhubung</b></td><td>Server, n8n, atau internet tidak tersedia</td><td>Tunggu 30 detik. Muat ulang halaman. Jika masih muncul, hubungi admin sistem.</td></tr>
+  <tr><td>Jendela login terus muncul</td><td>Nama pengguna atau kata sandi salah</td><td>Ketik ulang dengan teliti. Jika tetap gagal, minta data akses kepada admin.</td></tr>
+  <tr><td>Alamat dashboard tidak terbuka</td><td>Alamat Cloudflare tunnel berubah, atau server mati</td><td>Minta alamat terbaru kepada admin sistem.</td></tr>
+  <tr><td>"Simulasi gagal" atau terlalu banyak permintaan</td><td>Lebih dari 6 simulasi dalam satu menit</td><td>Tunggu satu menit. Jalankan simulasi lagi.</td></tr>
+  <tr><td>Alarm tampil, tetapi WhatsApp tidak masuk</td><td>Tingkat Pantau, notifikasi sama dalam 60 menit, sesi WhatsApp terputus, atau tujuan kosong</td><td>Periksa tingkat alarm. Jika Waspada ke atas, hubungi admin untuk memeriksa sesi WAHA.</td></tr>
+  <tr><td>Email alarm tidak masuk ke inbox</td><td>Server memakai Mailpit, atau SMTP belum diatur</td><td>Hubungi admin sistem.</td></tr>
+  <tr><td>Tautan di WhatsApp tidak terbuka</td><td>Alamat dashboard di pesan sudah lama</td><td>Buka tiket dari halaman Monitoring. Minta admin memperbarui alamat dashboard.</td></tr>
+  <tr><td>Tiket menampilkan "dari templat SOP"</td><td>Claude tidak tersedia</td><td>Pakai saran templat. Saran itu tetap mengikuti playbook. Laporkan kepada admin.</td></tr>
+  <tr><td><b class="ui">Tanggapi alarm</b> gagal</td><td>Alarm sudah ditanggapi orang lain</td><td>Muat ulang tiket. Periksa nama penanggap.</td></tr>
+  <tr><td>RCA tidak dapat diubah</td><td>RCA sudah final</td><td>Tidak ada tindakan. Buat catatan baru di tiket berikutnya jika ada informasi baru.</td></tr>
+  <tr><td>Ekspor CSV gagal</td><td>Rentang lebih dari 31 hari, atau tanggal terbalik</td><td>Perkecil rentang. Pastikan tanggal selesai setelah tanggal mulai.</td></tr>
+  <tr><td>Laporan pelanggan tidak dapat dikirim</td><td>Laporan sudah terkirim, atau pemeriksa belum diisi</td><td>Periksa status di <b class="ui">Arsip laporan</b>. Isi nama pemeriksa dan centang konfirmasi.</td></tr>
+  <tr><td>Halaman Prediksi kosong</td><td>Tidak ada tren signifikan, atau data kurang dari 7 hari</td><td>Hasil ini normal. Untuk demo, jalankan simulasi dengan <b class="ui">Degradasi bertahap 14 hari</b>.</td></tr>
+  <tr><td>Grafik naik-turun berpola sama setiap hari</td><td>Data simulasi</td><td>Periksa label <b class="ui">Data simulasi</b>. Pola ini meniru siklus beban harian.</td></tr>
+</table>
+
+<!-- ============================== LAMPIRAN ============================== -->
+<h1 id="lampiran">Lampiran</h1>
+<h2 id="la" style="margin-top:0">Lampiran A. Daftar istilah</h2>
+<p>Manual ini memakai setiap istilah dengan satu arti saja.</p>
+<table>
+  <tr><th style="width:24%">Istilah</th><th>Arti di manual ini</th><th style="width:20%">Jangan pakai</th></tr>
+  <tr><td>Alarm</td><td>Kondisi yang terdeteksi mesin aturan dan disimpan dengan satu tingkat</td><td>temuan, finding</td></tr>
+  <tr><td>Tiket</td><td>Lembar detail satu alarm di dashboard</td><td>sheet, kartu alarm</td></tr>
+  <tr><td>Tingkat alarm</td><td>Darurat, Kritis, Waspada, Pantau, atau Cek sensor (severity)</td><td>level bahaya</td></tr>
+  <tr><td>Status</td><td>Kondisi aset saat ini: Normal sampai Darurat</td><td>kesehatan</td></tr>
+  <tr><td>Tanggapi</td><td>Menyatakan alarm sedang ditangani, dengan tombol <b class="ui">Tanggapi alarm</b></td><td>acknowledge, ack</td></tr>
+  <tr><td>Run</td><td>Satu kali pemrosesan data, dari data masuk sampai notifikasi</td><td>siklus</td></tr>
+  <tr><td>Aset</td><td>Rak, PAC, blok baterai, UPS, genset, atau sensor</td><td>perangkat</td></tr>
+  <tr><td>Data hall (hall)</td><td>Ruang server, misalnya H1–H8</td><td>ruangan</td></tr>
+  <tr><td>Suhu inlet</td><td>Suhu udara yang masuk ke depan rak (cold aisle)</td><td>suhu rak</td></tr>
+  <tr><td>RH</td><td>Kelembapan relatif (%)</td><td>humidity</td></tr>
+  <tr><td>Titik embun</td><td>Suhu saat uap air mulai mengembun</td><td>dew point</td></tr>
+  <tr><td>IR</td><td>Tahanan dalam blok baterai (mΩ). IR naik saat baterai menua.</td><td>impedansi</td></tr>
+  <tr><td>Baseline</td><td>Nilai awal blok yang sama, dari dua laporan pertama</td><td>nilai normal</td></tr>
+  <tr><td>Pre-alarm</td><td>Peringatan sebelum nilai mencapai batas</td><td>early alarm</td></tr>
+  <tr><td>Playbook</td><td>Kartu respons per jenis alarm: C (pendinginan), H (kelembapan), U (UPS)</td><td>panduan</td></tr>
+  <tr><td>SOP, MOP, EOP</td><td>Prosedur standar, prosedur pekerjaan terencana, dan prosedur darurat</td><td>-</td></tr>
+  <tr><td>Incident Commander</td><td>Orang yang memimpin EOP</td><td>koordinator</td></tr>
+  <tr><td>Two-person rule</td><td>Satu orang melakukan langkah, orang kedua memeriksa</td><td>-</td></tr>
+  <tr><td>RCA</td><td>Analisis akar masalah dengan metode 5-Why</td><td>investigasi</td></tr>
+  <tr><td>PAC</td><td>Unit pendingin presisi yang melayani data hall</td><td>AC</td></tr>
+  <tr><td>Setpoint</td><td>Suhu suplai yang diatur pada PAC</td><td>-</td></tr>
+  <tr><td>Design life</td><td>Umur pakai rancangan aset dari pabrikan</td><td>umur teknis</td></tr>
+  <tr><td>KHS</td><td>Katalog harga satuan</td><td>harga pasar</td></tr>
+  <tr><td>Lead time</td><td>Waktu dari pemesanan sampai barang tiba</td><td>-</td></tr>
+  <tr><td>Horizon</td><td>Jangka waktu terjauh yang diprediksi</td><td>-</td></tr>
+  <tr><td>Tren signifikan</td><td>Tren yang lolos uji Mann-Kendall dengan p &lt; 0,05</td><td>tren kuat</td></tr>
+  <tr><td>Rentang 95 %</td><td>Rentang tanggal paling awal sampai paling lambat dengan keyakinan 95 %</td><td>margin</td></tr>
+  <tr><td>Backtest</td><td>Uji prediksi pada titik terbaru yang disembunyikan</td><td>validasi</td></tr>
+  <tr><td>[L]</td><td>Nilai ilustratif atau asumsi tim</td><td>-</td></tr>
+  <tr><td>WIB</td><td>Waktu Indonesia Barat. Semua jam di sistem memakai WIB.</td><td>-</td></tr>
+</table>
+
+<h2 id="lb">Lampiran B. Kode playbook dan prosedur</h2>
+<table>
+  <tr><th style="width:16%">Kode</th><th style="width:12%">Jenis</th><th>Judul</th><th style="width:16%">Aturan aktif</th></tr>
+  <tr><td>PB-C1</td><td>SOP</td><td>Hotspot, inlet rak di atas rentang rekomendasi</td><td>Ya</td></tr>
+  <tr><td>PB-C2</td><td>MOP</td><td>Kompresor CRAC overcurrent / high-pressure trip</td><td>Belum</td></tr>
+  <tr><td>PB-C3</td><td>EOP</td><td>Loss of cooling, suhu ruang naik cepat</td><td>Ya</td></tr>
+  <tr><td>PB-C4</td><td>SOP</td><td>Kompresor short-cycling / arus mendekati RLA</td><td>Belum</td></tr>
+  <tr><td>PB-H1</td><td>SOP</td><td>Kelembapan tinggi, risiko kondensasi dan korosi</td><td>Ya</td></tr>
+  <tr><td>PB-H2</td><td>SOP</td><td>Udara terlalu kering, risiko ESD</td><td>Ya</td></tr>
+  <tr><td>PB-H3</td><td>EOP</td><td>Kebocoran air / overflow kondensat</td><td>Belum</td></tr>
+  <tr><td>PB-H4</td><td>SOP</td><td>CRAC saling bertarung (humidify vs dehumidify)</td><td>Belum</td></tr>
+  <tr><td>PB-U1</td><td>MOP</td><td>Internal resistance blok baterai naik</td><td>Ya</td></tr>
+  <tr><td>PB-U2</td><td>SOP</td><td>Tegangan float blok menyimpang / tidak seimbang</td><td>Ya</td></tr>
+  <tr><td>PB-U3</td><td>EOP</td><td>Suhu baterai tinggi / risiko thermal runaway</td><td>Ya (kecuali Darurat)</td></tr>
+  <tr><td>PB-U4</td><td>EOP</td><td>UPS pada baterai: utility hilang, genset gagal start</td><td>Belum</td></tr>
+  <tr><td>PB-U5</td><td>MOP</td><td>Beban output UPS tinggi / fase tidak seimbang</td><td>Belum</td></tr>
+  <tr><td>SOP-GEN-01</td><td>SOP</td><td>Uji beban dan inspeksi genset</td><td>Ya</td></tr>
+  <tr><td>EOP-GEN-02</td><td>EOP</td><td>Genset gagal start atau output di luar batas</td><td>Ya</td></tr>
+  <tr><td>SOP-SEV-01</td><td>SOP</td><td>Matriks tingkat alarm, waktu respons, dan eskalasi</td><td>-</td></tr>
+  <tr><td>SOP-DATA-01</td><td>SOP</td><td>Kualitas data dan verifikasi sensor</td><td>-</td></tr>
+  <tr><td>SOP-AI-01</td><td>SOP</td><td>AI-assisted maintenance: level otonomi dan guardrail</td><td>-</td></tr>
+  <tr><td>SOP-PROC-01</td><td>SOP</td><td>Pustaka prosedur dan pemilihan otomatis</td><td>-</td></tr>
+  <tr><td>SOP-AST-01</td><td>SOP</td><td>Registri aset dan siklus hidup</td><td>-</td></tr>
+</table>
+
+<h2 id="lc">Lampiran C. Fitur AI agent (belum aktif di server)</h2>
+<div class="msg note"><span class="t">CATATAN</span>Fitur di lampiran ini ada di branch <code>feat/ai-agent</code>. Fitur ini belum digabung ke <code>main</code> dan belum aktif di server Google Cloud. Fitur ini juga belum diuji dengan Claude sungguhan.</div>
+<p>Versi AI agent menambahkan layanan <code>ews-agent</code>. Agent memeriksa data sebelum memberi saran, seperti teknisi senior.</p>
+<figure>
+  <img src="images/arsitektur-ai-agent.png" alt="Arsitektur sistem dengan AI agent" style="max-height:105mm">
+  <figcaption>Gambar C-1. Arsitektur sistem dengan AI agent (branch <code>feat/ai-agent</code>)</figcaption>
+</figure>
+<table>
+  <tr><th style="width:28%">Fitur</th><th>Fungsi</th></tr>
+  <tr><td>Investigator Agent</td><td>Untuk setiap alarm, agent membaca riwayat sensor, rak tetangga, redundansi, prediksi, kasus serupa, dan SOP. Maksimal 8 langkah.</td></tr>
+  <tr><td>Bagian <b class="ui">Investigasi AI agent</b> di tiket</td><td>Kesimpulan, bukti dengan sumber, dugaan sensor rusak, dan status redundansi</td></tr>
+  <tr><td><b class="ui">Lihat langkah investigasi</b></td><td>Setiap panggilan tool agent, untuk audit</td></tr>
+  <tr><td>Menu <b class="ui">Copilot</b></td><td>Tim on-shift bertanya kondisi site dalam bahasa sehari-hari. Agent menjawab dengan sumber data.</td></tr>
+  <tr><td>WhatsApp dan email</td><td>Bagian <b>HASIL INVESTIGASI AI AGENT</b></td></tr>
+</table>
+<p>Pagar keamanan versi agent sama dengan versi <code>main</code>. Agent hanya membaca data. Agent tidak dapat mengubah tingkat alarm, batas waktu, atau eskalasi. Jika agent gagal, sistem memakai satu panggilan Claude, lalu templat SOP.</p>
+
+<p class="small" style="margin-top:10mm">Akhir dokumen EWS-MAN-01 revisi 1.1.</p>
+</body>
+</html>

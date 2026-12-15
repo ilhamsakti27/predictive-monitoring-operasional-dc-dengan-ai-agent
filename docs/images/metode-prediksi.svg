@@ -1,0 +1,280 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="1648" viewBox="0 0 1720 1648" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1D1D1F"/></marker></defs>
+<rect width="1720" height="1648" fill="#FBFBFD"/>
+<text x="60" y="76" font-size="38" font-weight="700" fill="#1D1D1F" text-anchor="start">Bagaimana sistem memprediksi kapan aset mencapai batasnya</text>
+<text x="60" y="112" font-size="19" font-weight="400" fill="#6E6E73" text-anchor="start">Halaman Prediksi memakai statistik tren yang bisa dihitung ulang dengan kalkulator. Bukan AI, bukan machine learning.</text>
+<rect x="60" y="132" width="1600" height="40" rx="10" fill="#EEF5FF"/>
+<text x="78" y="158" font-size="16" font-weight="600" fill="#0071E3" text-anchor="start">Contoh di setiap langkah: suhu inlet tertinggi harian satu hall (angka ilustrasi). Sekarang 25,4 °C, naik 0,10 °C per hari, batas alarm 27 °C.</text>
+<text x="60" y="214" font-size="14" font-weight="700" fill="#6E6E73" text-anchor="start">APA YANG DIPREDIKSI</text>
+<rect x="60" y="226" width="520" height="112" rx="14" fill="#FFFFFF" stroke="#D2D2D7"/>
+<text x="82" y="260" font-size="19" font-weight="700" fill="#1D1D1F" text-anchor="start">Suhu inlet rak</text>
+<text x="82" y="286" font-size="15" font-weight="400" fill="#6E6E73" text-anchor="start">Suhu tertinggi per hari, per rak dan per hall</text>
+<text x="82" y="310" font-size="15" font-weight="600" fill="#C9342B" text-anchor="start">Batas 27 °C (alarm Kritis)</text>
+<text x="82" y="328" font-size="13.5" font-weight="400" fill="#8E8E93" text-anchor="start">Jangkauan 90 hari · minimal 7 hari data</text>
+<rect x="600" y="226" width="520" height="112" rx="14" fill="#FFFFFF" stroke="#D2D2D7"/>
+<text x="622" y="260" font-size="19" font-weight="700" fill="#1D1D1F" text-anchor="start">Baterai UPS</text>
+<text x="622" y="286" font-size="15" font-weight="400" fill="#6E6E73" text-anchor="start">Tahanan dalam (IR) setiap blok, per kuartal</text>
+<text x="622" y="310" font-size="15" font-weight="600" fill="#C9342B" text-anchor="start">Batas +50 % dari baseline blok</text>
+<text x="622" y="328" font-size="13.5" font-weight="400" fill="#8E8E93" text-anchor="start">Jangkauan 3 tahun</text>
+<rect x="1140" y="226" width="520" height="112" rx="14" fill="#FFFFFF" stroke="#D2D2D7"/>
+<text x="1162" y="260" font-size="19" font-weight="700" fill="#1D1D1F" text-anchor="start">Genset</text>
+<text x="1162" y="286" font-size="15" font-weight="400" fill="#6E6E73" text-anchor="start">Tegangan saat uji beban dan baterai starter</text>
+<text x="1162" y="310" font-size="15" font-weight="600" fill="#C9342B" text-anchor="start">Batas 207 V dan 25,2 V</text>
+<text x="1162" y="328" font-size="13.5" font-weight="400" fill="#8E8E93" text-anchor="start">Jangkauan 2 tahun · uji bulanan</text>
+<text x="60" y="384" font-size="14" font-weight="700" fill="#6E6E73" text-anchor="start">ENAM LANGKAH, OTOMATIS SETIAP 5 MENIT</text>
+<rect x="60" y="396" width="520" height="400" rx="14" fill="#FFFFFF" stroke="#D2D2D7"/>
+<circle cx="96" cy="434" r="18" fill="#0071E3"/>
+<text x="96" y="440" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="126" y="441" font-size="21" font-weight="700" fill="#1D1D1F" text-anchor="start">Kumpulkan data</text>
+<text x="84" y="478" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Satu titik untuk setiap hari: suhu tertinggi hari itu.</text>
+<text x="84" y="500" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Hari yang datanya kurang dari separuh dibuang.</text>
+<line x1="90" y1="702" x2="550" y2="702" stroke="#D2D2D7"/>
+<circle cx="106.42857142857143" cy="664.5" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="139.28571428571428" cy="667.9090909090909" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="172.14285714285714" cy="646.090909090909" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="205" cy="650.8636363636364" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="237.85714285714286" cy="635.1818181818184" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="270.7142857142857" cy="676.0909090909091" r="4.5" fill="#fff" stroke="#8E8E93" stroke-width="2"/>
+<line x1="262.7142857142857" y1="668.0909090909091" x2="278.7142857142857" y2="684.0909090909091" stroke="#C9342B" stroke-width="2.5" opacity="1" stroke-linecap="round"/>
+<text x="284.7142857142857" y="702.0909090909091" font-size="13" font-weight="400" fill="#C9342B" text-anchor="start">data tidak lengkap → dibuang</text>
+<circle cx="303.57142857142856" cy="624.9545454545453" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="336.42857142857144" cy="613.3636363636363" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="369.2857142857143" cy="618.8181818181816" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="402.14285714285717" cy="602.4545454545456" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="435" cy="602.4545454545454" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="467.85714285714283" cy="586.7727272727271" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="500.7142857142857" cy="590.1818181818181" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="533.5714285714286" cy="577.9090909090909" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<text x="90" y="722" font-size="13" font-weight="400" fill="#8E8E93" text-anchor="start">hari ke-1</text>
+<text x="550" y="722" font-size="13" font-weight="400" fill="#8E8E93" text-anchor="end">hari ini</text>
+<text x="84" y="770" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">Baterai: satu titik per laporan kuartal. Genset: per uji bulanan.</text>
+<rect x="600" y="396" width="520" height="400" rx="14" fill="#FFFFFF" stroke="#D2D2D7"/>
+<circle cx="636" cy="434" r="18" fill="#0071E3"/>
+<text x="636" y="440" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="666" y="441" font-size="21" font-weight="700" fill="#1D1D1F" text-anchor="start">Tarik garis tren (Theil-Sen)</text>
+<text x="624" y="478" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Hitung kemiringan antara setiap pasangan titik,</text>
+<text x="624" y="500" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">lalu ambil nilai tengahnya (median).</text>
+<line x1="630" y1="702" x2="1090" y2="702" stroke="#D2D2D7"/>
+<line x1="646.4285714285714" y1="676.21875" x2="843.5714285714286" y2="649.0312499999999" stroke="#8E8E93" stroke-width="1.2" opacity="0.55" stroke-linecap="round"/>
+<line x1="679.2857142857143" y1="678.5625" x2="942.1428571428571" y2="633.5625000000001" stroke="#8E8E93" stroke-width="1.2" opacity="0.55" stroke-linecap="round"/>
+<line x1="712.1428571428571" y1="663.5625" x2="1040.7142857142858" y2="625.125" stroke="#8E8E93" stroke-width="1.2" opacity="0.55" stroke-linecap="round"/>
+<line x1="745" y1="666.84375" x2="876.4285714285714" y2="641.0625" stroke="#8E8E93" stroke-width="1.2" opacity="0.55" stroke-linecap="round"/>
+<line x1="777.8571428571429" y1="656.0625000000001" x2="1073.5714285714284" y2="616.6875" stroke="#8E8E93" stroke-width="1.2" opacity="0.55" stroke-linecap="round"/>
+<line x1="646.4285714285714" y1="676.21875" x2="1007.8571428571429" y2="622.7812499999999" stroke="#8E8E93" stroke-width="1.2" opacity="0.55" stroke-linecap="round"/>
+<line x1="810.7142857142858" y1="660.75" x2="975" y2="633.5625" stroke="#8E8E93" stroke-width="1.2" opacity="0.55" stroke-linecap="round"/>
+<line x1="843.5714285714286" y1="649.0312499999999" x2="1073.5714285714284" y2="616.6875" stroke="#8E8E93" stroke-width="1.2" opacity="0.55" stroke-linecap="round"/>
+<line x1="679.2857142857143" y1="678.5625" x2="777.8571428571429" y2="656.0625000000001" stroke="#8E8E93" stroke-width="1.2" opacity="0.55" stroke-linecap="round"/>
+<line x1="909.2857142857142" y1="597.9374999999999" x2="1040.7142857142858" y2="625.125" stroke="#8E8E93" stroke-width="1.2" opacity="0.55" stroke-linecap="round"/>
+<line x1="636.5714285714286" y1="679.96875" x2="1083.4285714285716" y2="616.21875" stroke="#0071E3" stroke-width="3.5" opacity="1" stroke-linecap="round"/>
+<circle cx="646.4285714285714" cy="676.21875" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="679.2857142857143" cy="678.5625" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="712.1428571428571" cy="663.5625" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="745" cy="666.84375" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="777.8571428571429" cy="656.0625000000001" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="810.7142857142858" cy="660.75" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="843.5714285714286" cy="649.0312499999999" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="876.4285714285714" cy="641.0625" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="909.2857142857142" cy="597.9374999999999" r="6" fill="#fff" stroke="#D97757" stroke-width="3"/>
+<circle cx="942.1428571428571" cy="633.5625000000001" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="975" cy="633.5625" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1007.8571428571429" cy="622.7812499999999" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1040.7142857142858" cy="625.125" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1073.5714285714284" cy="616.6875" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<text x="897.2857142857142" y="602.9374999999999" font-size="13" font-weight="600" fill="#D97757" text-anchor="end">data aneh</text>
+<text x="1090" y="672" font-size="13" font-weight="600" fill="#0071E3" text-anchor="end">biru = garis tren (median kemiringan)</text>
+<text x="1090" y="690" font-size="13" font-weight="400" fill="#8E8E93" text-anchor="end">abu-abu = kemiringan antarpasangan</text>
+<text x="624" y="750" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">Satu data aneh tidak membelokkan garis, karena</text>
+<text x="624" y="770" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">garis memakai median, bukan rata-rata.</text>
+<rect x="1140" y="396" width="520" height="400" rx="14" fill="#FFFFFF" stroke="#D2D2D7"/>
+<circle cx="1176" cy="434" r="18" fill="#0071E3"/>
+<text x="1176" y="440" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="1206" y="441" font-size="21" font-weight="700" fill="#1D1D1F" text-anchor="start">Uji: tren nyata atau kebetulan?</text>
+<text x="1164" y="478" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Uji Mann-Kendall membandingkan jumlah pasangan</text>
+<text x="1164" y="500" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">titik yang naik dengan yang turun. Hasilnya nilai p.</text>
+<line x1="1170" y1="672" x2="1388" y2="672" stroke="#D2D2D7"/>
+<circle cx="1177.7857142857142" cy="648.5" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1193.357142857143" cy="650.6363636363636" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1208.9285714285713" cy="636.9636363636364" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1224.5" cy="639.9545454545455" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1240.0714285714287" cy="630.1272727272728" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1255.642857142857" cy="634.4" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1271.2142857142858" cy="623.7181818181817" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1286.7857142857142" cy="616.4545454545454" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1302.357142857143" cy="619.8727272727272" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1317.9285714285716" cy="609.6181818181819" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1333.5" cy="609.6181818181817" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1349.0714285714284" cy="599.790909090909" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1364.642857142857" cy="601.9272727272727" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1380.2142857142858" cy="594.2363636363636" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<line x1="1412" y1="672" x2="1630" y2="672" stroke="#D2D2D7"/>
+<circle cx="1419.7857142857142" cy="629.2727272727273" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1435.357142857143" cy="616.4545454545455" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1450.9285714285713" cy="637.818181818182" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1466.5" cy="620.7272727272727" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1482.0714285714287" cy="633.5454545454546" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1497.642857142857" cy="612.1818181818182" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1513.2142857142858" cy="629.2727272727273" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1528.7857142857142" cy="642.0909090909091" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1544.357142857143" cy="616.4545454545455" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1559.9285714285716" cy="633.5454545454546" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1575.5" cy="620.7272727272727" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1591.0714285714284" cy="637.818181818182" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1606.642857142857" cy="625.0000000000001" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1622.2142857142858" cy="629.2727272727273" r="3.8" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<text x="1170" y="564" font-size="14" font-weight="700" fill="#1D1D1F" text-anchor="start">Cenderung naik</text>
+<text x="1412" y="564" font-size="14" font-weight="700" fill="#1D1D1F" text-anchor="start">Naik-turun acak</text>
+<rect x="1170" y="684" width="218" height="34" rx="8" fill="#E8F5EC"/>
+<text x="1180" y="706" font-size="13.5" font-weight="600" fill="#248A3D" text-anchor="start">✓ p &lt; 0,05 → prediksi dibuat</text>
+<rect x="1412" y="684" width="218" height="34" rx="8" fill="#FCEDEC"/>
+<text x="1422" y="706" font-size="13.5" font-weight="600" fill="#C9342B" text-anchor="start">✗ p ≥ 0,05 → tidak ada tanggal</text>
+<text x="1164" y="750" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">Hasil "Tidak ada tren menuju batas" adalah hasil normal,</text>
+<text x="1164" y="770" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">bukan error. Sistem tidak menebak tanggal.</text>
+<rect x="60" y="816" width="520" height="400" rx="14" fill="#FFFFFF" stroke="#D2D2D7"/>
+<circle cx="96" cy="854" r="18" fill="#0071E3"/>
+<text x="96" y="860" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="126" y="861" font-size="21" font-weight="700" fill="#1D1D1F" text-anchor="start">Hitung kapan menyentuh batas</text>
+<text x="84" y="898" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Perpanjang garis tren sampai menyentuh batas.</text>
+<text x="84" y="920" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Waktu = (batas − nilai sekarang) ÷ laju.</text>
+<line x1="90" y1="1122" x2="550" y2="1122" stroke="#D2D2D7"/>
+<line x1="90" y1="1000.5714285714286" x2="550" y2="1000.5714285714286" stroke="#C9342B" stroke-width="2" stroke-dasharray="7 5" opacity="1" stroke-linecap="round"/>
+<text x="550" y="992.5714285714286" font-size="13" font-weight="600" fill="#C9342B" text-anchor="end">batas 27 °C</text>
+<circle cx="95.67901234567901" cy="1102.357142857143" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="107.03703703703704" cy="1104.142857142857" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="118.39506172839506" cy="1092.7142857142858" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="129.7530864197531" cy="1095.2142857142858" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="141.11111111111111" cy="1087" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="152.46913580246914" cy="1090.5714285714287" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="163.82716049382714" cy="1081.642857142857" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="175.18518518518516" cy="1075.5714285714284" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="186.5432098765432" cy="1078.4285714285713" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="197.9012345679012" cy="1069.857142857143" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="209.25925925925924" cy="1069.857142857143" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="220.61728395061726" cy="1061.642857142857" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="231.9753086419753" cy="1063.4285714285713" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="243.33333333333331" cy="1057" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<line x1="95.67901234567901" y1="1104.142857142857" x2="243.33333333333331" y2="1057.7142857142858" stroke="#0071E3" stroke-width="3" opacity="1" stroke-linecap="round"/>
+<line x1="243.33333333333331" y1="1057.7142857142858" x2="425.0617283950617" y2="1000.5714285714286" stroke="#0071E3" stroke-width="3" stroke-dasharray="2 6" opacity="1" stroke-linecap="round"/>
+<line x1="243.33333333333331" y1="978" x2="243.33333333333331" y2="1122" stroke="#8E8E93" stroke-width="1.2" stroke-dasharray="3 3" opacity="1" stroke-linecap="round"/>
+<text x="243.33333333333331" y="1142" font-size="13" font-weight="400" fill="#8E8E93" text-anchor="middle">hari ini</text>
+<circle cx="425.0617283950617" cy="1000.5714285714286" r="6.5" fill="#fff" stroke="#0071E3" stroke-width="3"/>
+<line x1="425.0617283950617" y1="1007.5714285714286" x2="425.0617283950617" y2="1122" stroke="#0071E3" stroke-width="1.2" stroke-dasharray="3 3" opacity="1" stroke-linecap="round"/>
+<line x1="247.33333333333331" y1="1100" x2="421.0617283950617" y2="1100" stroke="#1D1D1F" stroke-width="1.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="334.1975308641975" y="1092" font-size="15" font-weight="700" fill="#1D1D1F" text-anchor="middle">16 hari</text>
+<text x="84" y="1190" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">(27,0 − 25,4) ÷ 0,10 °C per hari = 16 hari</text>
+<rect x="600" y="816" width="520" height="400" rx="14" fill="#FFFFFF" stroke="#D2D2D7"/>
+<circle cx="636" cy="854" r="18" fill="#0071E3"/>
+<text x="636" y="860" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<text x="666" y="861" font-size="21" font-weight="700" fill="#1D1D1F" text-anchor="start">Hitung rentang 95 %</text>
+<text x="624" y="898" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Hitung laju tercepat dan terlambat yang masih</text>
+<text x="624" y="920" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">masuk akal dengan keyakinan 95 %.</text>
+<line x1="630" y1="1122" x2="1090" y2="1122" stroke="#D2D2D7"/>
+<polygon points="783.3333333333333,1057.7142857142858 923.12440645774,1000.5714285714286 1010.493827160494,1000.5714285714286" fill="#DCEBFC"/>
+<line x1="630" y1="1000.5714285714286" x2="1090" y2="1000.5714285714286" stroke="#C9342B" stroke-width="2" stroke-dasharray="7 5" opacity="1" stroke-linecap="round"/>
+<circle cx="635.679012345679" cy="1102.357142857143" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="647.0370370370371" cy="1104.142857142857" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="658.395061728395" cy="1092.7142857142858" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="669.7530864197531" cy="1095.2142857142858" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="681.1111111111111" cy="1087" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="692.4691358024692" cy="1090.5714285714287" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="703.8271604938271" cy="1081.642857142857" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="715.1851851851852" cy="1075.5714285714284" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="726.5432098765432" cy="1078.4285714285713" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="737.9012345679013" cy="1069.857142857143" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="749.2592592592592" cy="1069.857142857143" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="760.6172839506173" cy="1061.642857142857" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="771.9753086419753" cy="1063.4285714285713" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="783.3333333333333" cy="1057" r="3.6" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<line x1="635.679012345679" y1="1104.142857142857" x2="783.3333333333333" y2="1057.7142857142858" stroke="#0071E3" stroke-width="3" opacity="1" stroke-linecap="round"/>
+<line x1="783.3333333333333" y1="1057.7142857142858" x2="923.12440645774" y2="1000.5714285714286" stroke="#C25E00" stroke-width="2" opacity="1" stroke-linecap="round"/>
+<line x1="783.3333333333333" y1="1057.7142857142858" x2="1010.493827160494" y2="1000.5714285714286" stroke="#C25E00" stroke-width="2" opacity="1" stroke-linecap="round"/>
+<line x1="783.3333333333333" y1="1057.7142857142858" x2="965.0617283950617" y2="1000.5714285714286" stroke="#0071E3" stroke-width="2.5" stroke-dasharray="2 6" opacity="1" stroke-linecap="round"/>
+<line x1="923.12440645774" y1="1000.5714285714286" x2="923.12440645774" y2="1122" stroke="#C25E00" stroke-width="1.2" stroke-dasharray="3 3" opacity="1" stroke-linecap="round"/>
+<text x="929.12440645774" y="970.5714285714286" font-size="14" font-weight="700" fill="#C25E00" text-anchor="end">12 hari</text>
+<text x="929.12440645774" y="986.5714285714286" font-size="12.5" font-weight="400" fill="#C25E00" text-anchor="end">paling awal</text>
+<line x1="965.0617283950617" y1="1000.5714285714286" x2="965.0617283950617" y2="1122" stroke="#0071E3" stroke-width="1.2" stroke-dasharray="3 3" opacity="1" stroke-linecap="round"/>
+<text x="965.0617283950617" y="970.5714285714286" font-size="14" font-weight="700" fill="#0071E3" text-anchor="middle">16 hari</text>
+<text x="965.0617283950617" y="986.5714285714286" font-size="12.5" font-weight="400" fill="#0071E3" text-anchor="middle">perkiraan</text>
+<line x1="1010.493827160494" y1="1000.5714285714286" x2="1010.493827160494" y2="1122" stroke="#C25E00" stroke-width="1.2" stroke-dasharray="3 3" opacity="1" stroke-linecap="round"/>
+<text x="1004.493827160494" y="970.5714285714286" font-size="14" font-weight="700" fill="#C25E00" text-anchor="start">20 hari</text>
+<text x="1004.493827160494" y="986.5714285714286" font-size="12.5" font-weight="400" fill="#C25E00" text-anchor="start">paling lambat</text>
+<text x="783.3333333333333" y="1142" font-size="13" font-weight="400" fill="#8E8E93" text-anchor="middle">hari ini</text>
+<text x="624" y="1170" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">Laju 0,08–0,13 °C/hari → tembus antara 12 dan 20 hari.</text>
+<text x="624" y="1190" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">Halaman Prediksi: "Dalam 16 hari · 12–20 hari".</text>
+<rect x="1140" y="816" width="520" height="400" rx="14" fill="#FFFFFF" stroke="#D2D2D7"/>
+<circle cx="1176" cy="854" r="18" fill="#0071E3"/>
+<text x="1176" y="860" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<text x="1206" y="861" font-size="21" font-weight="700" fill="#1D1D1F" text-anchor="start">Uji ketepatan (backtest)</text>
+<text x="1164" y="898" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Sembunyikan 3 titik terbaru, prediksi dari data lama,</text>
+<text x="1164" y="920" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">lalu bandingkan dengan nilai sebenarnya.</text>
+<line x1="1170" y1="1122" x2="1630" y2="1122" stroke="#D2D2D7"/>
+<rect x="1531.4285714285716" y="972" width="98.57142857142844" height="150" fill="#EBEBF0"/>
+<text x="1580.7142857142858" y="988" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="middle">disembunyikan</text>
+<line x1="1186.4285714285713" y1="1084.5" x2="1623.4285714285716" y2="996.8409090909087" stroke="#0071E3" stroke-width="3" opacity="1" stroke-linecap="round"/>
+<circle cx="1186.4285714285713" cy="1084.5" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1219.2857142857142" cy="1087.909090909091" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1252.142857142857" cy="1066.090909090909" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1285" cy="1070.8636363636363" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1317.857142857143" cy="1055.1818181818185" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1350.7142857142858" cy="1062" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1383.5714285714287" cy="1044.9545454545453" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1416.4285714285713" cy="1033.3636363636363" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1449.2857142857142" cy="1038.8181818181815" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1482.142857142857" cy="1022.4545454545456" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<circle cx="1515" cy="1022.4545454545454" r="4.5" fill="#1D1D1F" stroke="none" stroke-width="0"/>
+<line x1="1547.857142857143" y1="1006.7727272727271" x2="1547.857142857143" y2="1011.9999999999998" stroke="#C9342B" stroke-width="2.5" opacity="1" stroke-linecap="round"/>
+<circle cx="1547.857142857143" cy="1006.7727272727271" r="5" fill="#fff" stroke="#1D1D1F" stroke-width="2"/>
+<line x1="1580.7142857142858" y1="1010.1818181818181" x2="1580.7142857142858" y2="1005.4090909090905" stroke="#C9342B" stroke-width="2.5" opacity="1" stroke-linecap="round"/>
+<circle cx="1580.7142857142858" cy="1010.1818181818181" r="5" fill="#fff" stroke="#1D1D1F" stroke-width="2"/>
+<line x1="1613.5714285714284" y1="997.9090909090909" x2="1613.5714285714284" y2="998.8181818181814" stroke="#C9342B" stroke-width="2.5" opacity="1" stroke-linecap="round"/>
+<circle cx="1613.5714285714284" cy="997.9090909090909" r="5" fill="#fff" stroke="#1D1D1F" stroke-width="2"/>
+<text x="1170" y="986" font-size="13" font-weight="600" fill="#0071E3" text-anchor="start">garis dilatih dari 11 titik lama</text>
+<text x="1170" y="1004" font-size="13" font-weight="400" fill="#C9342B" text-anchor="start">merah = selisih prediksi vs nyata</text>
+<text x="1164" y="1170" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">Contoh ini: galat rata-rata 0,05 °C. Makin kecil galat,</text>
+<text x="1164" y="1190" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">makin bisa dipercaya prediksinya. Baterai: 2 titik.</text>
+<text x="60" y="1260" font-size="14" font-weight="700" fill="#6E6E73" text-anchor="start">HASIL YANG TAMPIL DI HALAMAN PREDIKSI</text>
+<rect x="60" y="1272" width="520" height="250" rx="14" fill="#FFFFFF" stroke="#D2D2D7"/>
+<text x="82" y="1308" font-size="19" font-weight="700" fill="#1D1D1F" text-anchor="start">Urgensi: kapan tembus batas</text>
+<rect x="82" y="1336" width="244" height="26" rx="13" fill="#C9342B"/>
+<text x="204" y="1354" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">Sudah melewati batas</text>
+<text x="342" y="1354" font-size="14.5" font-weight="400" fill="#6E6E73" text-anchor="start">ditangani tiket alarm</text>
+<rect x="82" y="1372" width="244" height="26" rx="13" fill="#C9342B"/>
+<text x="204" y="1390" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">Tembus ≤ 7 hari</text>
+<text x="342" y="1390" font-size="14.5" font-weight="400" fill="#6E6E73" text-anchor="start">bertindak minggu ini</text>
+<rect x="82" y="1408" width="244" height="26" rx="13" fill="#C25E00"/>
+<text x="204" y="1426" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">Tembus ≤ 30 hari</text>
+<text x="342" y="1426" font-size="14.5" font-weight="400" fill="#6E6E73" text-anchor="start">jadwalkan tindakan</text>
+<rect x="82" y="1444" width="244" height="26" rx="13" fill="#8F7400"/>
+<text x="204" y="1462" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">Tembus ≤ 90 hari</text>
+<text x="342" y="1462" font-size="14.5" font-weight="400" fill="#6E6E73" text-anchor="start">rencanakan dan anggarkan</text>
+<rect x="82" y="1480" width="244" height="26" rx="13" fill="#8E8E93"/>
+<text x="204" y="1498" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">Di luar jangkauan / tanpa tren</text>
+<text x="342" y="1498" font-size="14.5" font-weight="400" fill="#6E6E73" text-anchor="start">tidak perlu tindakan</text>
+<rect x="600" y="1272" width="520" height="250" rx="14" fill="#FFFFFF" stroke="#D2D2D7"/>
+<text x="622" y="1308" font-size="19" font-weight="700" fill="#1D1D1F" text-anchor="start">Tingkat keyakinan</text>
+<text x="622" y="1348" font-size="16" font-weight="700" fill="#248A3D" text-anchor="start">Tinggi</text>
+<text x="700" y="1348" font-size="15" font-weight="600" fill="#1D1D1F" text-anchor="start">p &lt; 0,01 dan minimal 10 titik data</text>
+<text x="700" y="1370" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">tanggal bisa dipakai untuk jadwal kerja</text>
+<text x="622" y="1404" font-size="16" font-weight="700" fill="#0071E3" text-anchor="start">Sedang</text>
+<text x="700" y="1404" font-size="15" font-weight="600" fill="#1D1D1F" text-anchor="start">p &lt; 0,05</text>
+<text x="700" y="1426" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">pakai rentang tanggal, cek ulang tiap minggu</text>
+<text x="622" y="1460" font-size="16" font-weight="700" fill="#8E8E93" text-anchor="start">Rendah</text>
+<text x="700" y="1460" font-size="15" font-weight="600" fill="#1D1D1F" text-anchor="start">tren tidak nyata</text>
+<text x="700" y="1482" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">tidak ada tanggal</text>
+<rect x="1140" y="1272" width="520" height="250" rx="14" fill="#EEF5FF" stroke="#DCEBFC"/>
+<text x="1162" y="1308" font-size="19" font-weight="700" fill="#1D1D1F" text-anchor="start">Tindakan paling lambat</text>
+<text x="1162" y="1334" font-size="15" font-weight="600" fill="#0071E3" text-anchor="start">Tanggal tembus paling awal − waktu persiapan</text>
+<text x="1162" y="1368" font-size="15" font-weight="700" fill="#1D1D1F" text-anchor="start">Suhu</text>
+<text x="1240" y="1368" font-size="15" font-weight="700" fill="#0071E3" text-anchor="start">1 hari</text>
+<text x="1306" y="1368" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">periksa PAC: filter, kondensor, aliran udara</text>
+<text x="1162" y="1402" font-size="15" font-weight="700" fill="#1D1D1F" text-anchor="start">Baterai</text>
+<text x="1240" y="1402" font-size="15" font-weight="700" fill="#0071E3" text-anchor="start">59 hari</text>
+<text x="1306" y="1402" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">pesan blok (lead time 45 + cadangan 14 hari)</text>
+<text x="1162" y="1436" font-size="15" font-weight="700" fill="#1D1D1F" text-anchor="start">Genset</text>
+<text x="1240" y="1436" font-size="15" font-weight="700" fill="#0071E3" text-anchor="start">7 hari</text>
+<text x="1306" y="1436" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">periksa AVR atau ganti baterai starter</text>
+<text x="1162" y="1500" font-size="14.5" font-weight="600" fill="#1D1D1F" text-anchor="start">Contoh: 12 − 1 = hari ke-11 → periksa PAC hall itu</text>
+<line x1="60" y1="1546" x2="1660" y2="1546" stroke="#D2D2D7"/>
+<text x="60" y="1568" font-size="14.5" font-weight="400" fill="#6E6E73" text-anchor="start">Batas metode: tren dianggap lurus. Jika kerusakan tiba-tiba memburuk, tanggal bisa meleset; karena itu alarm aturan SOP tetap berjalan sebagai pengaman.</text>
+<text x="60" y="1590" font-size="14.5" font-weight="400" fill="#6E6E73" text-anchor="start">Prediksi tidak mengirim WhatsApp. Data saat ini simulasi. Model machine learning (RUL, Isolation Forest) direncanakan di tahap T1–T3.</text>
+<text x="60" y="1620" font-size="13" font-weight="400" fill="#8E8E93" text-anchor="start">Sumber: n8n/code/analyze-assets.js (Theil-Sen dengan interval Sen 95 %, uji Mann-Kendall dua sisi, backtest galat absolut rata-rata). Manual pengguna EWS-MAN-01 Bab 9.</text>
+</svg>

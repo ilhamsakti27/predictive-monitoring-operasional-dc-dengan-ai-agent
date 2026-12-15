@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="1196" viewBox="0 0 1720 1196" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif">
+<defs><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#0071E3"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#C8501E"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#248A3D"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8944AB"/></marker><marker id="ay" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8E8E93"/></marker></defs>
+<rect width="1720" height="1196" fill="#FBFBFD"/>
+<text x="60" y="76" font-size="38" font-weight="700" fill="#1D1D1F" text-anchor="start">Arsitektur sistem EWS saat ini</text>
+<text x="60" y="112" font-size="18" font-weight="400" fill="#6E6E73" text-anchor="start">Versi main, yang berjalan di server Google Cloud: deteksi aturan SOP, prediksi statistik, satu panggilan Claude per alarm, notifikasi, laporan pelanggan.</text>
+<rect x="60" y="132" width="1600" height="40" rx="10" fill="#EEF5FF"/>
+<text x="78" y="158" font-size="16" font-weight="600" fill="#0071E3" text-anchor="start">Prinsip: mesin aturan mendeteksi, Claude memberi saran, teknisi memutuskan. Sistem hanya membaca data; tidak ada perintah ke BMS atau peralatan.</text>
+<text x="60" y="214" font-size="13.5" font-weight="700" fill="#6E6E73" text-anchor="start">PENGGUNA &amp; SUMBER DATA</text>
+<text x="330" y="214" font-size="13.5" font-weight="700" fill="#6E6E73" text-anchor="start">SERVER GOOGLE CLOUD · DOCKER COMPOSE (SATU HOST)</text>
+<text x="1400" y="214" font-size="13.5" font-weight="700" fill="#6E6E73" text-anchor="start">LAYANAN LUAR (INTERNET)</text>
+<rect x="330" y="228" width="1040" height="820" rx="16" fill="#F2F2F7" stroke="#D2D2D7" stroke-dasharray="6 5"/>
+<rect x="60" y="250" width="240" height="122" rx="12" fill="#FFFFFF" stroke="#D2D2D7"/>
+<rect x="60" y="260" width="5" height="102" rx="2.5" fill="#0071E3"/>
+<text x="80" y="278" font-size="17" font-weight="700" fill="#1D1D1F" text-anchor="start">Teknisi &amp; supervisor</text>
+<text x="80" y="298" font-size="13" font-weight="400" fill="#6E6E73" text-anchor="start">Browser komputer atau HP</text>
+<text x="80" y="322" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Pantau, tanggapi alarm,</text>
+<text x="80" y="341" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">jalankan EOP, nilai saran</text>
+<rect x="60" y="396" width="240" height="100" rx="12" fill="#FFFFFF" stroke="#D2D2D7"/>
+<rect x="60" y="406" width="5" height="80" rx="2.5" fill="#8944AB"/>
+<text x="80" y="424" font-size="17" font-weight="700" fill="#1D1D1F" text-anchor="start">Tim Service Delivery</text>
+<text x="80" y="448" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Periksa dan kirim laporan</text>
+<text x="80" y="467" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">bulanan pelanggan</text>
+<rect x="60" y="520" width="240" height="122" rx="12" fill="#FFFFFF" stroke="#D2D2D7"/>
+<rect x="60" y="530" width="5" height="102" rx="2.5" fill="#0071E3"/>
+<text x="80" y="548" font-size="17" font-weight="700" fill="#1D1D1F" text-anchor="start">BMS NeutraDC</text>
+<text x="80" y="568" font-size="13" font-weight="400" fill="#6E6E73" text-anchor="start">Ekspor CSV / JSON</text>
+<text x="80" y="592" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Suhu &amp; RH rak, baterai UPS,</text>
+<text x="80" y="611" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">uji genset · tiap 10 menit</text>
+<rect x="350" y="250" width="190" height="120" rx="12" fill="#FFFFFF" stroke="#D2D2D7"/>
+<rect x="350" y="260" width="5" height="100" rx="2.5" fill="#8E8E93"/>
+<text x="370" y="278" font-size="17" font-weight="700" fill="#1D1D1F" text-anchor="start">Cloudflare</text>
+<text x="370" y="298" font-size="13" font-weight="400" fill="#6E6E73" text-anchor="start">Tunnel HTTPS</text>
+<text x="370" y="322" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Alamat publik</text>
+<text x="370" y="341" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">→ dashboard :8088</text>
+<rect x="560" y="250" width="790" height="120" rx="12" fill="#FFFFFF" stroke="#D2D2D7"/>
+<rect x="560" y="260" width="5" height="100" rx="2.5" fill="#0071E3"/>
+<text x="580" y="278" font-size="17" font-weight="700" fill="#1D1D1F" text-anchor="start">Dashboard · Vue 3 + nginx</text>
+<text x="580" y="298" font-size="13" font-weight="400" fill="#6E6E73" text-anchor="start">Login untuk semua halaman dan API · bahasa ID / EN · /api diteruskan ke layanan internal</text>
+<text x="580" y="322" font-size="14" font-weight="400" fill="#1D1D1F" text-anchor="start">Beranda · Monitoring · Prediksi · Standar · Dokumen · Pelanggan</text>
+<text x="580" y="343" font-size="14" font-weight="400" fill="#1D1D1F" text-anchor="start">Tiket: tanggapi alarm, EOP, RCA, penilaian saran, ekspor CSV</text>
+<rect x="350" y="420" width="1000" height="340" rx="12" fill="#FFFFFF" stroke="#D2D2D7"/>
+<rect x="350" y="430" width="5" height="320" rx="2.5" fill="#C8501E"/>
+<text x="370" y="450" font-size="18" font-weight="700" fill="#1D1D1F" text-anchor="start">n8n 2.50.6</text>
+<text x="470" y="450" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">· orkestrasi workflow · port 5678, hanya bisa dibuka dari server</text>
+<rect x="370" y="468" width="480" height="276" rx="10" fill="#FBFBFD" stroke="#D2D2D7"/>
+<text x="388" y="494" font-size="15.5" font-weight="700" fill="#1D1D1F" text-anchor="start">ews-pipeline</text>
+<text x="498" y="494" font-size="13" font-weight="400" fill="#6E6E73" text-anchor="start">setiap run, dari data masuk sampai notifikasi</text>
+<circle cx="400" cy="521" r="10" fill="#0071E3"/>
+<text x="400" y="525.5" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="420" y="526" font-size="14" font-weight="400" fill="#1D1D1F" text-anchor="start">Terima data: /api/ingest (BMS) atau tombol Simulasi</text>
+<circle cx="400" cy="549.5" r="10" fill="#0071E3"/>
+<text x="400" y="554" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="420" y="554.5" font-size="14" font-weight="400" fill="#1D1D1F" text-anchor="start">Normalisasi dan simpan run (bukti alarm dikunci)</text>
+<circle cx="400" cy="578" r="10" fill="#0071E3"/>
+<text x="400" y="582.5" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="420" y="583" font-size="14" font-weight="400" fill="#1D1D1F" text-anchor="start">Mesin aturan SOP UMRO v2: severity (tanpa AI)</text>
+<circle cx="400" cy="606.5" r="10" fill="#0071E3"/>
+<text x="400" y="611" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="420" y="611.5" font-size="14" font-weight="400" fill="#1D1D1F" text-anchor="start">Lampirkan data aset dan prosedur (playbook, EOP)</text>
+<circle cx="400" cy="635" r="10" fill="#C8501E"/>
+<text x="400" y="639.5" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<text x="420" y="640" font-size="14" font-weight="600" fill="#C8501E" text-anchor="start">Claude: satu panggilan per alarm · gagal → templat</text>
+<circle cx="400" cy="663.5" r="10" fill="#0071E3"/>
+<text x="400" y="668" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<text x="420" y="668.5" font-size="14" font-weight="400" fill="#1D1D1F" text-anchor="start">Matriks SOP: batas waktu, PIC, eskalasi</text>
+<circle cx="400" cy="692" r="10" fill="#0071E3"/>
+<text x="400" y="696.5" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">7</text>
+<text x="420" y="697" font-size="14" font-weight="400" fill="#1D1D1F" text-anchor="start">Simpan alarm, saran, bukti, salinan aset</text>
+<circle cx="400" cy="720.5" r="10" fill="#248A3D"/>
+<text x="400" y="725" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">8</text>
+<text x="420" y="725.5" font-size="14" font-weight="600" fill="#248A3D" text-anchor="start">Notifikasi: WhatsApp (Waspada+), email (Kritis+)</text>
+<rect x="870" y="468" width="460" height="172" rx="10" fill="#FBFBFD" stroke="#D2D2D7"/>
+<text x="888" y="494" font-size="15.5" font-weight="700" fill="#1D1D1F" text-anchor="start">ews-dashboard-api</text>
+<text x="1036" y="494" font-size="13" font-weight="400" fill="#6E6E73" text-anchor="start">API untuk dashboard</text>
+<circle cx="893" cy="515" r="3.5" fill="#0071E3"/>
+<text x="906" y="520" font-size="14" font-weight="400" fill="#1D1D1F" text-anchor="start">Data dashboard, riwayat sensor, dokumen</text>
+<circle cx="893" cy="538" r="3.5" fill="#0071E3"/>
+<text x="906" y="543" font-size="14" font-weight="400" fill="#1D1D1F" text-anchor="start">Prediksi dan rencana baterai (statistik, tanpa AI)</text>
+<circle cx="893" cy="561" r="3.5" fill="#0071E3"/>
+<text x="906" y="566" font-size="14" font-weight="400" fill="#1D1D1F" text-anchor="start">Tanggapi alarm, EOP, RCA, ekspor CSV</text>
+<circle cx="893" cy="584" r="3.5" fill="#0071E3"/>
+<text x="906" y="589" font-size="14" font-weight="400" fill="#1D1D1F" text-anchor="start">Persetujuan revisi EOP</text>
+<circle cx="893" cy="607" r="3.5" fill="#0071E3"/>
+<text x="906" y="612" font-size="14" font-weight="400" fill="#1D1D1F" text-anchor="start">CRM pelanggan dan laporan PDF</text>
+<rect x="870" y="652" width="460" height="92" rx="10" fill="#FBFBFD" stroke="#D2D2D7"/>
+<text x="888" y="678" font-size="15.5" font-weight="700" fill="#1D1D1F" text-anchor="start">Jadwal otomatis</text>
+<text x="888" y="702" font-size="14" font-weight="400" fill="#1D1D1F" text-anchor="start">Tiap 5 menit: eskalasi alarm belum ditanggapi (L1–L5)</text>
+<text x="888" y="724" font-size="14" font-weight="400" fill="#1D1D1F" text-anchor="start">Tanggal 1, 08.00 WIB: draf laporan pelanggan bulan lalu</text>
+<rect x="350" y="810" width="300" height="200" rx="12" fill="#FFFFFF" stroke="#D2D2D7"/>
+<rect x="350" y="820" width="5" height="180" rx="2.5" fill="#0071E3"/>
+<text x="370" y="838" font-size="17" font-weight="700" fill="#1D1D1F" text-anchor="start">PostgreSQL 17</text>
+<text x="370" y="858" font-size="13" font-weight="400" fill="#6E6E73" text-anchor="start">DB ews · pembacaan sensor 30 hari</text>
+<text x="370" y="882" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">runs · racks · rack_readings</text>
+<text x="370" y="901" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">findings: alarm, saran, salinan aset</text>
+<text x="370" y="920" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">procedure_logs · finding_events (audit)</text>
+<text x="370" y="939" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">rca_reports · document_approvals</text>
+<text x="370" y="958" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">customers · customer_reports</text>
+<rect x="670" y="810" width="250" height="200" rx="12" fill="#FFFFFF" stroke="#D2D2D7"/>
+<rect x="670" y="820" width="5" height="180" rx="2.5" fill="#8E8E93"/>
+<text x="690" y="838" font-size="17" font-weight="700" fill="#1D1D1F" text-anchor="start">Basis pengetahuan</text>
+<text x="690" y="858" font-size="13" font-weight="400" fill="#6E6E73" text-anchor="start">file JSON di repo</text>
+<text x="690" y="882" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">documents.json: SOP,</text>
+<text x="690" y="901" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">13 playbook, EOP, KHS</text>
+<text x="690" y="920" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">assets.json: registri aset</text>
+<text x="690" y="939" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">escalation.json: L1–L5</text>
+<text x="690" y="958" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">dimuat saat impor n8n</text>
+<rect x="940" y="810" width="190" height="200" rx="12" fill="#FFFFFF" stroke="#D2D2D7"/>
+<rect x="940" y="820" width="5" height="180" rx="2.5" fill="#8944AB"/>
+<text x="960" y="838" font-size="17" font-weight="700" fill="#1D1D1F" text-anchor="start">Gotenberg 8</text>
+<text x="960" y="858" font-size="13" font-weight="400" fill="#6E6E73" text-anchor="start">HTML → PDF</text>
+<text x="960" y="882" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">laporan pelanggan</text>
+<text x="960" y="901" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">A4, 8 halaman</text>
+<rect x="1150" y="810" width="200" height="200" rx="12" fill="#FFFFFF" stroke="#D2D2D7"/>
+<rect x="1150" y="820" width="5" height="180" rx="2.5" fill="#248A3D"/>
+<text x="1170" y="838" font-size="17" font-weight="700" fill="#1D1D1F" text-anchor="start">WAHA</text>
+<text x="1170" y="858" font-size="13" font-weight="400" fill="#6E6E73" text-anchor="start">WhatsApp API</text>
+<text x="1170" y="882" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">port 3000, lokal</text>
+<text x="1170" y="901" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">1 nomor pengirim</text>
+<text x="1170" y="920" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">tertaut lewat QR</text>
+<text x="350" y="1032" font-size="13" font-weight="400" fill="#6E6E73" text-anchor="start">Alat bantu admin: Mailpit (menangkap email saat uji) · Adminer (melihat isi database). Port internal hanya dapat dibuka dari server.</text>
+<rect x="1400" y="420" width="260" height="140" rx="12" fill="#FFFFFF" stroke="#D2D2D7"/>
+<rect x="1400" y="430" width="5" height="120" rx="2.5" fill="#C8501E"/>
+<text x="1420" y="448" font-size="17" font-weight="700" fill="#1D1D1F" text-anchor="start">Claude</text>
+<text x="1420" y="468" font-size="13" font-weight="400" fill="#6E6E73" text-anchor="start">Anthropic API (cloud)</text>
+<text x="1420" y="492" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Messages API, JSON tetap</text>
+<text x="1420" y="511" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Saran wajib sitasi SOP</text>
+<text x="1420" y="530" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Gagal → templat playbook</text>
+<rect x="1400" y="588" width="260" height="104" rx="12" fill="#FFFFFF" stroke="#D2D2D7"/>
+<rect x="1400" y="598" width="5" height="84" rx="2.5" fill="#248A3D"/>
+<text x="1420" y="616" font-size="17" font-weight="700" fill="#1D1D1F" text-anchor="start">Gmail SMTP</text>
+<text x="1420" y="640" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Email supervisor: Kritis, Darurat</text>
+<text x="1420" y="659" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Laporan bulanan + PDF</text>
+<rect x="1400" y="722" width="260" height="82" rx="12" fill="#FFFFFF" stroke="#D2D2D7"/>
+<rect x="1400" y="732" width="5" height="62" rx="2.5" fill="#8944AB"/>
+<text x="1420" y="750" font-size="17" font-weight="700" fill="#1D1D1F" text-anchor="start">Pelanggan colocation</text>
+<text x="1420" y="774" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Laporan, hanya mode live</text>
+<rect x="1400" y="850" width="260" height="112" rx="12" fill="#FFFFFF" stroke="#D2D2D7"/>
+<rect x="1400" y="860" width="5" height="92" rx="2.5" fill="#248A3D"/>
+<text x="1420" y="878" font-size="17" font-weight="700" fill="#1D1D1F" text-anchor="start">WhatsApp</text>
+<text x="1420" y="898" font-size="13" font-weight="400" fill="#6E6E73" text-anchor="start">Teknisi on-shift dan grup</text>
+<text x="1420" y="922" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Waspada ke atas, Cek sensor</text>
+<path d="M300 300 L350 300" fill="none" stroke="#0071E3" stroke-width="2.2" marker-end="url(#ab)"/>
+<path d="M300 446 L315 446 L315 345 L350 345" fill="none" stroke="#0071E3" stroke-width="2.2" marker-end="url(#ab)"/>
+<path d="M300 581 L315 581 L315 446" fill="none" stroke="#0071E3" stroke-width="2.2"/>
+<path d="M540 310 L560 310" fill="none" stroke="#0071E3" stroke-width="2.2" marker-end="url(#ab)"/>
+<path d="M850 370 L850 420" fill="none" stroke="#0071E3" stroke-width="2.2" marker-end="url(#ab)"/>
+<rect x="828.56" y="385" width="42.88" height="20" rx="10" fill="#fff" stroke="#0071E3"/>
+<text x="850" y="399" font-size="12" font-weight="600" fill="#0071E3" text-anchor="middle">/api</text>
+<path d="M1350 490 L1400 490" fill="none" stroke="#C8501E" stroke-width="2.2" marker-end="url(#ao)"/>
+<path d="M1350 640 L1400 640" fill="none" stroke="#248A3D" stroke-width="2.2" marker-end="url(#ag)"/>
+<path d="M500 760 L500 810" fill="none" stroke="#0071E3" stroke-width="2.2" marker-end="url(#ab)" marker-start="url(#ab)"/>
+<rect x="481.92" y="775" width="36.160000000000004" height="20" rx="10" fill="#fff" stroke="#0071E3"/>
+<text x="500" y="789" font-size="12" font-weight="600" fill="#0071E3" text-anchor="middle">SQL</text>
+<path d="M795 810 L795 760" fill="none" stroke="#8E8E93" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#ay)"/>
+<rect x="770.2" y="775" width="49.6" height="20" rx="10" fill="#fff" stroke="#8E8E93"/>
+<text x="795" y="789" font-size="12" font-weight="600" fill="#8E8E93" text-anchor="middle">impor</text>
+<path d="M1035 760 L1035 810" fill="none" stroke="#8944AB" stroke-width="2.2" marker-end="url(#ap)"/>
+<rect x="993.4" y="775" width="83.2" height="20" rx="10" fill="#fff" stroke="#8944AB"/>
+<text x="1035" y="789" font-size="12" font-weight="600" fill="#8944AB" text-anchor="middle">HTML → PDF</text>
+<path d="M1250 760 L1250 810" fill="none" stroke="#248A3D" stroke-width="2.2" marker-end="url(#ag)"/>
+<rect x="1215.12" y="775" width="69.76" height="20" rx="10" fill="#fff" stroke="#248A3D"/>
+<text x="1250" y="789" font-size="12" font-weight="600" fill="#248A3D" text-anchor="middle">pesan WA</text>
+<path d="M1350 905 L1400 905" fill="none" stroke="#248A3D" stroke-width="2.2" marker-end="url(#ag)"/>
+<path d="M1530 692 L1530 722" fill="none" stroke="#8944AB" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#ap)"/>
+<line x1="60" y1="1087" x2="94" y2="1087" stroke="#0071E3" stroke-width="2.6"/>
+<text x="104" y="1092" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">Data dan API</text>
+<line x1="310" y1="1087" x2="344" y2="1087" stroke="#C8501E" stroke-width="2.6"/>
+<text x="354" y="1092" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">Analisis AI (Claude)</text>
+<line x1="560" y1="1087" x2="594" y2="1087" stroke="#248A3D" stroke-width="2.6"/>
+<text x="604" y="1092" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">Notifikasi</text>
+<line x1="810" y1="1087" x2="844" y2="1087" stroke="#8944AB" stroke-width="2.6"/>
+<text x="854" y="1092" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">Laporan pelanggan</text>
+<line x1="1060" y1="1087" x2="1094" y2="1087" stroke="#8E8E93" stroke-width="2.6" stroke-dasharray="5 4"/>
+<text x="1104" y="1092" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">Dimuat dari repo</text>
+<line x1="60" y1="1114" x2="1660" y2="1114" stroke="#D2D2D7"/>
+<text x="60" y="1142" font-size="14.5" font-weight="400" fill="#6E6E73" text-anchor="start">Severity, batas waktu, dan eskalasi selalu dari matriks SOP, bukan dari AI. Bila Claude gagal atau internet putus, saran memakai templat kartu playbook dan notifikasi tetap terkirim.</text>
+<text x="60" y="1168" font-size="13" font-weight="400" fill="#8E8E93" text-anchor="start">Sumber: docker-compose.yml, n8n/workflows/ews-pipeline.json (branch main), README bagian 4 dan 6.</text>
+</svg>

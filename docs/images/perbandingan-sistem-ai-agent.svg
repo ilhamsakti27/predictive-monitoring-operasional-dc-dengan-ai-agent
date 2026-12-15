@@ -1,0 +1,305 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="2718" viewBox="0 0 1720 2718" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif">
+<defs><marker id="arr-1D1D1F" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1D1D1F"/></marker><marker id="arr-C8501E" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#C8501E"/></marker><marker id="arr-8E8E93" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8E8E93"/></marker></defs>
+<rect width="1720" height="2718" fill="#FBFBFD"/>
+<text x="60" y="76" font-size="38" font-weight="700" fill="#1D1D1F" text-anchor="start">Sistem saat ini dibanding sistem dengan AI agent</text>
+<text x="60" y="112" font-size="19" font-weight="400" fill="#6E6E73" text-anchor="start">Apa bedanya, kelebihan dan kekurangan masing-masing, dan nilai yang ditawarkan agent untuk tujuan EWS.</text>
+<rect x="60" y="134" width="1600" height="74" rx="12" fill="#EEF5FF" stroke="none" stroke-width="1"/>
+<text x="80" y="163" font-size="18" font-weight="700" fill="#0071E3" text-anchor="start">Intinya: agent menambah kedalaman analisis, bukan kemampuan deteksi.</text>
+<text x="80" y="191" font-size="16" font-weight="400" fill="#1D1D1F" text-anchor="start">Mesin aturan SOP tetap mendeteksi alarm dan menentukan severity, batas waktu, dan eskalasi. AI hanya menyarankan, dan teknisi memverifikasi.</text>
+<text x="60" y="256" font-size="14" font-weight="700" fill="#6E6E73" text-anchor="start">1 · APA BEDANYA: HANYA LANGKAH 5, CARA CLAUDE MENYUSUN SARAN</text>
+<rect x="60" y="270" width="790" height="404" rx="14" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1"/>
+<rect x="60" y="270" width="8" height="404" rx="4" fill="#0071E3" stroke="none" stroke-width="1"/>
+<text x="90" y="312" font-size="23" font-weight="700" fill="#0071E3" text-anchor="start">Sistem saat ini</text>
+<text x="90" y="338" font-size="15.5" font-weight="400" fill="#6E6E73" text-anchor="start">Satu panggilan Claude per alarm. Branch main.</text>
+<rect x="697.9929999999999" y="294" width="127" height="26" rx="13" fill="#E8F5EC" stroke="none" stroke-width="1"/>
+<text x="761.4929999999999" y="311.68" font-size="13" font-weight="700" fill="#248A3D" text-anchor="middle">AKTIF DI GCP</text>
+<rect x="90" y="362" width="222" height="120" rx="12" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1"/>
+<text x="201" y="394" font-size="16" font-weight="700" fill="#1D1D1F" text-anchor="middle">n8n menyiapkan</text>
+<text x="201" y="416" font-size="13.5" font-weight="400" fill="#6E6E73" text-anchor="middle">paket data tetap untuk setiap</text>
+<text x="201" y="435" font-size="13.5" font-weight="400" fill="#6E6E73" text-anchor="middle">alarm</text>
+<line x1="316" y1="422" x2="352" y2="422" stroke="#1D1D1F" stroke-width="2" marker-end="url(#arr-1D1D1F)"/>
+<rect x="356" y="362" width="196" height="120" rx="12" fill="#FDF3EE" stroke="#FBE3D6" stroke-width="1"/>
+<text x="454" y="394" font-size="16" font-weight="700" fill="#C8501E" text-anchor="middle">Claude</text>
+<text x="454" y="416" font-size="13.5" font-weight="400" fill="#6E6E73" text-anchor="middle">1 panggilan · maks 120</text>
+<text x="454" y="435" font-size="13.5" font-weight="400" fill="#6E6E73" text-anchor="middle">detik</text>
+<line x1="556" y1="422" x2="592" y2="422" stroke="#1D1D1F" stroke-width="2" marker-end="url(#arr-1D1D1F)"/>
+<rect x="596" y="362" width="224" height="120" rx="12" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1"/>
+<text x="708" y="394" font-size="16" font-weight="700" fill="#1D1D1F" text-anchor="middle">Saran</text>
+<text x="708" y="416" font-size="13.5" font-weight="400" fill="#6E6E73" text-anchor="middle">aksi segera, langkah, penyebab,</text>
+<text x="708" y="435" font-size="13.5" font-weight="400" fill="#6E6E73" text-anchor="middle">biaya, rujukan SOP</text>
+<text x="90" y="516" font-size="15" font-weight="700" fill="#1D1D1F" text-anchor="start">Data yang dibaca Claude: 3 sumber, dipilih oleh n8n</text>
+<rect x="90" y="532" width="236.66666666666666" height="26" rx="8" fill="#EEF5FF" stroke="none" stroke-width="1"/>
+<text x="102" y="550" font-size="13.5" font-weight="600" fill="#0071E3" text-anchor="start">Detail alarm dan fakta</text>
+<rect x="336.66666666666663" y="532" width="236.66666666666666" height="26" rx="8" fill="#EEF5FF" stroke="none" stroke-width="1"/>
+<text x="348.66666666666663" y="550" font-size="13.5" font-weight="600" fill="#0071E3" text-anchor="start">Profil aset</text>
+<rect x="583.3333333333333" y="532" width="236.66666666666666" height="26" rx="8" fill="#EEF5FF" stroke="none" stroke-width="1"/>
+<text x="595.3333333333333" y="550" font-size="13.5" font-weight="600" fill="#0071E3" text-anchor="start">Dokumen SOP modul ini</text>
+<text x="90" y="594" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">Claude tidak bisa meminta data lain, misalnya rak tetangga atau riwayat sensor. Teknisi memeriksanya sendiri</text>
+<text x="90" y="616" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">di dashboard.</text>
+<text x="90" y="652" font-size="14.5" font-weight="400" fill="#6E6E73" text-anchor="start">Analogi: dokter yang membaca hasil lab yang sudah disiapkan.</text>
+<rect x="870" y="270" width="790" height="404" rx="14" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1"/>
+<rect x="870" y="270" width="8" height="404" rx="4" fill="#C8501E" stroke="none" stroke-width="1"/>
+<text x="900" y="312" font-size="23" font-weight="700" fill="#C8501E" text-anchor="start">Sistem dengan AI agent</text>
+<text x="900" y="338" font-size="15.5" font-weight="400" fill="#6E6E73" text-anchor="start">Investigasi bertahap dengan tools. Branch feat/ai-agent.</text>
+<rect x="1511.9515" y="294" width="123" height="26" rx="13" fill="#FBF3D5" stroke="none" stroke-width="1"/>
+<text x="1573.4515" y="311.68" font-size="13" font-weight="700" fill="#8F7400" text-anchor="middle">BELUM AKTIF</text>
+<rect x="900" y="362" width="150" height="120" rx="12" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1"/>
+<text x="975" y="394" font-size="16" font-weight="700" fill="#1D1D1F" text-anchor="middle">Alarm</text>
+<text x="975" y="416" font-size="13.5" font-weight="400" fill="#6E6E73" text-anchor="middle">dari mesin aturan</text>
+<text x="975" y="435" font-size="13.5" font-weight="400" fill="#6E6E73" text-anchor="middle">SOP</text>
+<line x1="1054" y1="422" x2="1086" y2="422" stroke="#1D1D1F" stroke-width="2" marker-end="url(#arr-1D1D1F)"/>
+<rect x="1090" y="362" width="316" height="120" rx="12" fill="#FDF3EE" stroke="#C8501E" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="1248" y="388" font-size="12" font-weight="700" fill="#C8501E" text-anchor="middle">LOOP · MAKS 8 LANGKAH · 150 DETIK</text>
+<rect x="1104" y="404" width="128" height="62" rx="10" fill="#FFFFFF" stroke="#FBE3D6" stroke-width="1"/>
+<text x="1168" y="430" font-size="15" font-weight="700" fill="#C8501E" text-anchor="middle">Claude</text>
+<text x="1168" y="451" font-size="13" font-weight="400" fill="#6E6E73" text-anchor="middle">memilih tool</text>
+<rect x="1264" y="404" width="128" height="62" rx="10" fill="#FFFFFF" stroke="#FBE3D6" stroke-width="1"/>
+<text x="1328" y="430" font-size="15" font-weight="700" fill="#C8501E" text-anchor="middle">ews-agent</text>
+<text x="1328" y="451" font-size="13" font-weight="400" fill="#6E6E73" text-anchor="middle">menjalankannya</text>
+<line x1="1234" y1="426" x2="1260" y2="426" stroke="#C8501E" stroke-width="2" marker-end="url(#arr-C8501E)"/>
+<line x1="1262" y1="446" x2="1236" y2="446" stroke="#C8501E" stroke-width="2" marker-end="url(#arr-C8501E)"/>
+<line x1="1410" y1="422" x2="1442" y2="422" stroke="#1D1D1F" stroke-width="2" marker-end="url(#arr-1D1D1F)"/>
+<rect x="1446" y="362" width="184" height="120" rx="12" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1"/>
+<text x="1538" y="394" font-size="16" font-weight="700" fill="#1D1D1F" text-anchor="middle">Saran + bukti</text>
+<text x="1538" y="416" font-size="13.5" font-weight="400" fill="#6E6E73" text-anchor="middle">kesimpulan dan 2–5 bukti,</text>
+<text x="1538" y="435" font-size="13.5" font-weight="400" fill="#6E6E73" text-anchor="middle">masing-masing dengan</text>
+<text x="1538" y="454" font-size="13.5" font-weight="400" fill="#6E6E73" text-anchor="middle">sumber</text>
+<text x="900" y="516" font-size="15" font-weight="700" fill="#1D1D1F" text-anchor="start">Data yang bisa dibaca Claude: 9 tools hanya-baca, dipilih oleh Claude sendiri</text>
+<rect x="900" y="532" width="236.66666666666666" height="26" rx="8" fill="#FDF3EE" stroke="none" stroke-width="1"/>
+<text x="912" y="550" font-size="13.5" font-weight="600" fill="#C8501E" text-anchor="start">Riwayat sensor</text>
+<rect x="1146.6666666666667" y="532" width="236.66666666666666" height="26" rx="8" fill="#FDF3EE" stroke="none" stroke-width="1"/>
+<text x="1158.6666666666667" y="550" font-size="13.5" font-weight="600" fill="#C8501E" text-anchor="start">Rak tetangga</text>
+<rect x="1393.3333333333333" y="532" width="236.66666666666666" height="26" rx="8" fill="#FDF3EE" stroke="none" stroke-width="1"/>
+<text x="1405.3333333333333" y="550" font-size="13.5" font-weight="600" fill="#C8501E" text-anchor="start">Profil aset</text>
+<rect x="900" y="566" width="236.66666666666666" height="26" rx="8" fill="#FDF3EE" stroke="none" stroke-width="1"/>
+<text x="912" y="584" font-size="13.5" font-weight="600" fill="#C8501E" text-anchor="start">Prediksi statistik</text>
+<rect x="1146.6666666666667" y="566" width="236.66666666666666" height="26" rx="8" fill="#FDF3EE" stroke="none" stroke-width="1"/>
+<text x="1158.6666666666667" y="584" font-size="13.5" font-weight="600" fill="#C8501E" text-anchor="start">Cek redundansi</text>
+<rect x="1393.3333333333333" y="566" width="236.66666666666666" height="26" rx="8" fill="#FDF3EE" stroke="none" stroke-width="1"/>
+<text x="1405.3333333333333" y="584" font-size="13.5" font-weight="600" fill="#C8501E" text-anchor="start">Kasus serupa</text>
+<rect x="900" y="600" width="236.66666666666666" height="26" rx="8" fill="#FDF3EE" stroke="none" stroke-width="1"/>
+<text x="912" y="618" font-size="13.5" font-weight="600" fill="#C8501E" text-anchor="start">Cari SOP</text>
+<rect x="1146.6666666666667" y="600" width="236.66666666666666" height="26" rx="8" fill="#FDF3EE" stroke="none" stroke-width="1"/>
+<text x="1158.6666666666667" y="618" font-size="13.5" font-weight="600" fill="#C8501E" text-anchor="start">Daftar alarm</text>
+<rect x="1393.3333333333333" y="600" width="236.66666666666666" height="26" rx="8" fill="#FDF3EE" stroke="none" stroke-width="1"/>
+<text x="1405.3333333333333" y="618" font-size="13.5" font-weight="600" fill="#C8501E" text-anchor="start">Ringkasan risiko</text>
+<text x="900" y="652" font-size="14.5" font-weight="400" fill="#6E6E73" text-anchor="start">Analogi: dokter yang memesan pemeriksaan tambahan sampai yakin.</text>
+<rect x="60" y="690" width="1600" height="46" rx="12" fill="#EEEEF1" stroke="none" stroke-width="1"/>
+<text x="80" y="719" font-size="15" font-weight="700" fill="#1D1D1F" text-anchor="start">Sama di kedua sistem</text>
+<rect x="260" y="700" width="180" height="26" rx="13" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<text x="350" y="717.68" font-size="13" font-weight="600" fill="#1D1D1F" text-anchor="middle">Mesin aturan dan severity</text>
+<rect x="448" y="700" width="132" height="26" rx="13" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<text x="514" y="717.68" font-size="13" font-weight="600" fill="#1D1D1F" text-anchor="middle">Batas waktu SOP</text>
+<rect x="588" y="700" width="125" height="26" rx="13" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<text x="650.5" y="717.68" font-size="13" font-weight="600" fill="#1D1D1F" text-anchor="middle">Eskalasi L1–L5</text>
+<rect x="721" y="700" width="137" height="26" rx="13" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<text x="789.5" y="717.68" font-size="13" font-weight="600" fill="#1D1D1F" text-anchor="middle">Statistika prediksi</text>
+<rect x="866" y="700" width="146" height="26" rx="13" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<text x="939" y="717.68" font-size="13" font-weight="600" fill="#1D1D1F" text-anchor="middle">WhatsApp dan email</text>
+<rect x="1020" y="700" width="191" height="26" rx="13" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<text x="1115.5" y="717.68" font-size="13" font-weight="600" fill="#1D1D1F" text-anchor="middle">Templat SOP bila AI gagal</text>
+<rect x="1219" y="700" width="165" height="26" rx="13" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<text x="1301.5" y="717.68" font-size="13" font-weight="600" fill="#1D1D1F" text-anchor="middle">Penilaian Tepat/Keliru</text>
+<text x="60" y="790" font-size="14" font-weight="700" fill="#6E6E73" text-anchor="start">2 · PERBANDINGAN PER ASPEK</text>
+<rect x="60" y="804" width="1600" height="44" rx="10" fill="#EEEEF1" stroke="none" stroke-width="1"/>
+<text x="78" y="832" font-size="15" font-weight="700" fill="#6E6E73" text-anchor="start">Aspek</text>
+<text x="378" y="832" font-size="15" font-weight="700" fill="#0071E3" text-anchor="start">Sistem saat ini</text>
+<text x="1028" y="832" font-size="15" font-weight="700" fill="#C8501E" text-anchor="start">Sistem dengan AI agent</text>
+<text x="78" y="875" font-size="15" font-weight="600" fill="#1D1D1F" text-anchor="start">Siapa memilih data</text>
+<text x="378" y="875" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">n8n. Paketnya selalu sama untuk setiap alarm.</text>
+<text x="1028" y="875" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Claude. Claude memilih tool sesuai kasus, lalu berhenti bila buktinya cukup.</text>
+<rect x="60" y="892" width="1600" height="66" rx="0" fill="#F2F2F5" stroke="none" stroke-width="1"/>
+<text x="78" y="919" font-size="15" font-weight="600" fill="#1D1D1F" text-anchor="start">Isi saran</text>
+<text x="378" y="919" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Aksi segera, langkah, penyebab, biaya, dan rujukan SOP.</text>
+<text x="1028" y="919" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Sama, ditambah kesimpulan investigasi dan 2–5 bukti. Setiap bukti menyebut tool</text>
+<text x="1028" y="941" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">sumbernya.</text>
+<text x="78" y="985" font-size="15" font-weight="600" fill="#1D1D1F" text-anchor="start">Panggilan Claude per alarm</text>
+<text x="378" y="985" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">1 panggilan.</text>
+<text x="1028" y="985" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Beberapa panggilan, paling banyak 8 langkah.</text>
+<rect x="60" y="1002" width="1600" height="66" rx="0" fill="#F2F2F5" stroke="none" stroke-width="1"/>
+<text x="78" y="1029" font-size="15" font-weight="600" fill="#1D1D1F" text-anchor="start">Waktu tunggu AI sebelum notifikasi</text>
+<text x="378" y="1029" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Panggilan Claude paling lama 120 detik.</text>
+<text x="1028" y="1029" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Investigasi paling lama 150 detik. Bila agent gagal, jalur cadangan menambah hingga 120</text>
+<text x="1028" y="1051" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">detik (kasus terburuk ± 4,5 menit).</text>
+<text x="78" y="1095" font-size="15" font-weight="600" fill="#1D1D1F" text-anchor="start">Biaya Claude per alarm</text>
+<text x="378" y="1095" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">± Rp1.400 (Opus 5.5, diukur dari 34 alarm).</text>
+<text x="1028" y="1095" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Lebih tinggi karena ada beberapa panggilan. Angkanya belum diukur.</text>
+<rect x="60" y="1112" width="1600" height="44" rx="0" fill="#F2F2F5" stroke="none" stroke-width="1"/>
+<text x="78" y="1139" font-size="15" font-weight="600" fill="#1D1D1F" text-anchor="start">Konsistensi</text>
+<text x="378" y="1139" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Data masuk selalu sama, jadi hasil relatif stabil.</text>
+<text x="1028" y="1139" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Langkah investigasi bisa berbeda setiap kali dijalankan.</text>
+<text x="78" y="1183" font-size="15" font-weight="600" fill="#1D1D1F" text-anchor="start">Tanya-jawab</text>
+<text x="378" y="1183" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Tidak ada.</text>
+<text x="1028" y="1183" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Ops Copilot di dashboard menjawab pertanyaan tim shift dengan tools yang sama.</text>
+<rect x="60" y="1200" width="1600" height="44" rx="0" fill="#F2F2F5" stroke="none" stroke-width="1"/>
+<text x="78" y="1227" font-size="15" font-weight="600" fill="#1D1D1F" text-anchor="start">Jejak audit</text>
+<text x="378" y="1227" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Saran dan sumbernya tersimpan di tiket.</text>
+<text x="1028" y="1227" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Sama, ditambah setiap langkah tool di tabel agent_traces.</text>
+<text x="78" y="1271" font-size="15" font-weight="600" fill="#1D1D1F" text-anchor="start">Komponen dan data keluar</text>
+<text x="378" y="1271" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Tanpa service tambahan. Detail alarm, profil aset, dan dokumen SOP dikirim ke Claude.</text>
+<text x="1028" y="1271" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">+1 service (ews-agent) dan user database hanya-baca. Lebih banyak data dikirim: riwayat</text>
+<text x="1028" y="1293" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">sensor dan rak tetangga.</text>
+<rect x="60" y="1310" width="1600" height="66" rx="0" fill="#F2F2F5" stroke="none" stroke-width="1"/>
+<text x="78" y="1337" font-size="15" font-weight="600" fill="#1D1D1F" text-anchor="start">Status</text>
+<text x="378" y="1337" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Aktif di GCP dan sudah diuji.</text>
+<text x="1028" y="1337" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Kode selesai dan lulus 26 tes dengan Claude tiruan. Belum diuji dengan Claude</text>
+<text x="1028" y="1359" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">sungguhan.</text>
+<rect x="60" y="804" width="1600" height="572" rx="10" fill="none" stroke="#D2D2D7" stroke-width="1"/>
+<text x="60" y="1432" font-size="14" font-weight="700" fill="#6E6E73" text-anchor="start">3 · KELEBIHAN DAN KEKURANGAN</text>
+<rect x="60" y="1446" width="790" height="344" rx="14" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1"/>
+<rect x="60" y="1446" width="8" height="344" rx="4" fill="#0071E3" stroke="none" stroke-width="1"/>
+<text x="90" y="1486" font-size="21" font-weight="700" fill="#0071E3" text-anchor="start">Sistem saat ini</text>
+<text x="90" y="1520" font-size="15" font-weight="700" fill="#248A3D" text-anchor="start">Kelebihan</text>
+<circle cx="100" cy="1545" r="10" fill="#E8F5EC"/>
+<text x="100" y="1550" font-size="16" font-weight="700" fill="#248A3D" text-anchor="middle">+</text>
+<text x="120" y="1550" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">Sederhana dan sudah berjalan di server GCP.</text>
+<circle cx="100" cy="1579" r="10" fill="#E8F5EC"/>
+<text x="100" y="1584" font-size="16" font-weight="700" fill="#248A3D" text-anchor="middle">+</text>
+<text x="120" y="1584" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">Murah: ± Rp1.400 per alarm.</text>
+<circle cx="100" cy="1613" r="10" fill="#E8F5EC"/>
+<text x="100" y="1618" font-size="16" font-weight="700" fill="#248A3D" text-anchor="middle">+</text>
+<text x="120" y="1618" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">Cepat dan mudah diaudit: satu panggilan, data</text>
+<text x="120" y="1640" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">masuk selalu sama.</text>
+<circle cx="100" cy="1669" r="10" fill="#E8F5EC"/>
+<text x="100" y="1674" font-size="16" font-weight="700" fill="#248A3D" text-anchor="middle">+</text>
+<text x="120" y="1674" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">Tetap berjalan tanpa AI: templat kartu playbook</text>
+<text x="120" y="1696" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">mengambil alih.</text>
+<text x="467" y="1520" font-size="15" font-weight="700" fill="#C9342B" text-anchor="start">Kekurangan</text>
+<circle cx="477" cy="1545" r="10" fill="#FCEDEC"/>
+<text x="477" y="1550" font-size="16" font-weight="700" fill="#C9342B" text-anchor="middle">−</text>
+<text x="497" y="1550" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">Claude tidak bisa meminta data di luar paket</text>
+<text x="497" y="1572" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">alarm.</text>
+<circle cx="477" cy="1601" r="10" fill="#FCEDEC"/>
+<text x="477" y="1606" font-size="16" font-weight="700" fill="#C9342B" text-anchor="middle">−</text>
+<text x="497" y="1606" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">Penyebab belum dicek dengan data pembanding</text>
+<text x="497" y="1628" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">seperti rak tetangga atau kasus serupa, jadi</text>
+<text x="497" y="1650" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">saran lebih umum.</text>
+<circle cx="477" cy="1679" r="10" fill="#FCEDEC"/>
+<text x="477" y="1684" font-size="16" font-weight="700" fill="#C9342B" text-anchor="middle">−</text>
+<text x="497" y="1684" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">Teknisi masih membuka dashboard untuk</text>
+<text x="497" y="1706" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">memeriksa rak tetangga dan riwayat.</text>
+<circle cx="477" cy="1735" r="10" fill="#FCEDEC"/>
+<text x="477" y="1740" font-size="16" font-weight="700" fill="#C9342B" text-anchor="middle">−</text>
+<text x="497" y="1740" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">Tidak ada fitur tanya-jawab.</text>
+<rect x="870" y="1446" width="790" height="344" rx="14" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1"/>
+<rect x="870" y="1446" width="8" height="344" rx="4" fill="#C8501E" stroke="none" stroke-width="1"/>
+<text x="900" y="1486" font-size="21" font-weight="700" fill="#C8501E" text-anchor="start">Sistem dengan AI agent</text>
+<text x="900" y="1520" font-size="15" font-weight="700" fill="#248A3D" text-anchor="start">Kelebihan</text>
+<circle cx="910" cy="1545" r="10" fill="#E8F5EC"/>
+<text x="910" y="1550" font-size="16" font-weight="700" fill="#248A3D" text-anchor="middle">+</text>
+<text x="930" y="1550" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">Menyelidiki penyebab dengan bukti: sensor rusak</text>
+<text x="930" y="1572" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">atau masalah nyata.</text>
+<circle cx="910" cy="1601" r="10" fill="#E8F5EC"/>
+<text x="910" y="1606" font-size="16" font-weight="700" fill="#248A3D" text-anchor="middle">+</text>
+<text x="930" y="1606" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">Saran memakai redundansi saat ini, prediksi, dan</text>
+<text x="930" y="1628" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">kasus serupa beserta penilaian teknisi</text>
+<text x="930" y="1650" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">sebelumnya.</text>
+<circle cx="910" cy="1679" r="10" fill="#E8F5EC"/>
+<text x="910" y="1684" font-size="16" font-weight="700" fill="#248A3D" text-anchor="middle">+</text>
+<text x="930" y="1684" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">Ops Copilot menjawab pertanyaan tim shift, mis.</text>
+<text x="930" y="1706" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">"rak mana paling berisiko?"</text>
+<circle cx="910" cy="1735" r="10" fill="#E8F5EC"/>
+<text x="910" y="1740" font-size="16" font-weight="700" fill="#248A3D" text-anchor="middle">+</text>
+<text x="930" y="1740" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">Aman: tools hanya-baca, severity tidak bisa</text>
+<text x="930" y="1762" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">diubah, ada jalur cadangan.</text>
+<text x="1277" y="1520" font-size="15" font-weight="700" fill="#C9342B" text-anchor="start">Kekurangan</text>
+<circle cx="1287" cy="1545" r="10" fill="#FCEDEC"/>
+<text x="1287" y="1550" font-size="16" font-weight="700" fill="#C9342B" text-anchor="middle">−</text>
+<text x="1307" y="1550" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">Notifikasi menunggu investigasi, hingga ± 4,5</text>
+<text x="1307" y="1572" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">menit pada kasus terburuk.</text>
+<circle cx="1287" cy="1601" r="10" fill="#FCEDEC"/>
+<text x="1287" y="1606" font-size="16" font-weight="700" fill="#C9342B" text-anchor="middle">−</text>
+<text x="1307" y="1606" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">Biaya per alarm lebih tinggi dan belum diukur.</text>
+<circle cx="1287" cy="1635" r="10" fill="#FCEDEC"/>
+<text x="1287" y="1640" font-size="16" font-weight="700" fill="#C9342B" text-anchor="middle">−</text>
+<text x="1307" y="1640" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">Hasil bisa berbeda setiap kali dan bisa salah</text>
+<text x="1307" y="1662" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">tafsir.</text>
+<circle cx="1287" cy="1691" r="10" fill="#FCEDEC"/>
+<text x="1287" y="1696" font-size="16" font-weight="700" fill="#C9342B" text-anchor="middle">−</text>
+<text x="1307" y="1696" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">Lebih banyak komponen dirawat dan lebih</text>
+<text x="1307" y="1718" font-size="15" font-weight="400" fill="#1D1D1F" text-anchor="start">banyak data dikirim ke Anthropic.</text>
+<text x="60" y="1846" font-size="14" font-weight="700" fill="#6E6E73" text-anchor="start">4 · NILAI UNTUK TUJUAN SISTEM (MASALAH DARI KUNJUNGAN DC SERPONG DAN TARGET KPI MVP)</text>
+<rect x="60" y="1860" width="1600" height="44" rx="10" fill="#EEEEF1" stroke="none" stroke-width="1"/>
+<text x="78" y="1888" font-size="15" font-weight="700" fill="#6E6E73" text-anchor="start">Masalah dan target</text>
+<text x="468" y="1888" font-size="15" font-weight="700" fill="#0071E3" text-anchor="start">Yang sudah dicapai sistem saat ini</text>
+<text x="988" y="1888" font-size="15" font-weight="700" fill="#C8501E" text-anchor="start">Tambahan dari AI agent</text>
+<text x="1518" y="1888" font-size="15" font-weight="700" fill="#6E6E73" text-anchor="start">Dampak agent</text>
+<text x="78" y="1933" font-size="16" font-weight="700" fill="#1D1D1F" text-anchor="start">Alarm terlambat</text>
+<text x="78" y="1956" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">KPI: deteksi dini ≥ 80 %</text>
+<text x="468" y="1933" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Mesin aturan membaca durasi, laju, dan tren. Statistika memprediksi</text>
+<text x="468" y="1955" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">tanggal tembus batas.</text>
+<text x="988" y="1933" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Deteksi tidak berubah. Agent hanya memasukkan hasil prediksi ke dalam</text>
+<text x="988" y="1955" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">saran.</text>
+<rect x="1518" y="1916" width="72" height="26" rx="13" fill="#EEEEF1" stroke="none" stroke-width="1"/>
+<text x="1554" y="1933.5" font-size="12.5" font-weight="700" fill="#6E6E73" text-anchor="middle">TETAP</text>
+<rect x="60" y="1974" width="1600" height="92" rx="0" fill="#F2F2F5" stroke="none" stroke-width="1"/>
+<text x="78" y="2003" font-size="16" font-weight="700" fill="#1D1D1F" text-anchor="start">Sensor bisa salah, alarm palsu</text>
+<text x="78" y="2026" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">KPI: alarm palsu ≤ 5 per minggu per hall</text>
+<text x="468" y="2003" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Aturan kualitas data (S-Q1 sampai S-Q3) menandai Cek sensor.</text>
+<text x="988" y="2003" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Agent membandingkan rak tetangga dan riwayat, lalu menyimpulkan</text>
+<text x="988" y="2025" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">sensor rusak atau masalah nyata. Teknisi lebih cepat memutuskan.</text>
+<text x="988" y="2047" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Jumlah alarm tetap ditentukan aturan.</text>
+<rect x="1518" y="1986" width="98" height="26" rx="13" fill="#DCEBFC" stroke="none" stroke-width="1"/>
+<text x="1567" y="2003.5" font-size="12.5" font-weight="700" fill="#0071E3" text-anchor="middle">MEMBANTU</text>
+<text x="78" y="2095" font-size="16" font-weight="700" fill="#1D1D1F" text-anchor="start">SOP tersebar</text>
+<text x="78" y="2118" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">KPI: saran AI tepat ≥ 70 %</text>
+<text x="468" y="2095" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Claude menyusun saran dari kartu playbook dan dokumen SOP yang</text>
+<text x="468" y="2117" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">disiapkan n8n.</text>
+<text x="988" y="2095" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Agent menambah bukti dari data: rak tetangga, redundansi saat ini, dan</text>
+<text x="988" y="2117" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">kasus serupa beserta penilaian Tepat/Keliru sebelumnya. Ini nilai utama</text>
+<text x="988" y="2139" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">agent, tetapi harus dibuktikan dengan penilaian teknisi.</text>
+<rect x="1518" y="2078" width="119" height="26" rx="13" fill="#E8F5EC" stroke="none" stroke-width="1"/>
+<text x="1577.5" y="2095.5" font-size="12.5" font-weight="700" fill="#248A3D" text-anchor="middle">NILAI UTAMA</text>
+<rect x="60" y="2158" width="1600" height="70" rx="0" fill="#F2F2F5" stroke="none" stroke-width="1"/>
+<text x="78" y="2187" font-size="16" font-weight="700" fill="#1D1D1F" text-anchor="start">Data manual, tren sulit terlihat</text>
+<text x="78" y="2210" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">Tanpa KPI khusus</text>
+<text x="468" y="2187" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Dashboard, halaman Prediksi, dan ekspor CSV.</text>
+<text x="988" y="2187" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Ops Copilot: tim shift bertanya dengan kalimat biasa, tanpa membuka</text>
+<text x="988" y="2209" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">banyak halaman.</text>
+<rect x="1518" y="2170" width="98" height="26" rx="13" fill="#DCEBFC" stroke="none" stroke-width="1"/>
+<text x="1567" y="2187.5" font-size="12.5" font-weight="700" fill="#0071E3" text-anchor="middle">MEMBANTU</text>
+<text x="78" y="2257" font-size="16" font-weight="700" fill="#1D1D1F" text-anchor="start">Respons tepat waktu</text>
+<text x="78" y="2280" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">Matriks SOP: Darurat 5 menit, Kritis 15 menit</text>
+<text x="468" y="2257" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Panggilan Claude dibatasi 120 detik, sehingga notifikasi tidak lama</text>
+<text x="468" y="2279" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">tertahan. Eskalasi berjalan setelahnya.</text>
+<text x="988" y="2257" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Diagnosis lebih cepat setelah notifikasi diterima. Tetapi notifikasi bisa</text>
+<text x="988" y="2279" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">tertunda hingga ± 4,5 menit.</text>
+<rect x="1518" y="2240" width="80" height="26" rx="13" fill="#FCEDEC" stroke="none" stroke-width="1"/>
+<text x="1558" y="2257.5" font-size="12.5" font-weight="700" fill="#C9342B" text-anchor="middle">RISIKO</text>
+<rect x="60" y="1860" width="1600" height="438" rx="10" fill="none" stroke="#D2D2D7" stroke-width="1"/>
+<text x="60" y="2354" font-size="14" font-weight="700" fill="#6E6E73" text-anchor="start">5 · REKOMENDASI: AKTIFKAN AGENT SETELAH TERBUKTI, BUKAN SEBELUMNYA</text>
+<rect x="60" y="2368" width="385" height="162" rx="14" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1"/>
+<circle cx="98" cy="2406" r="17" fill="#1D1D1F"/>
+<text x="98" y="2412" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="126" y="2412" font-size="17" font-weight="700" fill="#1D1D1F" text-anchor="start">Pertahankan sistem saat ini</text>
+<text x="84" y="2454" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Sistem saat ini sudah aktif dan mengikuti alur</text>
+<text x="84" y="2476" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">SOP. Jadikan sistem ini dasar perbandingan.</text>
+<line x1="448" y1="2406" x2="462" y2="2406" stroke="#8E8E93" stroke-width="2" marker-end="url(#arr-8E8E93)"/>
+<rect x="465" y="2368" width="385" height="162" rx="14" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1"/>
+<circle cx="503" cy="2406" r="17" fill="#1D1D1F"/>
+<text x="503" y="2412" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="531" y="2412" font-size="17" font-weight="700" fill="#1D1D1F" text-anchor="start">Uji agent dengan Claude sungguhan</text>
+<text x="489" y="2454" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Jalankan 20–30 alarm simulasi. Ukur waktu,</text>
+<text x="489" y="2476" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">biaya per alarm, dan mutu bukti.</text>
+<line x1="853" y1="2406" x2="867" y2="2406" stroke="#8E8E93" stroke-width="2" marker-end="url(#arr-8E8E93)"/>
+<rect x="870" y="2368" width="385" height="162" rx="14" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1"/>
+<circle cx="908" cy="2406" r="17" fill="#1D1D1F"/>
+<text x="908" y="2412" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="936" y="2412" font-size="17" font-weight="700" fill="#1D1D1F" text-anchor="start">Jalankan berdampingan 4 minggu</text>
+<text x="894" y="2454" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Teknisi menilai saran kedua sistem pada alarm</text>
+<text x="894" y="2476" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">yang sama dengan tombol Tepat/Keliru.</text>
+<line x1="1258" y1="2406" x2="1272" y2="2406" stroke="#8E8E93" stroke-width="2" marker-end="url(#arr-8E8E93)"/>
+<rect x="1275" y="2368" width="385" height="162" rx="14" fill="#E8F5EC" stroke="#BFE3CA" stroke-width="1"/>
+<circle cx="1313" cy="2406" r="17" fill="#248A3D"/>
+<text x="1313" y="2412" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="1341" y="2412" font-size="17" font-weight="700" fill="#1D1D1F" text-anchor="start">Aktifkan bila lolos</text>
+<text x="1299" y="2454" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Syarat: Tepat ≥ 70 % dan lebih baik dari sistem</text>
+<text x="1299" y="2476" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">saat ini, biaya sesuai anggaran, dan notifikasi</text>
+<text x="1299" y="2498" font-size="15.5" font-weight="400" fill="#1D1D1F" text-anchor="start">Darurat tidak tertunda.</text>
+<rect x="60" y="2548" width="1600" height="44" rx="12" fill="#FDF3EE" stroke="none" stroke-width="1"/>
+<text x="80" y="2576" font-size="15.5" font-weight="600" fill="#C8501E" text-anchor="start">Saran desain: untuk Darurat dan Kritis, kirim notifikasi dulu dengan saran templat, lalu kirim hasil investigasi agent sebagai pesan susulan.</text>
+<line x1="60" y1="2616" x2="1660" y2="2616" stroke="#D2D2D7"/>
+<text x="60" y="2638" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">Waktu: timeout node Claude 120 detik; batas agent 150 detik dan 8 langkah (AGENT_TIMEOUT_SECONDS, AGENT_MAX_STEPS). Biaya Rp1.400 per alarm: README bagian 14. Biaya agent belum diukur.</text>
+<text x="60" y="2662" font-size="14" font-weight="400" fill="#6E6E73" text-anchor="start">Saran desain notifikasi susulan belum ada di kode. Target KPI: README bagian 5. Target ini usulan tim dan perlu disepakati dengan NeutraDC.</text>
+<text x="60" y="2690" font-size="13" font-weight="400" fill="#8E8E93" text-anchor="start">Sumber: n8n/workflows/ews-pipeline.json (main dan feat/ai-agent), agent/src/config.js, tools.js, investigate.js, copilot.js, README bagian 2, 3, 5, 14.</text>
+</svg>

@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="2398" viewBox="0 0 1720 2398" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, Arial, sans-serif">
+<defs><marker id="ae" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#48484A"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#C8501E"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#0071E3"/></marker></defs>
+<rect width="1720" height="2398" fill="#FBFBFD"/>
+<text x="60" y="76" font-size="38" font-weight="700" fill="#1D1D1F" text-anchor="start">Activity diagram: sistem EWS saat ini</text>
+<text x="60" y="112" font-size="18" font-weight="400" fill="#6E6E73" text-anchor="start">Versi main di server GCP. Satu run dari data masuk sampai RCA, ditambah eskalasi otomatis yang berjalan paralel setiap 5 menit.</text>
+<rect x="60" y="132" width="1600" height="40" rx="10" fill="#EEF5FF"/>
+<text x="78" y="158" font-size="16" font-weight="600" fill="#0071E3" text-anchor="start">Severity, batas waktu, dan eskalasi berasal dari mesin aturan dan matriks SOP. Claude hanya menyusun saran.</text>
+<rect x="60" y="200" width="320" height="2050" fill="#F4F4F7" stroke="#D2D2D7"/>
+<rect x="60" y="200" width="320" height="56" fill="#EBEBF0" stroke="#D2D2D7"/>
+<circle cx="80" cy="222" r="6" fill="#0071E3"/>
+<text x="94" y="227" font-size="15.5" font-weight="700" fill="#1D1D1F" text-anchor="start">BMS / dashboard</text>
+<text x="94" y="246" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">sumber data dan tampilan</text>
+<rect x="380" y="200" width="320" height="2050" fill="#FFFFFF" stroke="#D2D2D7"/>
+<rect x="380" y="200" width="320" height="56" fill="#EBEBF0" stroke="#D2D2D7"/>
+<circle cx="400" cy="222" r="6" fill="#3A3A3C"/>
+<text x="414" y="227" font-size="15.5" font-weight="700" fill="#1D1D1F" text-anchor="start">n8n · mesin aturan</text>
+<text x="414" y="246" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">tanpa AI</text>
+<rect x="700" y="200" width="320" height="2050" fill="#F4F4F7" stroke="#D2D2D7"/>
+<rect x="700" y="200" width="320" height="56" fill="#EBEBF0" stroke="#D2D2D7"/>
+<circle cx="720" cy="222" r="6" fill="#C8501E"/>
+<text x="734" y="227" font-size="15.5" font-weight="700" fill="#1D1D1F" text-anchor="start">Claude</text>
+<text x="734" y="246" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">Anthropic API</text>
+<rect x="1020" y="200" width="320" height="2050" fill="#FFFFFF" stroke="#D2D2D7"/>
+<rect x="1020" y="200" width="320" height="56" fill="#EBEBF0" stroke="#D2D2D7"/>
+<circle cx="1040" cy="222" r="6" fill="#248A3D"/>
+<text x="1054" y="227" font-size="15.5" font-weight="700" fill="#1D1D1F" text-anchor="start">WhatsApp &amp; email</text>
+<text x="1054" y="246" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">WAHA dan SMTP</text>
+<rect x="1340" y="200" width="320" height="2050" fill="#F4F4F7" stroke="#D2D2D7"/>
+<rect x="1340" y="200" width="320" height="56" fill="#EBEBF0" stroke="#D2D2D7"/>
+<circle cx="1360" cy="222" r="6" fill="#0071E3"/>
+<text x="1374" y="227" font-size="15.5" font-weight="700" fill="#1D1D1F" text-anchor="start">Teknisi &amp; tim shift</text>
+<text x="1374" y="246" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start">L1–L5</text>
+<rect x="390" y="1792" width="940" height="400" rx="14" fill="none" stroke="#6E6E73" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="404" y="1814" font-size="13.5" font-weight="700" fill="#6E6E73" text-anchor="start">Paralel: eskalasi otomatis (jadwal n8n)</text>
+<path d="M220 313 L220 340" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<path d="M363 370 L540 370 L540 430" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<text x="369" y="353" font-size="12.5" font-weight="600" fill="#48484A" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">webhook ingest / simulate</text>
+<path d="M540 490 L540 520" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<path d="M540 580 L540 610" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<path d="M618 645 L657 645" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<text x="624" y="628" font-size="12.5" font-weight="600" fill="#48484A" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">[tidak]</text>
+<path d="M540 680 L540 710" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<text x="548" y="697" font-size="12.5" font-weight="600" fill="#48484A" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">[ya]</text>
+<path d="M618 745 L657 745" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<text x="624" y="728" font-size="12.5" font-weight="600" fill="#48484A" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">[ya]</text>
+<path d="M363 745 L462 745" fill="none" stroke="#48484A" stroke-width="1.8" stroke-dasharray="4 4"/>
+<path d="M540 780 L540 815" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<text x="548" y="797" font-size="12.5" font-weight="600" fill="#48484A" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">[tidak]</text>
+<path d="M683 845 L860 845 L860 905" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<text x="689" y="828" font-size="12.5" font-weight="600" fill="#48484A" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">setiap alarm</text>
+<path d="M860 965 L860 978 L540 978 L540 995" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<path d="M540 1065 L540 1099" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<text x="548" y="1082" font-size="12.5" font-weight="600" fill="#48484A" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">[tidak / gagal]</text>
+<path d="M618 1030 L672 1030 L672 1195 L556 1195" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<text x="626" y="1017" font-size="12.5" font-weight="600" fill="#48484A" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">[ya]</text>
+<path d="M540 1141 L540 1179" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<path d="M540 1211 L540 1240" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<path d="M540 1300 L540 1330" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<path d="M540 1390 L540 1420" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<path d="M618 1455 L1357 1455" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<text x="624" y="1438" font-size="12.5" font-weight="600" fill="#48484A" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">[ya]</text>
+<path d="M540 1490 L540 1541" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<text x="548" y="1507" font-size="12.5" font-weight="600" fill="#48484A" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">[tidak: Waspada ke atas, Cek sensor]</text>
+<path d="M625 1545 L1037 1545" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<path d="M540 1549 L540 1600" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<path d="M618 1635 L1037 1635" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<text x="624" y="1618" font-size="12.5" font-weight="600" fill="#48484A" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">[ya]</text>
+<path d="M540 1670 L540 1702" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<text x="548" y="1687" font-size="12.5" font-weight="600" fill="#48484A" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">[tidak]</text>
+<path d="M1323 1545 L1340 1545 L1340 1590 L1357 1590" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<path d="M1323 1635 L1340 1635 L1340 1590 L1357 1590" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<path d="M1500 1485 L1500 1560" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<path d="M1500 1620 L1500 1660" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<path d="M1500 1720 L1500 1760" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<path d="M1500 1820 L1500 1864" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<path d="M1500 1906 L1500 1940" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<path d="M1578 1975 L1617 1975" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<text x="1584" y="1958" font-size="12.5" font-weight="600" fill="#48484A" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">[tidak]</text>
+<path d="M1500 2010 L1500 2045" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<text x="1508" y="2027" font-size="12.5" font-weight="600" fill="#48484A" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">[ya]</text>
+<path d="M1500 2105 L1500 2152" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<path d="M540 1864 L540 1900" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<path d="M462 1935 L423 1935" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<text x="456" y="1918" font-size="12.5" font-weight="600" fill="#48484A" text-anchor="end" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">[tidak]</text>
+<path d="M540 1970 L540 2000" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<text x="548" y="1987" font-size="12.5" font-weight="600" fill="#48484A" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">[ya]</text>
+<path d="M540 2060 L540 2090" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<path d="M462 2125 L423 2125" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<text x="456" y="2108" font-size="12.5" font-weight="600" fill="#48484A" text-anchor="end" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">[tidak]</text>
+<path d="M618 2125 L1037 2125" fill="none" stroke="#48484A" stroke-width="1.8" marker-end="url(#ae)"/>
+<text x="624" y="2108" font-size="12.5" font-weight="600" fill="#48484A" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">[ya]</text>
+<path d="M1357 1690 L900 1690 L900 1935 L618 1935" fill="none" stroke="#0071E3" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ab)"/>
+<text x="912" y="1760" font-size="12.5" font-weight="600" fill="#0071E3" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">tanggapan menghentikan eskalasi</text>
+<circle cx="220" cy="300" r="11" fill="#1D1D1F"/>
+<rect x="77" y="340" width="286" height="60" rx="11" fill="#FFFFFF" stroke="#B8B8BE" stroke-width="1.2"/>
+<text x="220" y="370" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">Kirim data BMS tiap 10 menit,</text>
+<text x="220" y="388" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">atau klik Jalankan (simulasi)</text>
+<rect x="397" y="430" width="286" height="60" rx="11" fill="#FFFFFF" stroke="#B8B8BE" stroke-width="1.2"/>
+<text x="540" y="460" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">Normalisasi data, simpan run</text>
+<text x="540" y="478" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">(data bukti alarm dikunci)</text>
+<rect x="397" y="520" width="286" height="60" rx="11" fill="#FFFFFF" stroke="#B8B8BE" stroke-width="1.2"/>
+<text x="540" y="550" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">Mesin aturan SOP menilai</text>
+<text x="540" y="568" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">6 jam terakhir setiap sensor</text>
+<path d="M540 610 L618 645 L540 680 L462 645 Z" fill="#FFFFFF" stroke="#8E8E93" stroke-width="1.4"/>
+<text x="540" y="650" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="middle">Ada alarm?</text>
+<circle cx="670" cy="645" r="13" fill="#fff" stroke="#1D1D1F" stroke-width="2"/><circle cx="670" cy="645" r="7.5" fill="#1D1D1F"/>
+<text x="670" y="677" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">run selesai</text>
+<path d="M540 710 L618 745 L540 780 L462 745 Z" fill="#FFFFFF" stroke="#8E8E93" stroke-width="1.4"/>
+<text x="540" y="742" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="middle">Sama dengan alarm</text>
+<text x="540" y="758" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="middle">&lt; 60 menit lalu?</text>
+<circle cx="670" cy="745" r="12" fill="#fff" stroke="#1D1D1F" stroke-width="2"/><path d="M662 737 L678 753 M678 737 L662 753" stroke="#1D1D1F" stroke-width="2"/>
+<text x="670" y="775" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">dilewati</text>
+<path d="M77 710.5 H349 L363 724.5 V779.5 H77 Z" fill="#FFFBEA" stroke="#D8C27A"/>
+<text x="89" y="732.5" font-size="12.5" font-weight="400" fill="#5E5223" text-anchor="start">Aset dan severity sama.</text>
+<text x="89" y="749.5" font-size="12.5" font-weight="400" fill="#5E5223" text-anchor="start">Hanya untuk data BMS;</text>
+<text x="89" y="766.5" font-size="12.5" font-weight="400" fill="#5E5223" text-anchor="start">simulasi selalu diproses.</text>
+<rect x="397" y="815" width="286" height="60" rx="11" fill="#FFFFFF" stroke="#B8B8BE" stroke-width="1.2"/>
+<text x="540" y="845" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">Ambil maks. 5 alarm terberat;</text>
+<text x="540" y="863" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">lampirkan data aset dan prosedur</text>
+<rect x="717" y="905" width="286" height="60" rx="11" fill="#FFF3EC" stroke="#F0B896" stroke-width="1.2"/>
+<text x="860" y="935" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">Susun saran dari kartu playbook:</text>
+<text x="860" y="953" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">JSON tetap, wajib sitasi SOP</text>
+<path d="M540 995 L618 1030 L540 1065 L462 1030 Z" fill="#FFFFFF" stroke="#8E8E93" stroke-width="1.4"/>
+<text x="540" y="1035" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="middle">Saran valid?</text>
+<rect x="397" y="1099" width="286" height="42" rx="11" fill="#FFFFFF" stroke="#B8B8BE" stroke-width="1.2"/>
+<text x="540" y="1129" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">Pakai templat kartu playbook</text>
+<path d="M540 1179 L556 1195 L540 1211 L524 1195 Z" fill="#FFFFFF" stroke="#8E8E93" stroke-width="1.4"/>
+<rect x="397" y="1240" width="286" height="60" rx="11" fill="#FFFFFF" stroke="#B8B8BE" stroke-width="1.2"/>
+<text x="540" y="1270" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">Matriks SOP: severity, batas</text>
+<text x="540" y="1288" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">waktu, PIC, dan eskalasi</text>
+<rect x="397" y="1330" width="286" height="60" rx="11" fill="#FFFFFF" stroke="#B8B8BE" stroke-width="1.2"/>
+<text x="540" y="1360" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">Simpan alarm, saran, bukti,</text>
+<text x="540" y="1378" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">dan salinan data aset</text>
+<path d="M540 1420 L618 1455 L540 1490 L462 1455 Z" fill="#FFFFFF" stroke="#8E8E93" stroke-width="1.4"/>
+<text x="540" y="1452" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="middle">Severity</text>
+<text x="540" y="1468" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="middle">Pantau?</text>
+<rect x="1357" y="1425" width="286" height="60" rx="11" fill="#EEF5FF" stroke="#A9CBF3" stroke-width="1.2"/>
+<text x="1500" y="1455" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">Tinjau tren di dashboard</text>
+<text x="1500" y="1473" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">dalam 24 jam (tanpa pesan)</text>
+<rect x="455" y="1541" width="170" height="8" rx="3" fill="#1D1D1F"/>
+<rect x="1037" y="1515" width="286" height="60" rx="11" fill="#EAF6ED" stroke="#9FD0AE" stroke-width="1.2"/>
+<text x="1180" y="1545" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">Kirim WhatsApp ke setiap tujuan</text>
+<text x="1180" y="1563" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">(satu pesan, jeda 2 detik)</text>
+<path d="M540 1600 L618 1635 L540 1670 L462 1635 Z" fill="#FFFFFF" stroke="#8E8E93" stroke-width="1.4"/>
+<text x="540" y="1632" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="middle">Kritis atau</text>
+<text x="540" y="1648" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="middle">Darurat?</text>
+<circle cx="540" cy="1715" r="12" fill="#fff" stroke="#1D1D1F" stroke-width="2"/><path d="M532 1707 L548 1723 M548 1707 L532 1723" stroke="#1D1D1F" stroke-width="2"/>
+<text x="560" y="1720" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">tanpa email</text>
+<rect x="1037" y="1614" width="286" height="42" rx="11" fill="#EAF6ED" stroke="#9FD0AE" stroke-width="1.2"/>
+<text x="1180" y="1644" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">Kirim email supervisor</text>
+<rect x="1357" y="1560" width="286" height="60" rx="11" fill="#EEF5FF" stroke="#A9CBF3" stroke-width="1.2"/>
+<text x="1500" y="1590" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">Terima notifikasi,</text>
+<text x="1500" y="1608" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">buka tiket di dashboard</text>
+<rect x="1357" y="1660" width="286" height="60" rx="11" fill="#EEF5FF" stroke="#A9CBF3" stroke-width="1.2"/>
+<text x="1500" y="1690" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">Tanggapi alarm</text>
+<text x="1500" y="1708" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">(eskalasi berikutnya berhenti)</text>
+<rect x="1357" y="1760" width="286" height="60" rx="11" fill="#EEF5FF" stroke="#A9CBF3" stroke-width="1.2"/>
+<text x="1500" y="1790" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">Verifikasi di lapangan; jalankan</text>
+<text x="1500" y="1808" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">langkah SOP atau checklist EOP</text>
+<rect x="1357" y="1864" width="286" height="42" rx="11" fill="#EEF5FF" stroke="#A9CBF3" stroke-width="1.2"/>
+<text x="1500" y="1894" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">Nilai saran: Tepat atau Keliru</text>
+<path d="M1500 1940 L1578 1975 L1500 2010 L1422 1975 Z" fill="#FFFFFF" stroke="#8E8E93" stroke-width="1.4"/>
+<text x="1500" y="1972" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="middle">Kritis, Darurat,</text>
+<text x="1500" y="1988" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="middle">atau berulang?</text>
+<circle cx="1630" cy="1975" r="13" fill="#fff" stroke="#1D1D1F" stroke-width="2"/><circle cx="1630" cy="1975" r="7.5" fill="#1D1D1F"/>
+<text x="1630" y="2007" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">selesai</text>
+<rect x="1357" y="2045" width="286" height="60" rx="11" fill="#EEF5FF" stroke="#A9CBF3" stroke-width="1.2"/>
+<text x="1500" y="2075" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">Susun RCA: 5-Why, tindakan</text>
+<text x="1500" y="2093" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">korektif dan preventif</text>
+<circle cx="1500" cy="2165" r="13" fill="#fff" stroke="#1D1D1F" stroke-width="2"/><circle cx="1500" cy="2165" r="7.5" fill="#1D1D1F"/>
+<path d="M529 1836 L551 1836 L529 1864 L551 1864 Z" fill="#fff" stroke="#1D1D1F" stroke-width="2" stroke-linejoin="round"/>
+<text x="562" y="1855" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">tiap 5 menit</text>
+<path d="M540 1900 L618 1935 L540 1970 L462 1935 Z" fill="#FFFFFF" stroke="#8E8E93" stroke-width="1.4"/>
+<text x="540" y="1932" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="middle">Belum ditanggapi</text>
+<text x="540" y="1948" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="middle">dan jatuh tempo?</text>
+<circle cx="410" cy="1935" r="12" fill="#fff" stroke="#1D1D1F" stroke-width="2"/><path d="M402 1927 L418 1943 M418 1927 L402 1943" stroke="#1D1D1F" stroke-width="2"/>
+<text x="410" y="1965" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">tunggu</text>
+<rect x="397" y="2000" width="286" height="60" rx="11" fill="#FFFFFF" stroke="#B8B8BE" stroke-width="1.2"/>
+<text x="540" y="2030" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">Naikkan ke level berikutnya</text>
+<text x="540" y="2048" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">(L2–L5), catat di tiket</text>
+<path d="M540 2090 L618 2125 L540 2160 L462 2125 Z" fill="#FFFFFF" stroke="#8E8E93" stroke-width="1.4"/>
+<text x="540" y="2122" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="middle">ESCALATION_</text>
+<text x="540" y="2138" font-size="12.5" font-weight="600" fill="#1D1D1F" text-anchor="middle">NOTIFY = on?</text>
+<circle cx="410" cy="2125" r="12" fill="#fff" stroke="#1D1D1F" stroke-width="2"/><path d="M402 2117 L418 2133 M418 2117 L402 2133" stroke="#1D1D1F" stroke-width="2"/>
+<text x="410" y="2155" font-size="12.5" font-weight="400" fill="#6E6E73" text-anchor="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">hanya dicatat</text>
+<rect x="1037" y="2095" width="286" height="60" rx="11" fill="#EAF6ED" stroke="#9FD0AE" stroke-width="1.2"/>
+<text x="1180" y="2125" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">Kirim pesan ke penerima</text>
+<text x="1180" y="2143" font-size="13.5" font-weight="400" fill="#1D1D1F" text-anchor="middle">level itu (WA dan email)</text>
+<text x="60" y="2290" font-size="14" font-weight="700" fill="#6E6E73" text-anchor="start">Simbol UML:</text>
+<circle cx="170" cy="2285" r="8" fill="#1D1D1F"/>
+<text x="190" y="2290" font-size="13.5" font-weight="400" fill="#6E6E73" text-anchor="start">mulai</text>
+<circle cx="248" cy="2285" r="9" fill="#fff" stroke="#1D1D1F" stroke-width="2"/><circle cx="248" cy="2285" r="5" fill="#1D1D1F"/>
+<text x="268" y="2290" font-size="13.5" font-weight="400" fill="#6E6E73" text-anchor="start">selesai</text>
+<circle cx="341.2" cy="2285" r="9" fill="#fff" stroke="#1D1D1F" stroke-width="2"/><path d="M335.2 2279 L347.2 2291 M347.2 2279 L335.2 2291" stroke="#1D1D1F" stroke-width="2"/>
+<text x="361.2" y="2290" font-size="13.5" font-weight="400" fill="#6E6E73" text-anchor="start">akhir satu alur</text>
+<path d="M495.2 2275 L507.2 2285 L495.2 2295 L483.2 2285 Z" fill="#fff" stroke="#8E8E93" stroke-width="1.4"/>
+<text x="515.2" y="2290" font-size="13.5" font-weight="400" fill="#6E6E73" text-anchor="start">keputusan [kondisi]</text>
+<path d="M679.6 2275 L691.6 2285 L679.6 2295 L667.6 2285 Z" fill="#fff" stroke="#8E8E93" stroke-width="1.4"/>
+<text x="699.6" y="2290" font-size="13.5" font-weight="400" fill="#6E6E73" text-anchor="start">penggabungan</text>
+<rect x="796.8" y="2282" width="28" height="6" rx="2" fill="#1D1D1F"/>
+<text x="830.8" y="2290" font-size="13.5" font-weight="400" fill="#6E6E73" text-anchor="start">jalur paralel</text>
+<path d="M941.5999999999999 2275 L957.5999999999999 2275 L941.5999999999999 2295 L957.5999999999999 2295 Z" fill="#fff" stroke="#1D1D1F" stroke-width="1.8"/>
+<text x="969.5999999999999" y="2290" font-size="13.5" font-weight="400" fill="#6E6E73" text-anchor="start">kejadian waktu</text>
+<path d="M1084 2276 H1102 L1108 2282 V2294 H1084 Z" fill="#FFFBEA" stroke="#D8C27A"/>
+<text x="1116" y="2290" font-size="13.5" font-weight="400" fill="#6E6E73" text-anchor="start">catatan</text>
+<line x1="60" y1="2312" x2="1660" y2="2312" stroke="#D2D2D7"/>
+<text x="60" y="2340" font-size="14.5" font-weight="400" fill="#6E6E73" text-anchor="start">Penilaian teknisi dan EOP yang dimulai juga dihitung sebagai tanggapan. Pantau tidak dieskalasi. Darurat mulai di L2 dan naik tiap 5 menit; Kritis tiap 15 menit; Waspada tiap 4 jam.</text>
+<text x="60" y="2364" font-size="13" font-weight="400" fill="#8E8E93" text-anchor="start">Sumber: n8n/workflows/ews-pipeline.json (branch main), n8n/code/detect-anomalies.js, merge-ai-result.js, escalate-findings.js, n8n/knowledge/escalation.json.</text>
+</svg>
